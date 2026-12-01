@@ -129,29 +129,24 @@ function App() {
     setLoadingCats(new Set(pendingRef.current))
     setError(null)
 
+    // withRouteDistance keeps only places inside the corridor. Results can arrive in parts,
+    // twice from two sources, or again after a retry, so they merge by id.
+    const addPois = (raw: RawPoi[]) => {
+      if (!isCurrent()) return
+      const withDistance = withRouteDistance(raw, routeLine, corridor)
+      setPois((prev) => {
+        const known = new Set(prev.map((p) => p.id))
+        const fresh = withDistance.filter((p) => !known.has(p.id))
+        return fresh.length > 0 ? [...prev, ...fresh] : prev
+      })
+    }
+
     if (todo.includes('viewpoint')) {
       // Best-effort extra viewpoints; its failures stay silent.
-      fetchHikingPois(routeLine, signal)
-        .then((rawHikingPois) => {
-          if (!isCurrent()) return
-          const hikingWithDistance = withRouteDistance(rawHikingPois, routeLine, corridor)
-          if (hikingWithDistance.length > 0) setPois((prev) => [...prev, ...hikingWithDistance])
-        })
-        .catch(() => {})
+      fetchHikingPois(routeLine, signal).then(addPois).catch(() => {})
     }
 
     try {
-      // Boxes along the route; withRouteDistance then keeps only places inside the corridor.
-      // Results can arrive in parts (and twice, from two sources), so they merge by id.
-      const addPois = (raw: RawPoi[]) => {
-        if (!isCurrent()) return
-        const withDistance = withRouteDistance(raw, routeLine, corridor)
-        setPois((prev) => {
-          const known = new Set(prev.map((p) => p.id))
-          const fresh = withDistance.filter((p) => !known.has(p.id))
-          return fresh.length > 0 ? [...prev, ...fresh] : prev
-        })
-      }
       const boxes = {
         overpass: routeQueryBoxes(routeLine, corridor, 20),
         nominatim: routeQueryBoxes(routeLine, corridor, 40),

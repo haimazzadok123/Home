@@ -295,6 +295,7 @@ async function fetchFromNominatim(
   const results = new Map<string, RawPoi>()
   const phrases = [...wanted].flatMap((c) => NOMINATIM_PHRASES[c])
   let first = true
+  let answered = 0
 
   for (const box of boxes) {
     const [south, west, north, east] = box.split(',')
@@ -316,6 +317,7 @@ async function fetchFromNominatim(
       try {
         const res = await fetch(url.toString(), { signal: attempt.signal })
         if (!res.ok) continue
+        answered++
         const places = (await res.json()) as NominatimPlace[]
         const fresh: RawPoi[] = []
         for (const place of places) {
@@ -338,6 +340,8 @@ async function fetchFromNominatim(
       }
     }
   }
+  // Every request refused (e.g. rate-limited): fail, so an empty list never wins over Overpass.
+  if (answered === 0) throw new Error('Nominatim did not answer')
   return [...results.values()]
 }
 
