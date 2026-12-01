@@ -73,11 +73,12 @@ export async function fetchHikingPois(routeLine: Feature<LineString>, signal?: A
   for (const sample of samples) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
+    // Each request gets its own timeout — a single hung request must never stall the whole
+    // route plan, since this is a best-effort supplementary source layered on top of it.
+    const attempt = withTimeout(signal, REQUEST_TIMEOUT_MS)
     try {
       const url = `${BASE_URL}/api/points/closest?location=${sample.lat},${sample.lng}&language=he`
-      // Each request gets its own timeout — a single hung request must never stall the whole
-      // route plan, since this is a best-effort supplementary source layered on top of it.
-      const res = await fetch(url, { signal: withTimeout(signal, REQUEST_TIMEOUT_MS).signal })
+      const res = await fetch(url, { signal: attempt.signal })
       if (res.ok) {
         const data = (await res.json()) as IsraelHikingFeature
         const feature = extractFeature(data)
@@ -103,9 +104,11 @@ export async function fetchHikingPois(routeLine: Feature<LineString>, signal?: A
         }
       }
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') throw err
-      // A single sample point failing (e.g. no nearby POI, or a transient error) shouldn't
-      // drop the rest — this whole data source is best-effort supplementary data.
+      // Only a real cancel stops the loop. A sample that failed or timed out (its own timeout
+      // also shows up as an AbortError) is skipped, so the rest still come in.
+      if (signal?.aborted) throw err
+    } finally {
+      attempt.done()
     }
 
     await delay(MIN_REQUEST_INTERVAL_MS)
