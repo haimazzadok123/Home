@@ -13,7 +13,9 @@
    Do instead: commit on the work branch, `git merge` the default branch in, push normally.
 
 ## Shell & Command Reliability
-1. **[2026-12-01] Cloud sessions are ephemeral: anything outside the repo (~/.claude, ~/.config) is lost**
+1. **[2026-12-01] Merging does not update the push server; it lives on Cloudflare**
+   Do instead: compare live bindings/cron (API `workers/scripts/home-flash-push/settings`, `/schedules`) with `push-worker/wrangler.toml`, then from `push-worker/` run `CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<from /accounts> npx wrangler@4 deploy` (the proxy injects the real token).
+2. **[2026-12-01] Cloud sessions are ephemeral: anything outside the repo (~/.claude, ~/.config) is lost**
    Do instead: install skills into `.agents/skills/<name>` with a symlink in `.claude/skills/`, and commit them.
 
 ## Domain Behavior Guardrails
