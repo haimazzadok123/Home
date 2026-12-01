@@ -268,7 +268,7 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
     if (remote) {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
-        remote.set({ ess: state.ess, items: state.items, updatedAt: state.updatedAt })
+        remote.set(snapshotOf(state))
           .then(() => setSync("מסונכרן בחשבון"))
           .catch(() => setSync("נשמר במכשיר בלבד"));
       }, 600);
@@ -285,13 +285,21 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
       remote = db.collection("data/users/" + id).doc("state");
       remote.onSnapshot((snap) => {
         const d = snap.exists ? snap.data() : null;
-        if (d && Array.isArray(d.items) && (d.updatedAt || 0) > (state.updatedAt || 0)) {
-          state = { ess: d.ess.slice(), items: d.items.map(i => ({ ...i })), updatedAt: d.updatedAt };
+        const valid = d && Array.isArray(d.items) && Array.isArray(d.ess);
+        // Merge instead of replacing, so an item added on another device is not lost.
+        // A device that was never edited (only the example items) takes the account's list as is.
+        const merged = !valid ? { ...state, updatedAt: state.updatedAt || Date.now() }
+          : !state.updatedAt ? mergeLists(d, d)
+          : (d.updatedAt || 0) >= state.updatedAt ? mergeLists(state, d) : mergeLists(d, state);
+        // Compared by content, not key order, so a stored copy never looks changed and loops.
+        const sig = (st) => JSON.stringify([st.ess, st.items.map(i => [i.id, i.name, !!i.done, !!i.ess]), st.gone || []]);
+        const same = (a, b) => sig(a) === sig(b);
+        if (!same(merged, state)) {
+          state = merged;
           try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
           render();
-        } else if (!d || (d.updatedAt || 0) < (state.updatedAt || 0)) {
-          remote.set({ ess: state.ess, items: state.items, updatedAt: state.updatedAt || Date.now() }).catch(() => {});
         }
+        if (!valid || !same(merged, d)) remote.set(snapshotOf(merged)).catch(() => {});
         setSync("מסונכרן בחשבון");
       }, () => setSync("נשמר במכשיר בלבד"));
     } catch {}
@@ -300,6 +308,24 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
   // ---------- list ----------
   const norm = (s) => s.trim().replace(/\s+/g, " ");
   const findItem = (name) => state.items.find(i => norm(i.name) === norm(name));
+  const snapshotOf = (st) => ({ ess: st.ess, items: st.items, gone: st.gone || [], updatedAt: st.updatedAt || 0 });
+
+  // Removes items and remembers their ids, so a sync from another device does not bring them back.
+  function dropItems(test) {
+    state.gone = [...(state.gone || []), ...state.items.filter(test).map(i => i.id)].slice(-300);
+    state.items = state.items.filter(i => !test(i));
+  }
+
+  // Joins two copies of the list: every item from either, minus the removed ones.
+  // For an item in both, and for the fixed items, the newer copy wins.
+  function mergeLists(older, newer) {
+    const gone = [...new Set([...(older.gone || []), ...(newer.gone || [])])].slice(-300);
+    const names = new Set();
+    const items = [...newer.items, ...older.items]
+      .filter(i => !gone.includes(i.id) && !names.has(norm(i.name)) && names.add(norm(i.name)))
+      .map(i => ({ ...i }));
+    return { ess: newer.ess.slice(), items, gone, updatedAt: Math.max(older.updatedAt || 0, newer.updatedAt || 0) };
+  }
 
   function addItem(name, fromEss = false) {
     name = norm(name);
@@ -338,7 +364,7 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
       if (it.ess) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "קבוע"; li.append(t); }
       const del = document.createElement("button");
       del.className = "del"; del.type = "button"; del.setAttribute("aria-label", "מחק " + it.name); del.textContent = "×";
-      del.addEventListener("click", () => { state.items = state.items.filter(x => x !== it); save(); render(); });
+      del.addEventListener("click", () => { dropItems(x => x === it); save(); render(); });
       li.append(del);
       ul.append(li);
     }
@@ -364,7 +390,7 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
         b.addEventListener("click", () => { state.ess = state.ess.filter(n => n !== name); save(); render(); });
       } else {
         b.addEventListener("click", () => {
-          if (on) { state.items = state.items.filter(i => i !== inList); save(); render(); }
+          if (on) { dropItems(i => i === inList); save(); render(); }
           else addItem(name, true);
         });
       }
@@ -396,7 +422,7 @@ details summary { cursor: pointer; color: var(--accent); font-family: var(--font
   $("finish").addEventListener("click", () => { $("finishConfirm").hidden = false; });
   $("finishNo").addEventListener("click", () => { $("finishConfirm").hidden = true; });
   $("finishYes").addEventListener("click", () => {
-    state.items = state.items.filter(i => !i.done);
+    dropItems(i => i.done);
     $("finishConfirm").hidden = true; save(); render();
   });
 
