@@ -20,6 +20,7 @@ const DASHBOARD_URL = 'https://haimazzadok123.github.io/Home/dashboard/';
 const DEFAULT_ORIGINS = ['https://haimazzadok123.github.io'];
 const MAX_AGE = 30 * 60 * 1000; // a flash older than this is never pushed (a late feed must not replay old news)
 const MAX_SEEN = 600;
+const MAX_SUBS = 20; // a family's devices; stops a script from filling KV (free plan: ~1000 writes a day)
 
 // ---------- small helpers ----------
 const te = new TextEncoder();
@@ -188,7 +189,7 @@ async function allSubscriptions(env) {
 }
 
 // quiet = { from: 'HH:MM', to: 'HH:MM' } in Israel time; the window may cross midnight
-function inQuietHours(quiet, now = new Date()) {
+export function inQuietHours(quiet, now = new Date()) {
   const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const from = toMin(quiet && quiet.from);
   const to = toMin(quiet && quiet.to);
@@ -302,7 +303,11 @@ export default {
         const sources = Array.isArray(body.sources) ? body.sources.filter((s) => FEEDS.some((f) => f.source === s)) : null;
         const quiet = body.quiet && typeof body.quiet.from === 'string' && typeof body.quiet.to === 'string' ? { from: body.quiet.from, to: body.quiet.to } : null;
         const { endpoint, keys } = body.subscription;
-        await env.SUBS.put(`sub:${await sha256hex(endpoint)}`, JSON.stringify({ subscription: { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } }, sources, quiet, added: Date.now() }));
+        const key = `sub:${await sha256hex(endpoint)}`;
+        if (!(await env.SUBS.get(key)) && (await env.SUBS.list({ prefix: 'sub:', limit: MAX_SUBS })).keys.length >= MAX_SUBS) {
+          return json({ error: 'too many devices' }, headers, 403);
+        }
+        await env.SUBS.put(key, JSON.stringify({ subscription: { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } }, sources, quiet, added: Date.now() }));
         return json({ ok: true }, headers);
       }
       if (pathname === '/unsubscribe') {
