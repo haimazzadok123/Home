@@ -19,5 +19,7 @@
    Do instead: install skills into `.agents/skills/<name>` with a symlink in `.claude/skills/`, and commit them.
 
 ## Domain Behavior Guardrails
+1. **[2026-12-01] parks.org.il is blocked from cloud sessions; the Achziv agent (branch `claude/achziv-availability-agent-962ine`, PR #1 closed) was never calibrated**
+   Do instead: calibrate its selectors from a real page (a manual Actions run's debug/ artifacts, kept 14 days, or the user's machine) before reopening.
 
 ## User Directives
