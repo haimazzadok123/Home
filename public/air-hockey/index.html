@@ -53,6 +53,10 @@ h2{font-size:34px;line-height:1.1;margin:0 0 6px}
   width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px #0002;font-size:0;display:grid;place-items:center}
 .mute svg{width:20px;height:20px;fill:var(--ink)}
 @media(max-height:720px){.logo{width:72px;height:72px;margin-bottom:4px}h1{font-size:36px}.sub{margin-bottom:12px}.panel{padding:20px 18px}.lbl{margin-top:12px}#vs2{margin-top:14px!important}}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:14px;padding:0 14px;border-radius:999px;color:var(--blue);font-weight:700;text-decoration:none}
+.back svg{width:16px;height:16px}
+.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(hover:hover){.back:hover{background:var(--sky)}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}}
 </style>
 </head>
@@ -80,6 +84,7 @@ h2{font-size:34px;line-height:1.1;margin:0 0 6px}
     <div class="seg" id="tgt">
       <button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button>
     </div>
+    <a class="back" href="../games/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>חזרה לכל המשחקים</a>
   </div>
 </div>
 
