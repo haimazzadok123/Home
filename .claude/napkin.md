@@ -17,5 +17,7 @@
    Do instead: install skills into `.agents/skills/<name>` with a symlink in `.claude/skills/`, and commit them.
 
 ## Domain Behavior Guardrails
+1. **[2026-12-20] Full-screen touch games: a global `touchmove` preventDefault also kills scrolling in menus**
+   Do instead: skip preventDefault when the target is inside the overlay, give overlays `touch-action:pan-y`, and check the menu at iPhone SE height.
 
 ## User Directives
