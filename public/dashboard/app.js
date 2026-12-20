@@ -422,7 +422,7 @@ function setupIcons() {
     const svg = icon(name, { size: 20, trigger: 'parent' });
     if (svg) $(id).prepend(svg);
   }
-  const sites = ['route', 'hotel', 'tv', 'shopping-cart'];
+  const sites = ['route', 'hotel', 'tv', 'game-console', 'shopping-cart'];
   document.querySelectorAll('.sites a').forEach((a, i) => {
     const svg = icon(sites[i], { size: 30, trigger: 'parent' });
     if (svg) a.prepend(svg);
