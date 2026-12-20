@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>מלך הסלים</title>
+<meta name="claude:search" content="King of the Hoops, a basketball shooting game for phones, tablets and foldables. Swipe up to shoot from behind the shooter: practise from any spot on the court, take a ten free-throw challenge, or play a shooting contest against the computer from the free-throw line, the wings, the corners and the top of the arc. A wooden court in a blue arena with an orange ball.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0C4A6E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F8FAFC,#0B1220);--ink:light-dark(#1E293B,#E2E8F0);--muted:light-dark(#64748B,#94A3B8);
+  --card:light-dark(#FFFFFF,#111A2E);--line:light-dark(#E2E8F0,#1E2A44);
+  --blue:#0284C7;--blue-h:#0369A1;--sky:light-dark(#F0F9FF,#0F2236);--orange:#F97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0C4A6E;color:var(--ink);font:16px/1.4 "Fredoka","Varela Round",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+#hud{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);
+  display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+#hud[hidden]{display:none}
+#hud > *{pointer-events:auto}
+.icon{width:44px;height:44px;border-radius:50%;background:#ffffffee;color:#1E293B;box-shadow:0 2px 10px #0003;display:grid;place-items:center;flex:none}
+.icon svg{width:20px;height:20px;fill:currentColor}
+#info{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.chip{background:#ffffffee;color:#1E293B;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;box-shadow:0 2px 10px #0003;white-space:nowrap}
+#board{display:flex;gap:6px}
+#board .chip{display:flex;gap:6px;align-items:center}
+#board .me{color:var(--blue)}#board .cpu{color:#EA580C}
+#board .on{outline:3px solid currentColor}
+#spot{font-size:14px;font-weight:500}
+#spot b{color:var(--blue)}
+
+#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 72px);text-align:center;color:#fff;font-size:17px;text-shadow:0 1px 4px #0008;pointer-events:none;transition:opacity .4s}
+#tools{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);inset-inline-start:calc(env(safe-area-inset-left) + 10px);display:flex;gap:8px}
+#tools[hidden]{display:none}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;background:#ffffffee;color:#1E293B;font-weight:700;box-shadow:0 2px 10px #0003;display:flex;align-items:center;gap:6px}
+.pill svg{width:18px;height:18px;fill:var(--blue)}
+
+#power{position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:50%;transform:translateY(-50%);width:14px;height:min(40vh,260px);border-radius:8px;background:#ffffff40;overflow:hidden;opacity:0;transition:opacity .15s}
+#power b{position:absolute;left:-3px;right:-3px;bottom:58.8%;height:3px;background:#fff;border-radius:2px;box-shadow:0 0 4px #0008}
+#power i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#EF4444,#F97316 30%,#22C55E 50%,#38BDF8);border-radius:8px}
+
+#banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;width:90%}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner b{display:block;font-size:52px;line-height:1.05;text-shadow:0 3px 14px #0009}
+#banner span{display:block;font-size:19px;margin-top:6px;text-shadow:0 1px 6px #000a}
+
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  background:color-mix(in srgb,#0C4A6E 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:auto;touch-action:pan-y}
+.ov[hidden]{display:none}
+.panel{width:min(420px,100%);background:var(--card);border-radius:28px;padding:26px 22px;box-shadow:0 20px 50px #0f172a40;text-align:center}
+h1{font-size:44px;line-height:1.05;margin:0 0 4px}
+h2{font-size:32px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.logo{width:110px;height:110px;margin:-4px auto 8px;display:block}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:18px;font-size:20px;font-weight:700;margin-top:10px;background:var(--blue);color:#fff;transition:background .15s,transform .1s}
+.big:active{transform:scale(.97)}
+@media(hover:hover){.big:hover{background:var(--blue-h)}}
+.big.alt{background:var(--sky);color:var(--blue);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--blue) 35%,transparent)}
+.big small{font-size:14px;font-weight:500;opacity:.85}
+.lbl{font-size:14px;color:var(--muted);margin:12px 0 6px;text-align:start}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sky);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:11px;background:transparent;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.group{background:var(--sky);border-radius:20px;padding:4px 12px 12px;margin-top:12px}
+.group .big{margin-top:8px}
+.group .seg{background:var(--card)}
+.row{display:flex;gap:10px}.row .big{flex:1}
+.final{font-size:54px;font-weight:700;margin:4px 0 6px;direction:ltr}
+.final b{color:var(--blue)}.final i{font-style:normal;color:#EA580C}
+#mapPanel{width:min(520px,100%)}
+#map{width:100%;height:auto;display:block;border-radius:16px;touch-action:none;cursor:crosshair}
+.spots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.spots button{min-height:40px;padding:0 12px;border-radius:999px;background:var(--sky);color:var(--ink);font-size:15px}
+.spots button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-height:720px){.logo{width:64px;height:64px}h1{font-size:34px}.sub{margin-bottom:8px}.panel{padding:18px 16px}.big{min-height:50px}}
+@media(prefers-reduced-motion:reduce){#banner,.big,#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="מגרש כדורסל"></canvas>
+<div id="power"><i></i><b></b></div>
+<div id="banner"><b></b><span></span></div>
+<div id="hint">החליקו את הכדור כלפי מעלה כדי לזרוק</div>
+
+<div id="hud" hidden>
+  <button class="icon" id="menuBtn" aria-label="תפריט"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="2.4" rx="1.2"/><rect x="3" y="8.8" width="14" height="2.4" rx="1.2"/><rect x="3" y="13.6" width="14" height="2.4" rx="1.2"/></svg></button>
+  <div id="info">
+    <div id="board"></div>
+    <div class="chip" id="spot"></div>
+  </div>
+  <button class="icon" id="mute" aria-label="השתקה"></button>
+</div>
+<div id="tools" hidden>
+  <button class="pill" id="pickSpot"><svg viewBox="0 0 20 20"><path d="M10 1.5a6 6 0 0 0-6 6c0 4.4 6 11 6 11s6-6.6 6-11a6 6 0 0 0-6-6zm0 8.3a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z"/></svg>בחירת נקודה</button>
+</div>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#F97316"/>
+      <path d="M4 60h112M60 4v112M22 22c22 18 22 58 0 76M98 22c-22 18-22 58 0 76" fill="none" stroke="#7C2D12" stroke-width="4"/>
+    </svg>
+    <h1>מלך הסלים</h1>
+    <p class="sub">מחליקים את הכדור כלפי מעלה אל הסל</p>
+    <div class="group">
+      <div class="lbl">משחק מול המחשב – 8 עמדות, 2 זריקות בכל עמדה</div>
+      <div class="seg" id="lvl"><button data-v="0">קל</button><button data-v="1">בינוני</button><button data-v="2">קשה</button></div>
+      <button class="big" id="goAi">נגד המחשב</button>
+    </div>
+    <button class="big alt" id="goFt">אתגר עונשין <small>10 זריקות</small></button>
+    <button class="big alt" id="goFree">אימון חופשי <small>מכל נקודה</small></button>
+  </div>
+</div>
+
+<div class="ov" id="mapOv" hidden>
+  <div class="panel" id="mapPanel">
+    <h2>מאיפה לזרוק?</h2>
+    <p class="sub">הקישו על המגרש או בחרו עמדה</p>
+    <svg id="map" viewBox="-7.8 -1.9 15.6 11.6" aria-label="מפת חצי מגרש"></svg>
+    <div class="spots" id="spotBtns"></div>
+    <button class="big" id="mapDone">לזרוק מכאן</button>
+  </div>
+</div>
+
+<div class="ov" id="over" hidden>
+  <div class="panel">
+    <h2 id="overTitle"></h2>
+    <div class="final" id="overScore"></div>
+    <p class="sub" id="overSub"></p>
+    <div class="row">
+      <button class="big" id="again">שוב!</button>
+      <button class="big alt" id="toMenu">תפריט</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+
+// ---------- court (metres). Basket centre at x=0,z=0; court runs toward +z. ----------
+const G = 9.81, RIM_Y = 3.05, RIM_R = 0.23, BALL = 0.12, BOARD_Z = -0.38, BASE_Z = -1.575;
+const FT = { x: 0, z: 4.225 };
+// shooter's right is court -x (they face the basket, toward -z)
+const SPOTS = [
+  { id: 'layup', name: 'ליד הסל',     x: 0,     z: 1.4 },
+  { id: 'ft',    name: 'קו עונשין',   x: 0,     z: 4.225, ft: true },
+  { id: 'elR',   name: 'מרפק ימין',   x: -2.45, z: 4.225 },
+  { id: 'elL',   name: 'מרפק שמאל',   x: 2.45,  z: 4.225 },
+  { id: 'wR',    name: 'צד ימין',     x: -4.4,  z: 2.4 },
+  { id: 'wL',    name: 'צד שמאל',     x: 4.4,   z: 2.4 },
+  { id: 'cR',    name: 'פינה ימין',   x: -6.85, z: 0.2 },
+  { id: 'cL',    name: 'פינה שמאל',   x: 6.85,  z: 0.2 },
+  { id: 'top',   name: 'ראש הקשת',    x: 0,     z: 7.2 },
+];
+const AI_ROUTE = ['layup', 'ft', 'wR', 'cR', 'top', 'cL', 'wL', 'elR'];
+const spotById = id => SPOTS.find(s => s.id === id);
+function pointsAt(p) {
+  if (p.ft) return 1;
+  const d = Math.hypot(p.x, p.z);
+  if (Math.abs(p.x) >= 6.6 && p.z <= 1.41) return 3;
+  return d > 6.75 ? 3 : 2;
+}
+const ptsWord = n => n === 1 ? 'נקודה' : n + ' נק׳';
+
+// ---------- state ----------
+let store = {};
+try { store = JSON.parse(localStorage.getItem('hoops') || '{}'); } catch (e) {}
+const S = {
+  mode: 'menu', level: store.level ?? 0, muted: !!store.muted, best: store.best ?? 0,
+  phase: 'menu', spot: spotById('ft'), turn: 0,
+  score: [0, 0], made: 0, tries: 0, streak: 0,
+  route: [], ri: 0, shot: 0, ft: 0
+};
+const save = () => { try { localStorage.setItem('hoops', JSON.stringify({ level: S.level, muted: S.muted, best: S.best })); } catch (e) {} };
+
+// ---------- camera ----------
+let W = 0, H = 0, dpr = 1, f = 400, cx = 0, cy = 0, land = false;
+let C = { x: 0, y: 0, z: 0 }, F, RT, UP;
+const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const norm3 = a => { const l = Math.hypot(a.x, a.y, a.z) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; };
+const cross3 = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  land = W > H;
+  f = Math.min(W * 1.3, H * 0.8);
+  cx = W / 2; cy = H * 0.47;
+}
+addEventListener('resize', resize);
+new ResizeObserver(resize).observe(document.body);
+
+function away(p) { const d = Math.hypot(p.x, p.z) || 1; return { x: p.x / d, z: p.z / d }; }
+function setCamera(p) {
+  const u = away(p);
+  C = { x: p.x + u.x * 1.6, y: 1.9, z: p.z + u.z * 1.6 };
+  F = norm3(sub3({ x: 0, y: 2.0, z: 0 }, C));
+  RT = norm3(cross3({ x: 0, y: 1, z: 0 }, F));
+  UP = cross3(F, RT);
+}
+function releasePoint(p) { const u = away(p); return { x: p.x + u.x * 0.35, y: 1.4, z: p.z + u.z * 0.35 }; }
+const toCam = p => { const d = sub3(p, C); return { x: dot3(d, RT), y: dot3(d, UP), z: dot3(d, F) }; };
+const scr = c => ({ x: cx + c.x * f / c.z, y: cy - c.y * f / c.z });
+const NEAR = 0.15;
+function clipPoly(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const ai = a.z >= NEAR, bi = b.z >= NEAR;
+    if (ai) out.push(a);
+    if (ai !== bi) { const t = (NEAR - a.z) / (b.z - a.z); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR }); }
+  }
+  return out;
+}
+function poly(world, fill, stroke, lw) {
+  const pts = clipPoly(world.map(toCam)).map(scr);
+  if (pts.length < 3) return;
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+}
+function line(world, stroke, lw) {
+  ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < world.length - 1; i++) {
+    let a = toCam(world[i]), b = toCam(world[i + 1]);
+    if (a.z < NEAR && b.z < NEAR) continue;
+    if (a.z < NEAR) { const t = (NEAR - a.z) / (b.z - a.z); a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR }; }
+    if (b.z < NEAR) { const t = (NEAR - b.z) / (a.z - b.z); b = { x: b.x + (a.x - b.x) * t, y: b.y + (a.y - b.y) * t, z: NEAR }; }
+    const p = scr(a), q = scr(b); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+  }
+  ctx.stroke();
+}
+const arc = (x0, z0, r, a0, a1, n = 40, y = 0) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return { x: x0 + Math.cos(a) * r, y, z: z0 + Math.sin(a) * r }; });
+const fl = (x, z) => ({ x, y: 0, z });
+
+// ---------- drawing ----------
+const PLANK_W = 0.25, PLANKS = Array.from({ length: 60 }, (_, i) => ['#DDAE72', '#D6A367', '#E2B67C', '#D19C5F'][(i * 7 + (i >> 2)) % 4]);
+const JOINTS = []; for (let i = 0; i < 60; i++) for (let z = BASE_Z + ((i * 1.37) % 1.8); z < 14; z += 1.8) JOINTS.push({ x: -7.5 + i * PLANK_W, z });
+const crowd = Array.from({ length: 260 }, (_, i) => ({ x: (i * 97.13) % 1, y: ((i * 57.7) % 1), c: ['#F97316', '#38BDF8', '#F8FAFC', '#FACC15', '#0284C7', '#FB7185'][i % 6] }));
+function drawScene() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // horizon
+  const fh = norm3({ x: F.x, y: 0, z: F.z });
+  const hz = scr(toCam({ x: C.x + fh.x * 400, y: C.y, z: C.z + fh.z * 400 })).y;
+  const sky = ctx.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#082F49'); sky.addColorStop(1, '#0C4A6E');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, Math.max(0, hz));
+  // crowd in the stands
+  const band = Math.max(0, hz) * 0.55;
+  for (const d of crowd) {
+    const y = hz - 6 - d.y * band;
+    if (y < 0) continue;
+    ctx.fillStyle = d.c + '55'; ctx.beginPath(); ctx.arc(d.x * W, y, 2.4 + (1 - d.y) * 1.8, 0, 7); ctx.fill();
+  }
+  // floor: maple planks running the length of the court
+  ctx.fillStyle = '#0C4A6E'; ctx.fillRect(0, hz, W, H - hz);
+  for (let i = 0; i < PLANKS.length; i++) {
+    const x0 = -7.5 + i * PLANK_W;
+    poly([fl(x0, BASE_Z), fl(x0 + PLANK_W, BASE_Z), fl(x0 + PLANK_W, 14), fl(x0, 14)], PLANKS[i]);
+  }
+  for (let i = 0; i <= PLANKS.length; i++) line([fl(-7.5 + i * PLANK_W, BASE_Z), fl(-7.5 + i * PLANK_W, 14)], '#8a5a2a26', 1);
+  for (const j of JOINTS) line([fl(j.x, j.z), fl(j.x + PLANK_W, j.z)], '#8a5a2a30', 1);
+  // painted areas: dark blue out of bounds, blue key, lighter stain inside the arc
+  const OOB = '#0C4A6E';
+  poly([fl(-12, BASE_Z), fl(12, BASE_Z), fl(12, -4.2), fl(-12, -4.2)], OOB);
+  poly([fl(-12, BASE_Z), fl(-7.5, BASE_Z), fl(-7.5, 14), fl(-12, 14)], OOB);
+  poly([fl(7.5, BASE_Z), fl(12, BASE_Z), fl(12, 14), fl(7.5, 14)], OOB);
+  const a0 = Math.asin(1.41 / 6.75);
+  poly([fl(6.6, BASE_Z), ...arc(0, 0, 6.75, a0, Math.PI - a0, 40), fl(-6.6, BASE_Z)], '#C2884F30');
+  poly([fl(-2.45, BASE_Z), fl(2.45, BASE_Z), fl(2.45, FT.z), fl(-2.45, FT.z)], '#0284C7');
+  poly(arc(0, 12.4, 1.8, 0, Math.PI * 2, 40), '#0284C7');
+  poly(arc(0, 12.4, 0.6, 0, Math.PI * 2, 30), '#F97316');
+  // white lines (5 cm)
+  const L = '#FFFFFF', lw = Math.max(1.5, f / 260);
+  line([fl(-7.5, BASE_Z), fl(7.5, BASE_Z), fl(7.5, 12.4), fl(-7.5, 12.4), fl(-7.5, BASE_Z)], L, lw);
+  line(arc(0, 12.4, 1.8, 0, Math.PI * 2, 48), L, lw);
+  line([fl(-2.45, BASE_Z), fl(-2.45, FT.z), fl(2.45, FT.z), fl(2.45, BASE_Z)], L, lw);
+  line(arc(0, FT.z, 1.8, 0, Math.PI, 30), L, lw);
+  for (let i = 0; i < 8; i++) line(arc(0, FT.z, 1.8, Math.PI + i * Math.PI / 8 + 0.05, Math.PI + i * Math.PI / 8 + 0.3, 4), L, lw);
+  for (const z of [0.175, 1.025, 1.875, 2.725]) for (const sx of [-1, 1]) line([fl(sx * 2.45, z), fl(sx * 2.65, z)], L, lw);
+  line(arc(0, 0, 1.25, 0, Math.PI, 20), L, lw);
+  line([fl(-6.6, BASE_Z), fl(-6.6, 1.41)], L, lw);
+  line([fl(6.6, BASE_Z), fl(6.6, 1.41)], L, lw);
+  line(arc(0, 0, 6.75, a0, Math.PI - a0, 60), L, lw);
+  // courtside advertising board behind the baseline
+  poly([{ x: -12, y: 0, z: -4.2 }, { x: 12, y: 0, z: -4.2 }, { x: 12, y: 0.9, z: -4.2 }, { x: -12, y: 0.9, z: -4.2 }], '#082F49');
+  poly([{ x: -12, y: 0.25, z: -4.19 }, { x: 12, y: 0.25, z: -4.19 }, { x: 12, y: 0.65, z: -4.19 }, { x: -12, y: 0.65, z: -4.19 }], '#0284C7');
+  // glossy light on the varnish
+  const gl = scr(toCam({ x: 0, y: 0, z: 2.5 }));
+  const shine = ctx.createRadialGradient(gl.x, gl.y, 0, gl.x, gl.y, W * 0.7);
+  shine.addColorStop(0, '#ffffff2e'); shine.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = shine; ctx.fillRect(0, hz, W, H - hz);
+  // shooter's spot marker
+  const sp = S.spot;
+  poly(arc(sp.x, sp.z, 0.32, 0, Math.PI * 2, 24), S.turn === 1 ? '#EA580Caa' : '#38BDF8aa', '#ffffff', 2);
+}
+
+function drawHoop(ball) {
+  // support pole
+  line([{ x: 0, y: 0, z: -2.6 }, { x: 0, y: 3.4, z: -2.6 }, { x: 0, y: 3.4, z: BOARD_Z - 0.05 }], '#334155', Math.max(3, f / Math.max(1, toCam({ x: 0, y: 2, z: -2.6 }).z) * 0.12));
+  poly([{ x: -0.6, y: 0, z: -3.4 }, { x: 0.6, y: 0, z: -3.4 }, { x: 0.6, y: 0, z: -1.9 }, { x: -0.6, y: 0, z: -1.9 }], '#1E293B');
+  // backboard
+  poly([{ x: -0.9, y: 2.9, z: BOARD_Z }, { x: 0.9, y: 2.9, z: BOARD_Z }, { x: 0.9, y: 3.95, z: BOARD_Z }, { x: -0.9, y: 3.95, z: BOARD_Z }], '#F8FAFCe6', '#0284C7', 3);
+  poly([{ x: -0.295, y: 3.05, z: BOARD_Z + 0.001 }, { x: 0.295, y: 3.05, z: BOARD_Z + 0.001 }, { x: 0.295, y: 3.5, z: BOARD_Z + 0.001 }, { x: -0.295, y: 3.5, z: BOARD_Z + 0.001 }], null, '#F97316', 2.5);
+  line([{ x: 0, y: RIM_Y, z: BOARD_Z }, { x: 0, y: RIM_Y, z: -RIM_R }], '#EA580C', 3);
+
+  const rimC = toCam({ x: 0, y: RIM_Y, z: 0 }).z;
+  const ring = arc(0, 0, RIM_R, 0, Math.PI * 2, 28, RIM_Y);
+  const low = arc(0, 0, 0.14, 0, Math.PI * 2, 28, RIM_Y - 0.42);
+  const rw = Math.max(2.5, f / rimC * 0.035);
+  const back = [], front = [];
+  for (let i = 0; i < 28; i++) (toCam(ring[i]).z > rimC ? back : front).push(i);
+  const seg = idx => idx.forEach(i => line([ring[i], ring[i + 1]], '#EA580C', rw));
+  seg(back);
+  const ballFirst = ball && toCam(ball).z >= rimC;
+  if (ballFirst) drawBall(ball);
+  // net
+  const sway = S.net;
+  for (let i = 0; i < 28; i += 2) {
+    const j = (i + 2) % 28, b1 = { ...low[i], y: low[i].y + sway * 0.06 }, b2 = { ...low[j], y: low[j].y + sway * 0.06 };
+    line([ring[i], b2], '#FFFFFFcc', 1.4); line([ring[j], b1], '#FFFFFFcc', 1.4);
+  }
+  line(low.map(p => ({ ...p, y: p.y + sway * 0.06 })), '#FFFFFFaa', 1.2);
+  seg(front);
+  if (ball && !ballFirst) drawBall(ball);
+}
+
+function drawBall(b) {
+  const c = toCam(b);
+  if (c.z < NEAR) return;
+  const p = scr(c), r = BALL * f / c.z;
+  // shadow
+  const sc = toCam({ x: b.x, y: 0, z: b.z });
+  if (sc.z > NEAR) {
+    const s = scr(sc), sr = BALL * f / sc.z * (1.1 - Math.min(0.6, b.y / 8));
+    ctx.fillStyle = `rgba(30,20,10,${0.35 - Math.min(0.28, b.y / 14)})`;
+    ctx.beginPath(); ctx.ellipse(s.x, s.y, sr, sr * 0.35, 0, 0, 7); ctx.fill();
+  }
+  const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.1, p.x, p.y, r);
+  g.addColorStop(0, '#FDBA74'); g.addColorStop(0.55, '#F97316'); g.addColorStop(1, '#C2410C');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.clip();
+  ctx.translate(p.x, p.y); ctx.rotate(b.spin || 0);
+  ctx.strokeStyle = '#431407'; ctx.lineWidth = Math.max(1, r * 0.07);
+  ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-r * 0.95, 0, r * 0.55, r, 0, -1.2, 1.2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(r * 0.95, 0, r * 0.55, r, 0, Math.PI - 1.2, Math.PI + 1.2); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- physics ----------
+// Steep arc close in, a little flatter further out. Aim a touch past the rim centre.
+const AIM_PAST = 0.05;
+// How much a wrong swipe matters: long shots are made a bit more forgiving.
+const ease = D => Math.min(1.2, Math.pow(4.6 / D, 0.7));
+function launch(p, power, aim) {
+  const R = releasePoint(p);
+  const D0 = Math.hypot(R.x, R.z), D = D0 + AIM_PAST, h = RIM_Y - R.y;
+  const ANG = (D0 < 3 ? 70 : 60) * Math.PI / 180;
+  const v0 = Math.sqrt(G * D * D / (2 * Math.cos(ANG) ** 2 * (D * Math.tan(ANG) - h)));
+  const k = ease(D0);
+  const v = v0 * (1 + (power - 1) * 0.09 * k);
+  aim *= k;
+  // horizontal direction to the basket, turned by aim (positive = shooter's right on screen)
+  let dx = -R.x / D0, dz = -R.z / D0;
+  const px = -dz, pz = dx;               // perpendicular
+  const side = Math.sign(px * RT.x + pz * RT.z) || 1;
+  const a = aim * side, ca = Math.cos(a), sa = Math.sin(a);
+  const hx = dx * ca + px * sa, hz = dz * ca + pz * sa;
+  return { x: R.x, y: R.y, z: R.z, vx: hx * v * Math.cos(ANG), vy: v * Math.sin(ANG), vz: hz * v * Math.cos(ANG), spin: 0, t: 0, made: false, events: 0, floor: 0 };
+}
+function stepBall(b, h, fx) {
+  const py = b.y;
+  b.vy -= G * h;
+  b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
+  b.t += h; b.spin -= h * 9;
+  // rim (a ring of radius RIM_R)
+  const rh = Math.hypot(b.x, b.z);
+  const qx = rh > 1e-6 ? b.x / rh * RIM_R : RIM_R, qz = rh > 1e-6 ? b.z / rh * RIM_R : 0;
+  let dx = b.x - qx, dy = b.y - RIM_Y, dz = b.z - qz, dl = Math.hypot(dx, dy, dz);
+  if (dl < BALL + 0.01) {
+    const nx = dx / dl, ny = dy / dl, nz = dz / dl, m = BALL + 0.01;
+    b.x = qx + nx * m; b.y = RIM_Y + ny * m; b.z = qz + nz * m;
+    const vn = b.vx * nx + b.vy * ny + b.vz * nz;
+    if (vn < 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; b.vz -= 1.5 * vn * nz; b.vx *= 0.9; b.vz *= 0.9; b.events++; fx && fx('rim', -vn); }
+  }
+  // backboard
+  if (b.vz < 0 && b.z - BALL < BOARD_Z && b.z > BOARD_Z - 0.2 && Math.abs(b.x) < 0.9 + BALL * 0.5 && b.y > 2.9 - BALL * 0.5 && b.y < 3.95 + BALL * 0.5) {
+    b.z = BOARD_Z + BALL; b.vz = -b.vz * 0.6; b.events++; fx && fx('board', -b.vz);
+  }
+  // through the hoop
+  if (!b.made && py >= RIM_Y && b.y < RIM_Y && b.vy < 0 && Math.hypot(b.x, b.z) < RIM_R - 0.03) { b.made = true; fx && fx('swish', b.events); }
+  // floor
+  if (b.y < BALL) { b.y = BALL; if (b.vy < 0) { b.vy = -b.vy * 0.62; b.vx *= 0.8; b.vz *= 0.8; b.floor++; fx && fx('floor', b.vy); } }
+}
+
+// ---------- computer ----------
+const LV = [{ p: 0.1, a: 0.035 }, { p: 0.08, a: 0.027 }, { p: 0.06, a: 0.02 }];
+let spare = null;
+function gauss() {
+  if (spare !== null) { const s = spare; spare = null; return s; }
+  let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random();
+  const m = Math.sqrt(-2 * Math.log(u)); spare = m * Math.sin(2 * Math.PI * v); return m * Math.cos(2 * Math.PI * v);
+}
+function aiShot() {
+  const L = LV[S.level], d = Math.hypot(S.spot.x, S.spot.z);
+  const k = 0.6 + d / 7;
+  return { power: 1 + gauss() * L.p * k, aim: gauss() * L.a * Math.min(1.3, k) };
+}
+
+// ---------- audio ----------
+let ac = null;
+function unlock() { if (ac || S.muted) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function tone(freq, dur, vol, type, slide) {
+  if (!ac || S.muted) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+function swish() {
+  if (!ac || S.muted) return;
+  const n = ac.sampleRate * 0.35, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+  flt.type = 'bandpass'; flt.frequency.value = 3000; g.gain.value = 0.5;
+  s.buffer = buf; s.connect(flt).connect(g).connect(ac.destination); s.start();
+}
+function fx(kind, k) {
+  if (kind === 'rim') tone(620, 0.12, Math.min(0.25, 0.05 + k * 0.05), 'square', 420);
+  else if (kind === 'board') tone(160, 0.1, 0.25, 'triangle', 90);
+  else if (kind === 'floor') { if (k > 0.8) tone(110, 0.12, Math.min(0.35, k * 0.08), 'sine', 60); }
+  else if (kind === 'swish') { swish(); S.net = 1; }
+}
+
+// ---------- game flow ----------
+let ball = null, held = null, drag = null, timer = 0, last = performance.now();
+S.net = 0;
+
+function hud() {
+  const b = $('board');
+  if (S.mode === 'ai') {
+    b.innerHTML = `<span class="chip me ${S.turn === 0 ? 'on' : ''}">אתה ${S.score[0]}</span><span class="chip cpu ${S.turn === 1 ? 'on' : ''}">מחשב ${S.score[1]}</span>`;
+  } else if (S.mode === 'ft') {
+    b.innerHTML = `<span class="chip">זריקה ${Math.min(S.ft + 1, 10)}/10</span><span class="chip me">קלעת ${S.made}</span>`;
+  } else {
+    b.innerHTML = `<span class="chip me">${S.made}/${S.tries}</span><span class="chip">רצף ${S.streak}</span>`;
+  }
+  const p = pointsAt(S.spot);
+  const name = S.spot.name || (p === 3 ? 'מחוץ לקשת' : 'בתוך הקשת');
+  let extra = '';
+  if (S.mode === 'ai') extra = ` · עמדה ${S.ri + 1}/${S.route.length} · זריקה ${S.shot + 1}/2`;
+  $('spot').innerHTML = `${name} · <b>${ptsWord(p)}</b>${extra}`;
+}
+
+function newBall() {
+  setCamera(S.spot);
+  held = releasePoint(S.spot); held.spin = 0;
+  ball = null;
+  S.phase = S.turn === 1 ? 'cpu' : 'aim';
+  timer = S.turn === 1 ? 0.9 : 0;
+  hud();
+}
+
+function begin(mode) {
+  unlock();
+  S.mode = mode; S.score = [0, 0]; S.made = 0; S.tries = 0; S.streak = 0; S.ft = 0; S.turn = 0;
+  if (mode === 'ai') { S.route = AI_ROUTE.map(spotById); S.ri = 0; S.shot = 0; S.spot = S.route[0]; }
+  else if (mode === 'ft') S.spot = spotById('ft');
+  else if (!S.spot || mode === 'free') S.spot = S.spot && S.mode === 'free' ? S.spot : spotById('ft');
+  showOv(null);
+  $('hud').hidden = false; $('tools').hidden = mode !== 'free';
+  $('hint').style.opacity = 1;
+  newBall();
+}
+
+function shoot(power, aim) {
+  ball = launch(S.spot, power, aim);
+  ball.power = power; ball.aim = aim;
+  held = null; S.phase = 'flight';
+  if (S.turn === 0) $('hint').style.opacity = 0;
+}
+
+function finishShot() {
+  const made = ball.made, p = pointsAt(S.spot);
+  let title = made ? 'סל!' : 'החטאה', sub = '';
+  if (S.mode === 'ai') {
+    if (made) S.score[S.turn] += p;
+    title = made ? (S.turn === 0 ? `סל! +${p}` : `המחשב קלע +${p}`) : (S.turn === 0 ? 'החטאה' : 'המחשב החטיא');
+  } else {
+    S.tries++;
+    if (made) { S.made++; S.streak++; title = S.mode === 'free' ? `סל! +${p}` : 'סל!'; } else S.streak = 0;
+    if (S.mode === 'ft') S.ft++;
+  }
+  if (!made && S.turn === 0) sub = tip(ball.power, ball.aim);
+  else if (made && ball.events === 0 && S.turn === 0) sub = 'נקי, בלי לגעת בטבעת';
+  flash(title, sub, made && S.turn === 0);
+  S.phase = 'result'; timer = 1.1;
+  hud();
+}
+function tip(power, aim) {
+  const t = [];
+  if (power > 1.06) t.push('קצת חזק מדי'); else if (power < 0.94) t.push('קצת חלש מדי');
+  if (aim > 0.03) t.push('ימינה מדי'); else if (aim < -0.03) t.push('שמאלה מדי');
+  return t.join(' · ') || 'כמעט! נגע בטבעת';
+}
+let flashT = 0;
+function flash(title, sub, good) {
+  const el = $('banner');
+  el.querySelector('b').textContent = title;
+  el.querySelector('b').style.color = good ? '#FDE68A' : '#fff';
+  el.querySelector('span').textContent = sub;
+  el.classList.add('show'); flashT = 1.2;
+}
+
+function next() {
+  if (S.mode === 'ai') {
+    if (S.turn === 0) { S.turn = 1; }
+    else {
+      S.turn = 0; S.shot++;
+      if (S.shot >= 2) { S.shot = 0; S.ri++; }
+      if (S.ri >= S.route.length) return gameOver();
+      S.spot = S.route[S.ri];
+    }
+  } else if (S.mode === 'ft' && S.ft >= 10) return gameOver();
+  newBall();
+}
+
+function gameOver() {
+  S.phase = 'over';
+  $('hud').hidden = true; $('tools').hidden = true; $('hint').style.opacity = 0;
+  if (S.mode === 'ai') {
+    const [a, b] = S.score;
+    $('overTitle').textContent = a > b ? 'ניצחת!' : a < b ? 'המחשב ניצח' : 'תיקו!';
+    $('overScore').innerHTML = `<b>${a}</b> : <i>${b}</i>`;
+    $('overSub').textContent = 'אתה – מחשב';
+  } else {
+    const nb = S.made > S.best; if (nb) { S.best = S.made; save(); }
+    $('overTitle').textContent = S.made >= 8 ? 'קלע מצוין!' : S.made >= 5 ? 'יפה מאוד!' : 'אפשר לשפר!';
+    $('overScore').innerHTML = `<b>${S.made}</b>/10`;
+    $('overSub').textContent = nb ? 'שיא חדש!' : `השיא שלך: ${S.best} מתוך 10`;
+  }
+  showOv('over');
+}
+
+function showOv(id) { for (const o of ['menu', 'mapOv', 'over']) $(o).hidden = o !== id; }
+
+// ---------- input: swipe up to shoot ----------
+cv.addEventListener('pointerdown', e => {
+  unlock();
+  if (S.phase !== 'aim' || drag) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+  const pw = Math.max(0, Math.min(1.7, -drag.dy / (H * 0.3)));
+  $('power').style.opacity = 1;
+  $('power').firstElementChild.style.height = Math.min(100, pw / 1.7 * 100) + '%';
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const up = -drag.dy, dx = drag.dx;
+  drag = null; $('power').style.opacity = 0;
+  if (S.phase !== 'aim' || up < 25) return;
+  const power = Math.max(0.3, Math.min(1.7, up / (H * 0.3)));
+  const aim = Math.atan2(dx, up) * 0.16;
+  shoot(power, aim);
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) { drag = null; $('power').style.opacity = 0; } });
+document.addEventListener('touchmove', e => { if (!e.target.closest('.ov')) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// ---------- loop ----------
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  if (flashT > 0) { flashT -= dt; if (flashT <= 0) $('banner').classList.remove('show'); }
+  S.net = Math.max(0, S.net - dt * 2.5);
+  if (S.phase === 'cpu') {
+    timer -= dt;
+    if (timer <= 0) { const s = aiShot(); shoot(s.power, s.aim); }
+  } else if (S.phase === 'flight' || S.phase === 'result') {
+    const n = 8;
+    for (let i = 0; i < n; i++) stepBall(ball, dt / n, fx);
+    if (S.phase === 'flight' && (ball.floor >= 1 || ball.t > 4 || (ball.made && ball.y < 1.2))) finishShot();
+    else if (S.phase === 'result') { timer -= dt; if (timer <= 0) next(); }
+  }
+  // draw
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!F) setCamera(S.spot);
+  drawScene();
+  let b = ball || held;
+  if (held && drag) {
+    const lift = Math.max(0, Math.min(0.35, -drag.dy / H * 0.6));
+    const side = drag.dx / W * 0.5;
+    b = { x: held.x + RT.x * side, y: held.y + lift, z: held.z + RT.z * side, spin: drag.dx / 80 };
+  }
+  drawHoop(b);
+  requestAnimationFrame(frame);
+}
+
+// ---------- court map (practice) ----------
+const NS = 'http://www.w3.org/2000/svg';
+const map = $('map');
+function mapDraw() {
+  const s = S.spot, P = pointsAt(s);
+  const X = x => -x; // shooter's right on the right side of the map
+  const L = 'stroke="#fff" stroke-width="0.09" fill="none"';
+  const a0 = Math.asin(1.41 / 6.75);
+  const arcPath = (r, from, to, cz = 0) => { const p = []; for (let i = 0; i <= 40; i++) { const a = from + (to - from) * i / 40; p.push(`${X(Math.cos(a) * r).toFixed(3)},${(cz + Math.sin(a) * r).toFixed(3)}`); } return 'M' + p.join('L'); };
+  map.innerHTML = `
+    <rect x="-7.8" y="-1.9" width="15.6" height="11.6" fill="#0C4A6E"/>
+    <rect x="-7.5" y="${BASE_Z}" width="15" height="${9.6 - BASE_Z}" fill="#DDB07A"/>
+    <path d="${arcPath(6.75, a0, Math.PI - a0)}L${X(-6.6)},${BASE_Z}L${X(6.6)},${BASE_Z}Z" fill="#E9C08A"/>
+    <rect x="-2.45" y="${BASE_Z}" width="4.9" height="${FT.z - BASE_Z}" fill="#0284C7"/>
+    <path d="M${X(-6.6)},${BASE_Z}V1.41 M${X(6.6)},${BASE_Z}V1.41 ${arcPath(6.75, a0, Math.PI - a0).replace('M', 'M')}" ${L}/>
+    <path d="M-2.45,${BASE_Z}V${FT.z}H2.45V${BASE_Z} ${arcPath(1.8, 0, Math.PI, FT.z)}" ${L}/>
+    <rect x="-7.5" y="${BASE_Z}" width="15" height="${9.6 - BASE_Z}" ${L}/>
+    <line x1="-0.9" y1="${BOARD_Z}" x2="0.9" y2="${BOARD_Z}" stroke="#1E293B" stroke-width="0.12"/>
+    <circle cx="0" cy="0" r="${RIM_R}" stroke="#F97316" stroke-width="0.07" fill="none"/>
+    <text x="${X(0)}" y="8.4" font-size="0.62" text-anchor="middle" fill="#7C2D12" font-family="Fredoka, Varela Round, sans-serif">3 נק׳ מחוץ לקשת · 2 בפנים</text>
+    ${SPOTS.map(p => `<circle cx="${X(p.x)}" cy="${p.z}" r="0.2" fill="#ffffffaa"/>`).join('')}
+    <circle cx="${X(s.x)}" cy="${s.z}" r="0.42" fill="${P === 3 ? '#F97316' : '#38BDF8'}" stroke="#fff" stroke-width="0.12"/>
+    <text x="${X(s.x)}" y="${s.z + 0.2}" font-size="0.55" text-anchor="middle" fill="#fff" font-weight="700" font-family="Fredoka, sans-serif">${P}</text>`;
+  $('spotBtns').innerHTML = SPOTS.map(p => `<button data-id="${p.id}" aria-pressed="${p === s}">${p.name}</button>`).join('');
+}
+function mapPick(e) {
+  const pt = map.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(map.getScreenCTM().inverse());
+  let x = -q.x, z = q.y;
+  x = Math.max(-7.3, Math.min(7.3, x)); z = Math.max(BASE_Z + 0.3, Math.min(9.3, z));
+  const d = Math.hypot(x, z);
+  if (d < 1.1) { const k = 1.1 / (d || 1); x *= k; z = d ? z * k : 1.1; }
+  if (z < 0.15 && Math.abs(x) < 1.1) z = 0.15;
+  const snap = SPOTS.find(p => Math.hypot(p.x - x, p.z - z) < 0.35);
+  S.spot = snap || { x, z, name: '' };
+  mapDraw();
+}
+map.addEventListener('pointerdown', e => { mapPick(e); map.setPointerCapture(e.pointerId); });
+map.addEventListener('pointermove', e => { if (e.buttons) mapPick(e); });
+$('spotBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.spot = spotById(b.dataset.id); mapDraw(); } });
+$('pickSpot').onclick = () => { if (S.phase === 'flight') return; mapDraw(); showOv('mapOv'); S.phase = 'map'; };
+$('mapDone').onclick = () => { showOv(null); S.turn = 0; newBall(); };
+
+// ---------- menus ----------
+function seg(id, key) {
+  const el = $(id);
+  const paint = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S[key])));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = +b.dataset.v; paint(); save(); });
+  paint();
+}
+seg('lvl', 'level');
+$('goAi').onclick = () => begin('ai');
+$('goFt').onclick = () => begin('ft');
+$('goFree').onclick = () => { S.spot = spotById('ft'); begin('free'); };
+$('again').onclick = () => begin(S.mode);
+const toMenu = () => { S.phase = 'menu'; S.mode = 'menu'; ball = null; S.turn = 0; S.spot = spotById('ft'); newBall(); S.phase = 'menu'; $('hud').hidden = true; $('tools').hidden = true; $('hint').style.opacity = 0; showOv('menu'); };
+$('toMenu').onclick = toMenu;
+$('menuBtn').onclick = toMenu;
+const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function paintMute() { $('mute').innerHTML = S.muted ? ICON_OFF : ICON_ON; $('mute').setAttribute('aria-label', S.muted ? 'הפעל צליל' : 'השתקה'); }
+$('mute').onclick = () => { S.muted = !S.muted; if (!S.muted) unlock(); paintMute(); save(); };
+paintMute();
+
+// keep settings across a page reload
+window.claude?.hot?.snapshot?.(() => ({ level: S.level, muted: S.muted, best: S.best }));
+function boot(d) {
+  if (d && typeof d.level === 'number') { S.level = d.level; S.muted = !!d.muted; S.best = d.best || S.best; }
+  resize(); setCamera(S.spot); held = releasePoint(S.spot);
+  $('hint').style.opacity = 0;
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
