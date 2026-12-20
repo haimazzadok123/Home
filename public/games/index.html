@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המשחקים שלי</title>
+<meta name="claude:search" content="A game launcher page with two games to choose from: air hockey and King of the Hoops basketball shooting. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F8FAFC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F8FAFC,#0B1220);--ink:light-dark(#1E293B,#E2E8F0);--muted:light-dark(#64748B,#94A3B8);
+  --card:light-dark(#FFFFFF,#111A2E);--blue:#0284C7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Varela Round",system-ui,sans-serif;overflow-x:clip;
+  padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 18px)}
+main{max-width:980px;margin:0 auto}
+header{text-align:center;margin-bottom:26px}
+h1{font-size:clamp(38px,9vw,56px);line-height:1.05;margin:0}
+header p{color:var(--muted);margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.game{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+  border-radius:32px;padding:30px 22px 26px;overflow:hidden;isolation:isolate;min-height:340px;
+  box-shadow:0 18px 40px -18px var(--glow);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.game::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--art)}
+.game:active{transform:scale(.97)}
+@media(hover:hover){.game:hover{transform:translateY(-4px);box-shadow:0 26px 50px -18px var(--glow)}
+  .game:hover .logo{transform:rotate(-8deg) scale(1.06)}}
+.game:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.logo{width:min(190px,48vw);height:auto;aspect-ratio:1;display:block;filter:drop-shadow(0 12px 18px #0004);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.game h2{font-size:34px;line-height:1.1;margin:16px 0 4px}
+.game p{margin:0;opacity:.9;max-width:30ch}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.tags span{background:#ffffff2e;border-radius:999px;padding:3px 12px;font-size:14px}
+.play{margin-top:auto;padding-top:18px}
+.play b{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--deep);border-radius:999px;padding:10px 26px;font-size:19px;box-shadow:0 6px 16px #0003}
+.play svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
+.hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
+.hoops{--art:radial-gradient(120% 90% at 50% 0%,#FDBA74,#F97316 55%,#9A3412);--glow:#F97316aa;--deep:#C2410C}
+/* subtle texture: ice lines / court lines */
+.hockey::after,.hoops::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;pointer-events:none}
+.hockey::after{background:radial-gradient(circle at 50% 100%,transparent 0 90px,#fff 90px 94px,transparent 94px),linear-gradient(#0000 calc(50% - 2px),#fff calc(50% - 2px) calc(50% + 2px),#0000 calc(50% + 2px))}
+.hoops::after{background:repeating-linear-gradient(90deg,#0000 0 26px,#7C2D1233 26px 28px),radial-gradient(circle at 50% 108%,transparent 0 120px,#fff 120px 124px,transparent 124px)}
+
+/* transition layer */
+#wipe{position:fixed;inset:0;z-index:10;pointer-events:none;visibility:hidden;background:var(--c);clip-path:circle(0 at var(--x) var(--y))}
+#wipe.go{visibility:visible;animation:wipe .62s cubic-bezier(.7,0,.25,1) .18s forwards}
+@keyframes wipe{to{clip-path:circle(150vmax at var(--x) var(--y))}}
+#fly{position:fixed;z-index:11;pointer-events:none;margin:0;transform-origin:center}
+#fly.go{animation:fly .9s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes fly{
+  0%{transform:translate(0,0) scale(1) rotate(0)}
+  30%{transform:translate(0,-18px) scale(1.12) rotate(-12deg)}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(360deg)}}
+#label{position:fixed;left:0;right:0;z-index:12;text-align:center;color:#fff;font-size:30px;font-weight:700;opacity:0;pointer-events:none;top:calc(50% + 140px)}
+#label.go{animation:lab .4s ease-out .75s forwards}
+@keyframes lab{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.game,.logo{transition:none}#wipe.go{animation-duration:.01s;animation-delay:0s}#fly.go{animation:none;opacity:0}#label.go{animation-delay:0s}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>המשחקים שלי</h1>
+    <p>בחרו משחק ויוצאים לדרך</p>
+  </header>
+  <div class="grid">
+    <a class="game hockey" href="../air-hockey/" data-c="#0284C7" data-name="הוקי אוויר">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="4"/>
+        <circle cx="42" cy="78" r="20" fill="#0284C7"/><circle cx="42" cy="78" r="9" fill="#38BDF8"/>
+        <circle cx="80" cy="44" r="20" fill="#F97316"/><circle cx="80" cy="44" r="9" fill="#FDBA74"/>
+        <circle cx="66" cy="70" r="10" fill="#1E293B"/>
+      </svg>
+      <h2>הוקי אוויר</h2>
+      <p>גוררים את המחבט באצבע ומבקיעים לשער של היריב</p>
+      <div class="tags"><span>מול חבר</span><span>מול המחשב</span><span>3 רמות</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+    <a class="game hoops" href="../basketball/" data-c="#F97316" data-name="מלך הסלים">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#F97316" stroke="#FFEDD5" stroke-width="4"/>
+        <path d="M4 60h112M60 4v112M22 22c22 18 22 58 0 76M98 22c-22 18-22 58 0 76" fill="none" stroke="#7C2D12" stroke-width="4"/>
+        <circle cx="42" cy="38" r="12" fill="#fff" opacity=".18"/>
+      </svg>
+      <h2>מלך הסלים</h2>
+      <p>מחליקים את הכדור אל הסל, מכל נקודה במגרש</p>
+      <div class="tags"><span>מול המחשב</span><span>אתגר עונשין</span><span>אימון חופשי</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+  </div>
+</main>
+<div id="wipe"></div>
+<div id="label"></div>
+
+<script>
+{
+const wipe = document.getElementById('wipe'), label = document.getElementById('label');
+let busy = false;
+document.querySelectorAll('.game').forEach(card => card.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || busy) return;
+  e.preventDefault(); busy = true;
+  const logo = card.querySelector('.logo'), r = logo.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  // a copy of the logo flies to the centre and spins while the game colour floods the screen
+  const fly = logo.cloneNode(true);
+  fly.id = 'fly';
+  Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  fly.style.setProperty('--dx', (innerWidth / 2 - x) + 'px');
+  fly.style.setProperty('--dy', (innerHeight / 2 - y) + 'px');
+  document.body.appendChild(fly);
+  logo.style.visibility = 'hidden';
+  wipe.style.setProperty('--c', card.dataset.c);
+  wipe.style.setProperty('--x', x + 'px'); wipe.style.setProperty('--y', y + 'px');
+  label.textContent = card.dataset.name;
+  requestAnimationFrame(() => { fly.classList.add('go'); wipe.classList.add('go'); label.classList.add('go'); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { location.href = card.href; }, reduce ? 150 : 1150);
+}));
+// coming back with the browser's Back button: undo the transition
+addEventListener('pageshow', () => {
+  busy = false;
+  document.getElementById('fly')?.remove();
+  wipe.classList.remove('go'); label.classList.remove('go');
+  document.querySelectorAll('.logo').forEach(l => l.style.visibility = '');
+});
+}
+</script>
+</body>
+</html>
