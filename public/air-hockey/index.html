@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>הוקי אוויר</title>
+<meta name="claude:search" content="Air hockey game for phones, tablets and foldables. Play against a friend on the same screen or against the computer at three difficulty levels, dragging a paddle with your finger. A bright ice-blue table with blue and orange paddles; turns sideways on wide screens such as an unfolded foldable.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F8FAFC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F8FAFC,#0B1220);--ink:light-dark(#1E293B,#E2E8F0);--muted:light-dark(#64748B,#94A3B8);
+  --card:light-dark(#FFFFFF,#111A2E);--line:light-dark(#E2E8F0,#1E2A44);
+  --blue:#0284C7;--blue-h:#0369A1;--sky:light-dark(#F0F9FF,#0F2236);--orange:#F97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Fredoka","Varela Round",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+#stage{position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#pause{position:absolute;top:calc(env(safe-area-inset-top) + 10px);inset-inline-start:calc(env(safe-area-inset-left) + 10px);
+  width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px #0002;display:grid;place-items:center}
+#pause svg{width:18px;height:18px;fill:var(--ink)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ov[hidden]{display:none}
+.panel{width:min(400px,100%);background:var(--card);border-radius:28px;padding:28px 22px;box-shadow:0 20px 50px #0f172a26;text-align:center}
+h1{font-size:44px;line-height:1.05;margin:0 0 4px;font-weight:700}
+h2{font-size:34px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.logo{width:120px;height:120px;margin:-4px auto 10px;display:block}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:18px;font-size:20px;font-weight:700;margin-top:10px;
+  background:var(--blue);color:#fff;transition:background .15s,transform .1s}
+.big:active{transform:scale(.97)}
+@media(hover:hover){.big:hover{background:var(--blue-h)}}
+.big.alt{background:var(--sky);color:var(--blue);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--blue) 35%,transparent)}
+.lbl{font-size:14px;color:var(--muted);margin:18px 0 6px;text-align:start}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sky);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:11px;background:transparent;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.row{display:flex;gap:10px}.row .big{flex:1}
+.final{font-size:56px;font-weight:700;margin:4px 0 14px;direction:ltr}
+.final b{color:var(--blue)}.final i{font-style:normal;color:var(--orange)}
+.mute{position:absolute;top:calc(env(safe-area-inset-top) + 10px);inset-inline-end:calc(env(safe-area-inset-right) + 10px);
+  width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px #0002;font-size:0;display:grid;place-items:center}
+.mute svg{width:20px;height:20px;fill:var(--ink)}
+@media(max-height:720px){.logo{width:72px;height:72px;margin-bottom:4px}h1{font-size:36px}.sub{margin-bottom:12px}.panel{padding:20px 18px}.lbl{margin-top:12px}#vs2{margin-top:14px!important}}
+@media(prefers-reduced-motion:reduce){.big{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="שולחן הוקי אוויר"></canvas></div>
+<button id="pause" aria-label="השהיה" hidden><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5"/><rect x="12" y="3" width="4" height="14" rx="1.5"/></svg></button>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="4"/>
+      <circle cx="42" cy="78" r="20" fill="#0284C7"/><circle cx="42" cy="78" r="9" fill="#38BDF8"/>
+      <circle cx="80" cy="44" r="20" fill="#F97316"/><circle cx="80" cy="44" r="9" fill="#FDBA74"/>
+      <circle cx="66" cy="70" r="10" fill="#1E293B"/>
+    </svg>
+    <h1>הוקי אוויר</h1>
+    <p class="sub">גוררים את המחבט באצבע ומבקיעים לשער של היריב</p>
+    <button class="big" id="vsAi">נגד המחשב</button>
+    <div class="lbl">רמת קושי</div>
+    <div class="seg" id="lvl">
+      <button data-v="0">קל</button><button data-v="1">בינוני</button><button data-v="2">קשה</button>
+    </div>
+    <button class="big alt" id="vs2" style="margin-top:22px">שני שחקנים – מול חבר</button>
+    <div class="lbl">משחק עד</div>
+    <div class="seg" id="tgt">
+      <button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="paused" hidden>
+  <div class="panel">
+    <h2>הפסקה</h2>
+    <p class="sub" id="pscore"></p>
+    <button class="big" id="resume">המשך</button>
+    <button class="big alt" id="restart">התחל מחדש</button>
+    <button class="big alt" id="toMenu">לתפריט</button>
+  </div>
+</div>
+
+<div class="ov" id="over" hidden>
+  <div class="panel">
+    <h2 id="winTxt"></h2>
+    <div class="final" id="final"></div>
+    <div class="row">
+      <button class="big" id="again">שוב!</button>
+      <button class="big alt" id="toMenu2">תפריט</button>
+    </div>
+  </div>
+</div>
+
+<button class="mute" id="mute" aria-label="השתקה"></button>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+
+// Logical table (portrait). Player 1 (blue) at the bottom, player 2 / computer (orange) at the top.
+const W = 600, H = 1000, GOAL = 230, PR = 46, KR = 28, MAXV = 2800;
+const COL = { blue:'#0284C7', blueL:'#38BDF8', orange:'#F97316', orangeL:'#FDBA74' };
+
+let store = {};
+try { store = JSON.parse(localStorage.getItem('airhockey') || '{}'); } catch(e) {}
+const S = {
+  mode: 'ai', level: store.level ?? 1, target: store.target ?? 7, muted: !!store.muted,
+  score: [0, 0], state: 'menu', // menu | play | paused | over | goal
+  goalT: 0, flash: 0, scorer: -1
+};
+const save = () => { try { localStorage.setItem('airhockey', JSON.stringify({level:S.level,target:S.target,muted:S.muted})); } catch(e) {} };
+
+const puck = { x: W/2, y: H/2, vx: 0, vy: 0 };
+const pads = [
+  { x: W/2, y: H - 140, px: W/2, py: H - 140, tx: W/2, ty: H - 140, vx: 0, vy: 0 },
+  { x: W/2, y: 140,     px: W/2, py: 140,     tx: W/2, ty: 140,     vx: 0, vy: 0 }
+];
+
+// ---------- layout / orientation ----------
+let land = false, sc = 1, cw = 0, ch = 0, dpr = 1;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cw = r.width; ch = r.height;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  land = cw > ch * 1.05;               // wide screens (unfolded foldables, iPad, rotated phone) play sideways
+  const m = 12;
+  sc = land ? Math.min((cw - m*2) / H, (ch - m*2) / W) : Math.min((cw - m*2) / W, (ch - m*2) / H);
+}
+addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(cv);
+
+function toTable(cx, cy) {
+  const r = cv.getBoundingClientRect();
+  const dx = (cx - r.left - cw/2) / sc, dy = (cy - r.top - ch/2) / sc;
+  return land ? { x: W/2 - dy, y: H/2 + dx } : { x: W/2 + dx, y: H/2 + dy };
+}
+
+// ---------- input (multi-touch) ----------
+const owners = new Map(); // pointerId -> paddle index
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); unlockAudio();
+  if (S.state !== 'play' && S.state !== 'goal') return;
+  const p = toTable(e.clientX, e.clientY);
+  let who = 0;
+  if (S.mode === 'pvp') who = p.y < H/2 ? 1 : 0;
+  for (const [, w] of owners) if (w === who && S.mode === 'ai') owners.clear();
+  owners.set(e.pointerId, who);
+  try { cv.setPointerCapture(e.pointerId); } catch(_) {}
+  aim(who, p);
+});
+cv.addEventListener('pointermove', e => {
+  if (!owners.has(e.pointerId)) return;
+  e.preventDefault();
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  const ev = list.length ? list[list.length - 1] : e;
+  aim(owners.get(e.pointerId), toTable(ev.clientX, ev.clientY));
+});
+const release = e => owners.delete(e.pointerId);
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', release);
+document.addEventListener('touchmove', e => { if (!e.target.closest('.ov')) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+
+function aim(i, p) {
+  const pad = pads[i];
+  pad.tx = p.x;
+  pad.ty = p.y - (i === 0 ? 0 : 0);
+  clampTarget(i);
+}
+function clampTarget(i) {
+  const pad = pads[i];
+  pad.tx = Math.max(PR, Math.min(W - PR, pad.tx));
+  if (i === 0) pad.ty = Math.max(H/2 + PR, Math.min(H - PR, pad.ty));
+  else pad.ty = Math.max(PR, Math.min(H/2 - PR, pad.ty));
+}
+
+// ---------- audio ----------
+let ac = null;
+function unlockAudio() {
+  if (ac || S.muted) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch(e) {}
+}
+function beep(freq, dur, vol, type) {
+  if (!ac || S.muted) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+let lastHit = 0;
+function hitSound(strength) {
+  const now = performance.now(); if (now - lastHit < 40) return; lastHit = now;
+  beep(380 + strength * 500, 0.08, Math.min(0.35, 0.08 + strength * 0.3), 'triangle');
+}
+function goalSound(good) {
+  [0, 120, 240].forEach((d, k) => setTimeout(() => beep(good ? 520 + k*140 : 420 - k*80, 0.18, 0.25, 'square'), d));
+}
+function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} }
+
+// ---------- game flow ----------
+function placePuck(side) { // side: 0 -> bottom half, 1 -> top half, -1 -> centre
+  puck.x = W/2; puck.vx = 0; puck.vy = 0;
+  puck.y = side === 0 ? H/2 + 150 : side === 1 ? H/2 - 150 : H/2;
+}
+function resetPads() {
+  for (const [i, y] of [[0, H - 140], [1, 140]]) Object.assign(pads[i], { x: W/2, y, px: W/2, py: y, tx: W/2, ty: y, vx: 0, vy: 0 });
+  owners.clear();
+}
+function start(mode) {
+  if (mode) S.mode = mode;
+  S.score = [0, 0]; S.state = 'goal'; S.goalT = 0.9; S.scorer = -1;
+  resetPads(); placePuck(-1);
+  show(null);
+}
+function goal(scorer) {
+  S.score[scorer]++; S.scorer = scorer; S.flash = 1;
+  goalSound(S.mode === 'pvp' || scorer === 0); buzz(scorer === 0 ? 60 : [40, 40, 40]);
+  if (S.score[scorer] >= S.target) { S.state = 'over'; setTimeout(showOver, 700); return; }
+  S.state = 'goal'; S.goalT = 1.1;
+  placePuck(scorer === 0 ? 1 : 0); // conceding side gets the puck
+  owners.clear();
+}
+function showOver() {
+  const [a, b] = S.score, w = a > b ? 0 : 1;
+  $('winTxt').textContent = S.mode === 'ai' ? (w === 0 ? 'ניצחת!' : 'המחשב ניצח') : (w === 0 ? 'הכחול ניצח!' : 'הכתום ניצח!');
+  $('final').innerHTML = `<b>${a}</b> : <i>${b}</i>`;
+  show('over');
+}
+function show(id) {
+  for (const o of ['menu', 'paused', 'over']) $(o).hidden = o !== id;
+  $('pause').hidden = !!id;
+  if (id === 'menu') S.state = 'menu';
+  snapshot();
+}
+function pause() {
+  if (S.state !== 'play' && S.state !== 'goal') return;
+  S.prev = S.state; S.state = 'paused';
+  $('pscore').textContent = (S.mode === 'ai' ? 'אתה ' : 'כחול ') + S.score[0] + ' – ' + S.score[1] + (S.mode === 'ai' ? ' מחשב' : ' כתום');
+  show('paused');
+}
+
+// ---------- physics ----------
+function step(dt) {
+  // move paddles towards their targets
+  for (let i = 0; i < 2; i++) {
+    const p = pads[i];
+    p.px = p.x; p.py = p.y;
+    if (i === 1 && S.mode === 'ai') ai(dt);
+  }
+  const speed = Math.hypot(puck.vx, puck.vy);
+  const padMove = Math.max(...pads.map(p => Math.hypot(p.tx - p.x, p.ty - p.y)));
+  const n = Math.min(24, Math.max(4, Math.ceil((speed * dt + padMove) / (KR * 0.4))));
+  const h = dt / n;
+  const sx = pads.map(p => p.x), sy = pads.map(p => p.y);
+  for (let k = 1; k <= n; k++) {
+    for (let i = 0; i < 2; i++) {
+      const p = pads[i];
+      const nx = sx[i] + (p.tx - sx[i]) * k / n, ny = sy[i] + (p.ty - sy[i]) * k / n;
+      p.vx = (nx - p.x) / h; p.vy = (ny - p.y) / h;
+      p.x = nx; p.y = ny;
+    }
+    sub(h);
+    if (S.state !== 'play') break;
+  }
+  // friction
+  const f = Math.pow(0.82, dt);
+  puck.vx *= f; puck.vy *= f;
+}
+
+function sub(h) {
+  puck.x += puck.vx * h; puck.y += puck.vy * h;
+  // paddles
+  for (const p of pads) {
+    let dx = puck.x - p.x, dy = puck.y - p.y, d = Math.hypot(dx, dy), m = PR + KR;
+    if (d < m) {
+      if (d < 0.001) { dx = 0; dy = p === pads[0] ? -1 : 1; d = 1; }
+      const nx = dx / d, ny = dy / d;
+      puck.x = p.x + nx * m; puck.y = p.y + ny * m;
+      const pvx = Math.max(-3000, Math.min(3000, p.vx)), pvy = Math.max(-3000, Math.min(3000, p.vy));
+      const rel = (puck.vx - pvx) * nx + (puck.vy - pvy) * ny;
+      if (rel < 0) {
+        puck.vx -= 1.85 * rel * nx; puck.vy -= 1.85 * rel * ny;
+        hitSound(Math.min(1, -rel / 2200));
+      }
+    }
+  }
+  // cap speed
+  const s = Math.hypot(puck.vx, puck.vy);
+  if (s > MAXV) { puck.vx *= MAXV / s; puck.vy *= MAXV / s; }
+  // side walls
+  const e = 0.9;
+  if (puck.x < KR) { puck.x = KR; if (puck.vx < 0) { puck.vx = -puck.vx * e; wallSound(); } }
+  if (puck.x > W - KR) { puck.x = W - KR; if (puck.vx > 0) { puck.vx = -puck.vx * e; wallSound(); } }
+  const inMouth = Math.abs(puck.x - W/2) < GOAL/2 - KR * 0.2;
+  // goal posts
+  for (const gx of [W/2 - GOAL/2, W/2 + GOAL/2]) for (const gy of [0, H]) {
+    const dx = puck.x - gx, dy = puck.y - gy, d = Math.hypot(dx, dy);
+    if (d < KR && d > 0.001) {
+      const nx = dx / d, ny = dy / d;
+      puck.x = gx + nx * KR; puck.y = gy + ny * KR;
+      const rel = puck.vx * nx + puck.vy * ny;
+      if (rel < 0) { puck.vx -= 1.9 * rel * nx; puck.vy -= 1.9 * rel * ny; wallSound(); }
+    }
+  }
+  if (!inMouth) {
+    if (puck.y < KR && puck.y > -KR) { puck.y = KR; if (puck.vy < 0) { puck.vy = -puck.vy * e; wallSound(); } }
+    if (puck.y > H - KR && puck.y < H + KR) { puck.y = H - KR; if (puck.vy > 0) { puck.vy = -puck.vy * e; wallSound(); } }
+  }
+  if (S.state === 'play') {
+    if (puck.y < -KR * 0.6) goal(0);
+    else if (puck.y > H + KR * 0.6) goal(1);
+  }
+}
+let lastWall = 0;
+function wallSound() { const n = performance.now(); if (n - lastWall > 60) { lastWall = n; beep(240, 0.05, 0.12, 'sine'); } }
+
+// ---------- computer player ----------
+const LV = [
+  { speed: 650,  react: 0.45, err: 60, attack: 0.55 },
+  { speed: 1100, react: 0.2,  err: 25, attack: 0.8 },
+  { speed: 1750, react: 0.06, err: 6,  attack: 1 }
+];
+const brain = { t: 0, ox: 0, oy: 0 };
+function ai(dt) {
+  const L = LV[S.level], p = pads[1];
+  brain.t -= dt;
+  if (brain.t <= 0) { brain.t = L.react; brain.ox = (Math.random() - .5) * L.err * 2; brain.oy = (Math.random() - .5) * L.err; }
+  const look = 0.12 + (2 - S.level) * 0.05;
+  const fx = puck.x + puck.vx * look, fy = puck.y + puck.vy * look;
+  let tx, ty;
+  const inMine = fy < H/2 + 40;
+  const comingAway = puck.vy > 250;
+  if (S.state === 'play' && inMine && !(comingAway && puck.y > H/2 - 120)) {
+    if (p.y < puck.y - KR) {
+      // behind the puck: strike it toward the opponent goal
+      const gx = W/2, gy = H;
+      const ax = puck.x - gx, ay = puck.y - gy, al = Math.hypot(ax, ay) || 1;
+      const reach = Math.random() < L.attack ? -24 : 10;
+      tx = fx + ax / al * reach; ty = fy + ay / al * reach;
+    } else {
+      // get around and behind the puck without pushing it into our own goal
+      tx = puck.x + (puck.x > W/2 ? -1 : 1) * (PR + KR + 6);
+      ty = puck.y - PR - KR - 20;
+    }
+  } else {
+    // defend: stay between puck and goal
+    const k = 0.35 + S.level * 0.15;
+    tx = W/2 + (fx - W/2) * k; ty = 90 + S.level * 15;
+  }
+  tx += brain.ox; ty += brain.oy;
+  const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), max = L.speed * dt;
+  if (d > max) { p.tx = p.x + dx / d * max; p.ty = p.y + dy / d * max; } else { p.tx = tx; p.ty = ty; }
+  clampTarget(1);
+}
+
+// ---------- drawing ----------
+const dark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+};
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+  r = Math.min(r, w / 2, h / 2);
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function draw() {
+  const dk = dark();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(cw / 2, ch / 2);
+  if (land) ctx.rotate(-Math.PI / 2);
+  ctx.scale(sc, sc);
+  ctx.translate(-W / 2, -H / 2);
+
+  // rail
+  const rail = 14;
+  rr(-rail, -rail, W + rail*2, H + rail*2, 46);
+  ctx.fillStyle = dk ? '#1E3A5F' : '#0C4A6E'; ctx.fill();
+  // surface
+  rr(0, 0, W, H, 34);
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, dk ? '#0F2236' : '#F0F9FF'); g.addColorStop(1, dk ? '#0B1B2C' : '#E0F2FE');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  // air holes
+  ctx.fillStyle = dk ? '#ffffff10' : '#0284C714';
+  for (let y = 30; y < H; y += 40) for (let x = 30 + ((y / 40) % 2) * 20; x < W; x += 40) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); }
+  // lines
+  const line = dk ? '#38BDF855' : '#7DD3FC';
+  ctx.strokeStyle = line; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2, H/2, 90, 0, 7); ctx.stroke();
+  ctx.fillStyle = line; ctx.beginPath(); ctx.arc(W/2, H/2, 10, 0, 7); ctx.fill();
+  ctx.strokeStyle = COL.orange + (dk ? '66' : '55'); ctx.beginPath(); ctx.arc(W/2, 0, 140, 0, Math.PI); ctx.stroke();
+  ctx.strokeStyle = COL.blue + (dk ? '88' : '55'); ctx.beginPath(); ctx.arc(W/2, H, 140, Math.PI, 0); ctx.stroke();
+
+  // scores (faded, inside each half)
+  drawScore(S.score[1], W/2, H/2 - 190, COL.orange, true, dk);
+  drawScore(S.score[0], W/2, H/2 + 190, COL.blue, false, dk);
+
+  // goal flash
+  if (S.flash > 0) {
+    const top = S.scorer === 0;
+    const gg = ctx.createRadialGradient(W/2, top ? 0 : H, 10, W/2, top ? 0 : H, 420);
+    const c = S.scorer === 0 ? '2,132,199' : '249,115,22';
+    gg.addColorStop(0, `rgba(${c},${0.45 * S.flash})`); gg.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+
+  // goal mouths
+  ctx.fillStyle = dk ? '#020617' : '#1E293B';
+  rr(W/2 - GOAL/2, -rail - 2, GOAL, rail + 8, 6); ctx.fill();
+  rr(W/2 - GOAL/2, H - 6, GOAL, rail + 8, 6); ctx.fill();
+  ctx.fillStyle = COL.orange; rr(W/2 - GOAL/2 - 8, -rail - 2, 8, rail + 8, 3); ctx.fill(); rr(W/2 + GOAL/2, -rail - 2, 8, rail + 8, 3); ctx.fill();
+  ctx.fillStyle = COL.blue;   rr(W/2 - GOAL/2 - 8, H - 6, 8, rail + 8, 3); ctx.fill(); rr(W/2 + GOAL/2, H - 6, 8, rail + 8, 3); ctx.fill();
+
+  // puck
+  if (S.state !== 'menu') {
+    ctx.fillStyle = '#0f172a33'; ctx.beginPath(); ctx.ellipse(puck.x + 4, puck.y + 6, KR, KR, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = dk ? '#E2E8F0' : '#1E293B'; ctx.beginPath(); ctx.arc(puck.x, puck.y, KR, 0, 7); ctx.fill();
+    ctx.strokeStyle = dk ? '#94A3B8' : '#475569'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(puck.x, puck.y, KR - 8, 0, 7); ctx.stroke();
+  }
+  // paddles
+  drawPad(pads[1], COL.orange, COL.orangeL);
+  drawPad(pads[0], COL.blue, COL.blueL);
+}
+function drawPad(p, c, l) {
+  ctx.fillStyle = '#0f172a33'; ctx.beginPath(); ctx.arc(p.x + 5, p.y + 8, PR, 0, 7); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, PR - 9, 0, 7); ctx.stroke();
+  ctx.fillStyle = l; ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.42, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffffff66'; ctx.beginPath(); ctx.arc(p.x - 6, p.y - 7, PR * 0.16, 0, 7); ctx.fill();
+}
+function drawScore(n, x, y, c, top, dk) {
+  ctx.save(); ctx.translate(x, y);
+  if (land) ctx.rotate(Math.PI / 2);
+  else if (top && S.mode === 'pvp') ctx.rotate(Math.PI);
+  ctx.fillStyle = c + (dk ? '40' : '30');
+  ctx.font = '700 150px Fredoka, "Varela Round", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(n), 0, 6);
+  ctx.restore();
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 1.4);
+  if (S.state === 'goal') {
+    S.goalT -= dt;
+    // paddles may still move while waiting, puck is held
+    for (let i = 0; i < 2; i++) { if (i === 1 && S.mode === 'ai') ai(dt); const p = pads[i]; p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; }
+    puck.vx = puck.vy = 0;
+    if (S.goalT <= 0) S.state = 'play';
+  } else if (S.state === 'play') {
+    step(dt);
+  } else if (S.state === 'menu') {
+    // idle demo motion for the paddles
+    const t = now / 1000;
+    pads[0].x = W/2 + Math.sin(t * 0.9) * 120; pads[0].y = H - 160 + Math.cos(t * 1.3) * 40;
+    pads[1].x = W/2 + Math.sin(t * 0.8 + 2) * 120; pads[1].y = 160 + Math.cos(t * 1.1) * 40;
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- UI ----------
+function seg(id, key) {
+  const el = $(id);
+  const paint = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S[key])));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = +b.dataset.v; paint(); save(); });
+  paint();
+}
+seg('lvl', 'level'); seg('tgt', 'target');
+$('vsAi').onclick = () => { unlockAudio(); start('ai'); };
+$('vs2').onclick = () => { unlockAudio(); start('pvp'); };
+$('pause').onclick = pause;
+$('resume').onclick = () => { S.state = S.prev || 'play'; last = performance.now(); show(null); };
+$('restart').onclick = () => start();
+$('again').onclick = () => start();
+$('toMenu').onclick = $('toMenu2').onclick = () => { resetPads(); placePuck(-1); show('menu'); };
+const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function paintMute() { $('mute').innerHTML = S.muted ? ICON_OFF : ICON_ON; $('mute').style.color = 'var(--ink)'; $('mute').setAttribute('aria-label', S.muted ? 'הפעל צליל' : 'השתקה'); }
+$('mute').onclick = () => { S.muted = !S.muted; if (!S.muted) unlockAudio(); paintMute(); save(); };
+paintMute();
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') pause(); });
+
+// keep the match across a page reload
+function snapshot() {
+  window.claude?.hot?.snapshot?.(() => ({ mode: S.mode, level: S.level, target: S.target, score: S.score, state: S.state }));
+}
+function boot(d) {
+  if (d && d.score && (d.state === 'play' || d.state === 'goal' || d.state === 'paused')) {
+    Object.assign(S, { mode: d.mode, level: d.level, target: d.target });
+    start(); S.score = d.score; S.prev = 'goal'; pause();
+  }
+  resize(); requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
