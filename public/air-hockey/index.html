@@ -333,9 +333,9 @@ function wallSound() { const n = performance.now(); if (n - lastWall > 60) { las
 
 // ---------- computer player ----------
 const LV = [
-  { speed: 650,  react: 0.45, err: 60, attack: 0.55 },
-  { speed: 1100, react: 0.2,  err: 25, attack: 0.8 },
-  { speed: 1750, react: 0.06, err: 6,  attack: 1 }
+  { speed: 420,  react: 0.6,  err: 90, attack: 0.35 },
+  { speed: 700,  react: 0.35, err: 50, attack: 0.6 },
+  { speed: 1100, react: 0.18, err: 25, attack: 0.85 }
 ];
 const brain = { t: 0, ox: 0, oy: 0 };
 function ai(dt) {
@@ -361,7 +361,7 @@ function ai(dt) {
     }
   } else {
     // defend: stay between puck and goal
-    const k = 0.35 + S.level * 0.15;
+    const k = 0.25 + S.level * 0.12;
     tx = W/2 + (fx - W/2) * k; ty = 90 + S.level * 15;
   }
   tx += brain.ox; ty += brain.oy;
