@@ -58,6 +58,31 @@
 }
 
 /* ---------- Favorites ---------- */
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.game-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+/* Phones: both header buttons show only their icon, so the site name keeps its room. */
+@media (max-width: 600px) {
+  .topbar-end .fav-label {
+    display: none;
+  }
+
+  .topbar-end .favorites-button {
+    padding-inline: 12px;
+  }
+}
+
 .favorites-menu {
   position: relative;
   flex: none;
@@ -1274,6 +1299,14 @@
 @media (max-width: 360px) {
   .brand {
     font-size: 17px;
+  }
+
+  .topbar-end {
+    gap: 6px;
+  }
+
+  .topbar-end .favorites-button {
+    padding-inline: 11px;
   }
 
   /* Keep the star, drop the word, so the site name fits next to it. */

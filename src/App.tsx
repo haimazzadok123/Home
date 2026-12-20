@@ -388,7 +388,17 @@ function App() {
             מטיילים עם <span>דוד חיים</span>
           </h1>
         </div>
-        <FavoritesMenu savedRoutes={savedRoutes} onLoadRoute={handleLoadRoute} onDeleteRoute={handleDeleteRoute} />
+        <div className="topbar-end">
+          <a className="favorites-button game-link" aria-label="משחק הוקי אוויר" href={`${import.meta.env.BASE_URL}air-hockey/`}>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle cx="7" cy="12" r="5.5" fill="#0284C7" />
+              <circle cx="7" cy="12" r="2.2" fill="#38BDF8" />
+              <circle cx="14.5" cy="6" r="3.5" fill="currentColor" />
+            </svg>
+            <span className="fav-label">הוקי אוויר</span>
+          </a>
+          <FavoritesMenu savedRoutes={savedRoutes} onLoadRoute={handleLoadRoute} onDeleteRoute={handleDeleteRoute} />
+        </div>
       </header>
 
       <div className={mobileMenuOpen ? 'body menu-open' : 'body'}>
