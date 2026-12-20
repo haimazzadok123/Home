@@ -112,7 +112,7 @@ const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d');
 
 // Logical table (portrait). Player 1 (blue) at the bottom, player 2 / computer (orange) at the top.
-const W = 600, H = 1000, GOAL = 230, PR = 46, KR = 28, MAXV = 2800;
+const W = 600, H = 1000, GOAL = 230, PR = 46, KR = 28, MAXV = 2100;
 const COL = { blue:'#0284C7', blueL:'#38BDF8', orange:'#F97316', orangeL:'#FDBA74' };
 
 let store = {};
@@ -280,7 +280,7 @@ function step(dt) {
     if (S.state !== 'play') break;
   }
   // friction
-  const f = Math.pow(0.82, dt);
+  const f = Math.pow(0.7, dt);
   puck.vx *= f; puck.vy *= f;
 }
 
@@ -333,9 +333,9 @@ function wallSound() { const n = performance.now(); if (n - lastWall > 60) { las
 
 // ---------- computer player ----------
 const LV = [
-  { speed: 420,  react: 0.6,  err: 90, attack: 0.35 },
-  { speed: 700,  react: 0.35, err: 50, attack: 0.6 },
-  { speed: 1100, react: 0.18, err: 25, attack: 0.85 }
+  { speed: 280, react: 0.8,  err: 120, attack: 0.2 },
+  { speed: 450, react: 0.55, err: 80,  attack: 0.4 },
+  { speed: 700, react: 0.35, err: 45,  attack: 0.65 }
 ];
 const brain = { t: 0, ox: 0, oy: 0 };
 function ai(dt) {
@@ -361,7 +361,7 @@ function ai(dt) {
     }
   } else {
     // defend: stay between puck and goal
-    const k = 0.25 + S.level * 0.12;
+    const k = 0.15 + S.level * 0.1;
     tx = W/2 + (fx - W/2) * k; ty = 90 + S.level * 15;
   }
   tx += brain.ox; ty += brain.oy;
