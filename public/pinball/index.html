@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>פינבול רוק כבד</title>
-<meta name="claude:search" content="A heavy-metal arcade pinball machine for phones and computers. The player launches a steel ball, works two flippers by touching the sides of the screen or with the arrow keys, and hits speakers, guitar picks, lightning bolts and a horned skull to start multiball and a double-score guitar solo. Dark concert stage with steady neon tubes, a synthesized rock band, three difficulty levels and a best-scores list.">
+<meta name="claude:search" content="A heavy-metal arcade pinball machine for phones and computers. The player launches a steel ball, works two flippers by touching the sides of the screen or with the arrow keys, and hits speakers, guitar picks, lightning bolts and a horned skull to start multiball and a double-score guitar solo. A 3D concert-stage table seen from the player's side, with a chrome ball, a wire ramp, steady neon tubes, a dot-matrix display, a synthesized rock band, three difficulty levels and a best-scores list.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0E0A16">
@@ -19,7 +19,13 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:linear-gradient(var(--room) 78%,var(--floor) 78%);color:var(--ink);font:16px/1.45 "Heebo",system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #stage{position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+canvas{display:block;touch-action:none}#c{width:100%;height:100%}
+#stage>*{position:absolute}#stage{overflow:hidden}
+#c{position:relative!important}
+#dmd{margin-top:env(safe-area-inset-top);margin-left:env(safe-area-inset-left);background:#060304;border:3px solid #6F6880;border-radius:8px;outline:2px solid #000;padding:3px}
+#pops{direction:ltr;left:env(safe-area-inset-left);top:env(safe-area-inset-top);pointer-events:none}
+.pop{position:absolute;left:0;top:0;white-space:nowrap;font:400 16px "Anton","Heebo",sans-serif;color:#fff;-webkit-text-stroke:4px #0A0711;paint-order:stroke fill}.pop.bigp{font-size:27px;color:#FFD60A}
+.pop[hidden]{display:none}.big:disabled{opacity:.6}
 button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #FFD60A;outline-offset:2px}
 .ic{position:absolute;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 2px 8px #0003;display:grid;place-items:center;z-index:2}
@@ -55,10 +61,10 @@ p{margin:0 0 14px;color:var(--muted)}
 ol{list-style:none;margin:10px 0 0;padding:0}
 ol li{display:flex;justify-content:space-between;padding:5px 14px;border-radius:10px;font-size:17px}
 ol li.me{background:var(--sky);font-weight:700}
-aside{position:absolute;top:50%;transform:translateY(-50%);width:min(270px,calc(50vw - 260px));display:none;pointer-events:none}
-@media(min-width:1000px) and (min-height:561px){aside{display:block}}
-#goals{right:calc(25% - 120px - min(135px,12vw)/2)}
-#side2{left:calc(25% - 120px - min(135px,12vw)/2)}
+aside{position:absolute;top:50%;transform:translateY(-50%);width:250px;display:none;pointer-events:none}
+@media(min-width:1180px) and (min-height:561px){aside{display:block}}
+#goals{right:calc((50vw - 580px)/2)}
+#side2{left:calc((50vw - 580px)/2)}
 aside h2{font-size:42px}
 aside ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 aside li{line-height:1.35}
@@ -71,7 +77,7 @@ aside li span{color:var(--muted)}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="c" role="img" aria-label="שולחן פינבול בסגנון רוק כבד"></canvas></div>
+<div id="stage"><canvas id="c" role="img" aria-label="שולחן פינבול בסגנון רוק כבד"></canvas><canvas id="dmd" aria-hidden="true"></canvas><div id="pops" aria-hidden="true"><b class="pop" hidden></b><b class="pop" hidden></b><b class="pop" hidden></b><b class="pop" hidden></b><b class="pop" hidden></b><b class="pop" hidden></b></div></div>
 
 <aside id="goals"><h2>מה עושים?</h2><ul id="glist"></ul></aside>
 <aside id="side2"><h2>מקשים</h2><ul>
@@ -120,7 +126,7 @@ aside li span{color:var(--muted)}
 <script>
 {
 const $ = id => document.getElementById(id);
-const cv = $('c'), g = cv.getContext('2d');
+const cv = $('c');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FONT = '"Karantina","Heebo",sans-serif', DIGITS = '"Anton","Heebo",sans-serif';
 const { PI, hypot, min, max, sin, cos, abs, random } = Math;
@@ -133,7 +139,7 @@ const save = () => { try { localStorage.setItem('pinball', JSON.stringify({ leve
 const LV = [{ g: 720, save: 25 }, { g: 880, save: 18 }, { g: 1100, save: 7 }];
 
 // ---------- the table: 600 x 1080 units, y points down ----------
-const W = 600, H = 1080, BG = 190, R = 12, MX = 562;     // MX - x mirrors the playfield left to right
+const W = 600, H = 1080, R = 12, MX = 562;     // MX - x mirrors the playfield left to right
 const DOME = { x: 302, y: 302, r: 282 };
 const segs = [];
 const seg = (x1, y1, x2, y2, r = 3, e = .45, o = {}) => { const s = { x1, y1, x2, y2, r, e, on: true, ...o }; segs.push(s); return s; };
@@ -167,8 +173,8 @@ const FL = 92, REST = .49, UP = -.5;
 const flips = [{ x: 178, y: 902, s: 1 }, { x: MX - 178, y: 902, s: -1 }].map(f => ({ ...f, a: REST, w: 0, on: false }));
 
 // ---------- state ----------
-const S = { mode: 'menu', score: 0, shown: 0, ball: 1, mult: 1, saver: 0, extra: false, multi: false, tilt: false, nudges: 0, nudgeT: 0, msg: '', msgT: 0, shake: 0, cleared: 0, solo: 0 };
-let balls = [], queue = [], pops = [], bubbles = [], power = 0, charging = false, T = 0;
+const S = { mode: 'menu', score: 0, shown: 0, ball: 1, mult: 1, saver: 0, extra: false, multi: false, tilt: false, nudges: 0, nudgeT: 0, msg: '', msgT: 0, shake: 0, cleared: 0, solo: 0, ramps: 0, surf: 0 };
+let balls = [], queue = [], pops = [], power = 0, charging = false, T = 0;
 const newBall = auto => ({ x: 566, y: 985, vx: 0, vy: 0, lane: true, auto: auto ? .5 : 0, still: 0 });
 const say = (t, s = 2.4) => { S.msg = t; S.msgT = s; };
 const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -176,11 +182,11 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 function add(n, x, y, big) {
   if (S.tilt) return;
   n *= S.mult * (S.solo > 0 ? 2 : 1); S.score += n;
-  if (x != null) { pops.push({ x, y, t: 0, s: fmt(n), big }); if (pops.length > 9) pops.shift(); }
+  if (x != null) { pops.push({ x, y, t: 0, s: fmt(n), big }); if (pops.length > 6) pops.shift(); }
   if (!S.extra && S.score >= 100000) { S.extra = true; S.ball--; say('כדור נוסף!', 3); tune([660, 880, 1320]); }
 }
 function newGame() {
-  Object.assign(S, { mode: 'play', score: 0, shown: 0, ball: 1, mult: 1, extra: false, multi: false, cleared: 0, shake: 0, msgT: 0 });
+  Object.assign(S, { mode: 'play', score: 0, shown: 0, ball: 1, mult: 1, extra: false, multi: false, cleared: 0, shake: 0, msgT: 0, ramps: 0, surf: 0 });
   octo.hits = 0; resetTable(); nextBall(); show(null);
 }
 function resetTable() {
@@ -227,6 +233,11 @@ function hitTarget(t) {
   add(5000, 281, 600, true); S.cleared++;
   if (targets.every(q => q.hit)) { pool.open = true; say('הפוגו נפתח! זרקו פנימה כדור', 4); tune([440, 554, 659, 880]); }
   else { say(t.m ? 'כל הברקים! עכשיו המפרטים' : 'כל המפרטים! עכשיו הברקים', 3); tune([523, 659, 784]); }
+}
+function rampDone() {
+  S.ramps++; S.surf = 0;
+  if (S.ramps % 3) { add(2500 * (S.ramps % 3), 281, 420, true); say('רמפה! עוד ' + (3 - S.ramps % 3) + ' לגלישה על הקהל', 3); tune([659, 880]); }
+  else { S.surf = 3; S.saver = max(S.saver, 12); add(15000, 281, 420, true); say('גולשים על הקהל!', 3); tune([523, 659, 784, 1047]); }
 }
 function hitOcto() {
   octo.k = 1; octo.hits++;
@@ -287,7 +298,7 @@ function step(h) {
     f.a += max(-w * h, min(w * h, d)); f.w = (f.a - a0) / h;
   }
   for (const b of [...balls]) {
-    if (b.lane) continue;
+    if (b.lane || b.ramp != null) continue;
     b.vy += LV[level].g * h;
     const drag = 1 - .05 * h; b.vx *= drag; b.vy *= drag;
     const sp = hypot(b.vx, b.vy); if (sp > MAXV) { b.vx *= MAXV / sp; b.vy *= MAXV / sp; }
@@ -323,7 +334,8 @@ function step(h) {
       if (q.d < lim) { const w = f.w * f.s; bounce(b, q.dx / q.d, q.dy / q.d, lim - q.d, f.on && f.w ? .25 : .3, -w * (q.qy - f.y), w * (q.qx - f.x)); }
     }
     for (const l of lanes) { const inn = abs(b.x - l.x) < 18 && abs(b.y - l.y) < 14; if (inn && l.in !== b) { l.in = b; rollover(l); } else if (!inn && l.in === b) l.in = false; }
-    if (b.x > spin.x1 && b.x < spin.x2 && (py - spin.y) * (b.y - spin.y) < 0) spin.v = min(45, abs(b.vy) / 28);
+    if (b.x > spin.x1 && b.x < spin.x2 && (py - spin.y) * (b.y - spin.y) < 0) { spin.v = min(45, abs(b.vy) / 28); if (b.vy < -430 && G && !S.tilt) { b.ramp = 0; b.rv = min(1150, -b.vy); sfx.ramp(); } }
+    if (b.ramp != null) continue;
     if (pool.open && !pool.ball && hypot(b.x - pool.x, b.y - pool.y) < pool.r - 3) { pool.ball = b; pool.t = 1.3; balls.splice(balls.indexOf(b), 1); add(10000, pool.x + 40, pool.y - 40, true); sfx.pool(); continue; }
 
     if (b.x > 548 && b.vy > 0 && b.y >= 985 && b.y < 1040) { Object.assign(b, { x: 566, y: 985, vx: 0, vy: 0, lane: true, saved: true, auto: S.multi || balls.length > 1 ? .4 : 0 }); continue; }
@@ -333,7 +345,7 @@ function step(h) {
     else if (!((flips[0].on || flips[1].on) && b.y > 840) && (b.still += h) > 1.5) { b.still = .7; b.stuck = (b.stuck || 0) + 1; if (b.stuck > 6) { Object.assign(b, { x: 566, y: 985, vx: 0, vy: 0, lane: true, auto: .4, saved: true, still: 0, stuck: 0 }); continue; } b.vy -= 180 + b.stuck * 110; b.vx += (b.x < 281 ? 1 : -1) * (60 + random() * 90 * b.stuck); }
   }
   for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
-    const a = balls[i], b = balls[j]; if (a.lane || b.lane) continue;
+    const a = balls[i], b = balls[j]; if (a.lane || b.lane || a.ramp != null || b.ramp != null) continue;
     const dx = b.x - a.x, dy = b.y - a.y, d = hypot(dx, dy) || .001; if (d >= 2 * R) continue;
     const nx = dx / d, ny = dy / d, p = (2 * R - d) / 2, vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     a.x -= nx * p; a.y -= ny * p; b.x += nx * p; b.y += ny * p;
@@ -343,7 +355,11 @@ function step(h) {
 function tick(dt) {                                        // once per frame: timers and slow things
   if (charging) power = min(1, power + dt / 1.1);
   if (S.saver > 0 && balls.some(b => !b.lane)) S.saver -= dt;
-  if (S.solo > 0) S.solo -= dt;
+  if (S.solo > 0) S.solo -= dt; if (S.surf > 0) S.surf -= dt;
+  for (const b of balls) if (b.ramp != null) {              // riding the wire ramp: slows uphill, runs downhill, drops into the left inlane
+    b.rv += (b.ramp < .3 ? -900 : 420) * dt; b.rv = max(430, min(1150, b.rv)); b.ramp += b.rv * dt / G.len; const q = G.curve.getPointAt(min(1, b.ramp)); b.x = q.x * 100 + 300; b.y = q.z * 100 + 540; b.h = q.y;
+    if (b.ramp >= 1) { delete b.ramp; delete b.h; b.vx = 0; b.vy = 240; b.still = 0; rampDone(); }
+  }
   if (S.nudgeT > 0 && (S.nudgeT -= dt) <= 0) S.nudges = 0;
   for (const b of balls) if (b.lane) { b.y = 985 + (charging && !b.auto ? power * 26 : 0); if (b.auto && (b.auto -= dt) <= 0) { b.y = 985; launch(b, .55 + random() * .4); } }
   if (queue.length && !balls.some(b => b.x > 548 && b.y > 300)) { queue[0] -= dt; if (queue[0] <= 0) { queue.shift(); const b = newBall(true); b.saved = true; balls.push(b); } }
@@ -367,7 +383,7 @@ const sfx = {
   flip() { tone(190, .05, .13, 'square', 90); buzz(8); }, bump() { tone(620 + random() * 160, .14, .16, 'sine', 210); buzz(14); },
   sling() { tone(330, .08, .13, 'square', 160); buzz(10); }, wall(v) { if (every('w', 60)) tone(240, .03, min(.07, v / 14000), 'triangle', 170); },
   target(i) { tone([523, 587, 659][i], .22, .15); tone([1046, 1174, 1318][i], .16, .06, 'sine'); }, roll() { tone(988, .16, .11, 'sine'); },
-  octo() { tone(170, .25, .2, 'sine', 330); buzz(20); }, spin() { if (every('s', 45)) tone(1400, .025, .05, 'square', 1100); },
+  ramp() { tone(300, .55, .1, 'sawtooth', 1200); }, octo() { tone(170, .25, .2, 'sine', 330); buzz(20); }, spin() { if (every('s', 45)) tone(1400, .025, .05, 'square', 1100); },
   launch(p) { tone(130, .3, .18, 'sawtooth', 320 + 400 * p); }, save() { tune([392, 587]); }, drain() { tone(330, .7, .16, 'sine', 80); },
   pool() { tone(700, 1.1, .14, 'sine', 120); }, thud() { tone(90, .12, .22, 'sine', 45); buzz(25); }
 };
@@ -410,188 +426,331 @@ function playBand() {
   }
 }
 
-// ---------- layout ----------
-let cw = 0, ch = 0, dpr = 1, sc = 1, ox = 0, oy = 0, bx = 0, by = 0, bs = 1, art = null;
-function resize() {
-  const p = getComputedStyle($('stage'));
-  cw = innerWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight); ch = innerHeight - parseFloat(p.paddingTop) - parseFloat(p.paddingBottom);
-  dpr = min(devicePixelRatio || 1, 2.5);
-  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-  const flat = ch < 560 && cw > ch;                        // a phone on its side: score display beside the table
-  if (flat) { sc = (ch - 8) / H; bs = min(sc * 1.5, (cw / 2 - W * sc / 2 - 70) / W); ox = (cw - W * sc) / 2; oy = 4; bx = ox - W * bs - 10; by = (ch - BG * bs) / 2; }
-  else { sc = min((cw - 8) / W, (ch - 8) / (H + BG)); bs = sc; ox = (cw - W * sc) / 2; bx = ox; by = (ch - (H + BG) * sc) / 2; oy = by + BG * sc; }
-  paintArt();
-}
-addEventListener('resize', resize);
-
-// ---------- static picture of the table ----------
-const INK = '#0A0711', CY = '#22D3EE', PK = '#FF2E88', YE = '#FFD60A', VI = '#8B5CF6';
-const line = (c, pts, w, col, close) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); c.lineWidth = w; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+// ---------- pictures: everything is painted in table units, then laid on the 3D table ----------
+const INK = '#0A0711', CY = '#22D3EE', PK = '#FF2E88', YE = '#FFD60A', VI = '#8B5CF6', OR = '#FF8A1F';
+const line = (c, pts, w, col, close) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.stroke(poly(pts, close)); };
 const disc = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const shape = (c, d, col) => { c.fillStyle = col; c.fill(new Path2D(d)); };
 const grad = (c, y1, y2, ...cols) => { const q = c.createLinearGradient(0, y1, 0, y2); cols.forEach((k, i) => q.addColorStop(i / (cols.length - 1), k)); return q; };
+const poly = (pts, close) => { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(...q) : p.moveTo(...q)); if (close) p.closePath(); return p; };
+const ring = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); return p; };
+const bolt = (x, y, s) => poly([[3, -20], [-10, 3], [-1, 3], [-4, 20], [10, -5], [1, -5]].map(([a, b]) => [x + a * s, y + b * s]), true);
+const pick = (x, y, s) => { const p = new Path2D(); p.moveTo(x, y + 13 * s); p.bezierCurveTo(x - 6 * s, y + 8 * s, x - 14 * s, y - 4 * s, x - 11 * s, y - 9 * s); p.quadraticCurveTo(x, y - 15 * s, x + 11 * s, y - 9 * s); p.bezierCurveTo(x + 14 * s, y - 4 * s, x + 6 * s, y + 8 * s, x, y + 13 * s); return p; };
+const arrow = (x, y, s, a = 0) => poly([[0, -20], [17, 14], [-17, 14]].map(([p, q]) => [x + (p * cos(a) - q * sin(a)) * s, y + (p * sin(a) + q * cos(a)) * s]), true);
+const swirl = (x, y, s) => { const p = new Path2D(); for (let i = 0; i < 3; i++) for (let j = 0; j < 9; j++) { const q = (3 + j * 2) * s, a = i * 2.094 + j * .32; j ? p.lineTo(x + q * cos(a), y + q * sin(a)) : p.moveTo(x + q * cos(a), y + q * sin(a)); } return p; };
+const text = (c, s, x, y, size, col, dir = 'rtl', edge) => { c.font = dir === 'ltr' ? `400 ${size}px ${DIGITS}` : `700 ${size}px ${FONT}`; c.direction = dir; c.textAlign = 'center'; c.textBaseline = 'middle'; if (edge) { c.lineJoin = 'round'; c.lineWidth = edge; c.strokeStyle = INK; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
 // a neon tube: steady soft halo, coloured glass, pale core. It never blinks.
 function neon(c, path, w, col, on = 1) {
   const a = c.globalAlpha; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col;
   c.globalAlpha = a * .1 * on; c.lineWidth = w * 4.5; c.stroke(path); c.globalAlpha = a * .2 * on; c.lineWidth = w * 2.5; c.stroke(path);
   c.globalAlpha = a * (.35 + .65 * on); c.lineWidth = w; c.stroke(path); c.globalAlpha = a * .75 * on; c.lineWidth = w * .35; c.strokeStyle = '#fff'; c.stroke(path); c.globalAlpha = a;
 }
-const poly = (pts, close) => { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(...q) : p.moveTo(...q)); if (close) p.closePath(); return p; };
-const ring = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); return p; };
-const bolt = (x, y, s) => poly([[3, -20], [-10, 3], [-1, 3], [-4, 20], [10, -5], [1, -5]].map(([a, b]) => [x + a * s, y + b * s]), true);
-const pick = (x, y, s) => { const p = new Path2D(); p.moveTo(x, y + 13 * s); p.bezierCurveTo(x - 6 * s, y + 8 * s, x - 14 * s, y - 4 * s, x - 11 * s, y - 9 * s); p.quadraticCurveTo(x, y - 15 * s, x + 11 * s, y - 9 * s); p.bezierCurveTo(x + 14 * s, y - 4 * s, x + 6 * s, y + 8 * s, x, y + 13 * s); return p; };
-function guitar(c, x, y, s, a, body, edge) {             // flying V
+// comic piping: black, colour, black hairline
+const pipe = (c, path, col = YE, w = 7) => { c.lineCap = c.lineJoin = 'round'; for (const [q, k] of [[w + 7, INK], [w, col], [w * .28, INK]]) { c.lineWidth = q; c.strokeStyle = k; c.stroke(path); } };
+const inked = (c, path, fill, w = 4) => { c.lineJoin = 'round'; c.lineWidth = w * 2; c.strokeStyle = INK; c.stroke(path); c.fillStyle = fill; c.fill(path); };
+function flame(c, x, y, w, h) {
+  const f = (k, col, e) => { const W2 = w * k, Q = h * k, p = new Path2D(`M${x - W2 / 2} ${y}C${x - W2 * .75} ${y - Q * .35} ${x - W2 * .2} ${y - Q * .45} ${x - W2 * .3} ${y - Q * .78}C${x - W2 * .02} ${y - Q * .66} ${x + W2 * .02} ${y - Q * .82} ${x + W2 * .06} ${y - Q}C${x + W2 * .4} ${y - Q * .72} ${x + W2 * .2} ${y - Q * .56} ${x + W2 * .42} ${y - Q * .62}C${x + W2 * .68} ${y - Q * .3} ${x + W2 * .56} ${y - Q * .1} ${x + W2 / 2} ${y}Z`); if (e) inked(c, p, col, 2.500); else { c.fillStyle = col; c.fill(p); } };
+  f(1, '#C81E3A', 1); f(.72, OR); f(.42, YE);
+}
+function guitar(c, x, y, s, a, body, edge) {              // flying V
   c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
   const b = new Path2D('M34-9L-8-17L-88-62Q-102-66-98-50L-52 0L-98 50Q-102 66-88 62L-8 17L34 9Z'), h = new Path2D('M150-7L186-19L196 0L186 19L150 7Z');
-  c.fillStyle = INK; c.fillRect(20, -6, 136, 12); c.fillStyle = body; c.fill(b); c.fill(h); neon(c, b, 3.500, edge); neon(c, h, 3, edge);
-  for (let i = 0; i < 7; i++) line(c, [[48 + i * 15, -5], [48 + i * 15, 5]], 1.500, '#8D86A3');
-  for (const q of [-3, 0, 3]) line(c, [[-44, q], [186, q]], .9, '#CFC9DE'); for (const q of [-26, -4]) { c.fillStyle = '#CFC9DE'; c.fillRect(q, -10, 9, 20); } c.restore();
+  c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = INK; c.stroke(b); c.stroke(h); c.fillStyle = '#3A2A22'; c.fillRect(20, -7, 136, 14); c.fillStyle = body; c.fill(b); c.fill(h); neon(c, b, 3.500, edge); neon(c, h, 3, edge);
+  for (let i = 0; i < 7; i++) line(c, [[48 + i * 15, -5], [48 + i * 15, 5]], 1.500, '#D8D2E6');
+  for (const q of [-3, 0, 3]) line(c, [[-44, q], [186, q]], .9, '#F1EDF8'); for (const q of [-26, -4]) { c.fillStyle = INK; c.fillRect(q - 1, -12, 11, 24); c.fillStyle = '#D8D2E6'; c.fillRect(q + 1, -10, 7, 20); }
+  for (const [p, q] of [[-60, 30], [-48, 24], [-70, 38]]) disc(c, p, q, 4, YE); c.restore();
 }
-function hand(c, x, y, s, a, col) {                       // the horns
+function hand(c, x, y, s, a, col) {                        // the horns
   c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); line(c, [[0, 110], [0, 10]], 17, col); c.fillStyle = col; c.beginPath(); c.roundRect(-13, -12, 26, 28, 8); c.fill();
   line(c, [[-9, -8], [-12, -38]], 7.500, col); line(c, [[9, -8], [12, -34]], 7, col); line(c, [[-12, 8], [4, 0]], 7, col); c.restore();
 }
-const field = () => { const p = new Path2D(); p.moveTo(20, H - 14); p.lineTo(20, 302); p.arc(302, 302, 282, PI, 0); p.lineTo(584, H - 14); p.closePath(); return p; };
+const field = () => { const p = new Path2D(); p.moveTo(20, H); p.lineTo(20, 302); p.arc(302, 302, 282, PI, 0); p.lineTo(584, H); p.closePath(); return p; };
 
-function paintArt() {
-  art = document.createElement('canvas'); art.width = Math.ceil(W * sc * dpr); art.height = Math.ceil(H * sc * dpr);
-  const c = art.getContext('2d'); c.scale(sc * dpr, sc * dpr);
-  c.fillStyle = '#17111F'; c.beginPath(); c.roundRect(0, -30, W, H + 30, [0, 0, 26, 26]); c.fill();
-  neon(c, bolt(48, 58, 1.500), 4, YE); neon(c, bolt(552, 58, 1.500), 4, YE);
-  for (const [x, y] of [[14, 14], [586, 14], [14, 150], [586, 150], [130, 14], [470, 14]]) { disc(c, x, y, 5, '#6F6880'); disc(c, x - 1, y - 1, 2.500, '#B9B3C7'); }
-  const f = field(); c.save(); c.clip(f);
-  // dark hall, steady stage beams, smoke low over the crowd
-  c.fillStyle = grad(c, 20, 1060, '#1C1233', '#2A1244', '#3D1247', '#1A0C24'); c.fillRect(0, 0, W, H);
-  for (const [x, to, w, col] of [[110, 330, 90, '#22D3EE1c'], [300, 90, 100, '#FF2E881c'], [300, 470, 100, '#FF2E881c'], [490, 230, 90, '#22D3EE1c']]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 8, 0); c.lineTo(x + 8, 0); c.lineTo(to + w * 1.4, 1080); c.lineTo(to - w * 1.4, 1080); c.fill(); }
-  // truss across the top
-  line(c, [[20, 196], [580, 196]], 3, '#4A3A66'); line(c, [[20, 176], [580, 176]], 3, '#4A3A66'); for (let x = 20; x < 580; x += 24) line(c, [[x, 196], [x + 12, 176], [x + 24, 196]], 2, '#4A3A66');
+// lamps sit under the playfield: dark picture on the table, bright picture faded in on top
+const count = m => targets.filter(t => t.m === m && t.hit).length;
+const lamps = [
+  ...[0, 1, 2, 3].map(i => ({ x: 212 + i * 46, y: 868 + abs(i - 1.5) * -5, r: 19, col: YE, t: '×' + (i + 2), on: () => S.mult >= i + 2 })),
+  { x: 281, y: 914, r: 23, col: OR, h: 'הדרן', on: () => S.saver > 0 && !S.tilt },
+  { x: 181, y: 760, r: 19, col: CY, d: 'pick', on: () => count(0) === 3 || pool.open }, { x: 231, y: 750, r: 19, col: YE, d: 'bolt', on: () => count(1) === 3 || pool.open },
+  { x: 281, y: 746, r: 19, col: PK, d: 'swirl', on: () => S.multi }, { x: 331, y: 750, r: 19, col: OR, h: 'סולו', on: () => S.solo > 0 }, { x: 381, y: 760, r: 19, col: CY, d: 'up', on: () => S.ramps > 0 },
+  ...[0, 1, 2, 3, 4, 5].map(i => { const a = 2.55 - i * .392; return { x: 281 + 74 * cos(a), y: 485 + 74 * sin(a), r: 9, col: PK, on: () => octo.hits % 6 > i || S.solo > 0 }; }),
+  { x: 122, y: 398, r: 17, col: PK, d: 'arrow', a: -.3, on: () => pool.open }, { x: 136, y: 440, r: 17, col: PK, d: 'arrow', a: -.3, on: () => pool.open }, { x: 150, y: 482, r: 17, col: PK, d: 'arrow', a: -.3, on: () => pool.open },
+  ...[0, 1, 2].map(i => ({ x: 470 - i * 14, y: 520 - i * 42 + 0, r: 17, col: CY, d: 'arrow', a: .32, on: () => S.ramps % 3 > i || S.surf > 0 })).map((l, i) => ({ ...l, x: 446 + i * 14, y: 524 - i * 42 })),
+  ...lanes.map(l => ({ x: l.x, y: l.y, r: 17, col: YE, h: l.ch, on: () => l.on })),
+  ...targets.map(t => ({ x: t.x + (t.m ? -27 : 27), y: t.y, r: 12, col: t.m ? YE : CY, d: t.m ? 'bolt' : 'pick', on: () => t.hit }))
+].map(l => ({ ...l, a0: l.a || 0, a: 0 }));
+function paintLamp(c, l, lit) {
+  const dim = lit ? 1 : .34, face = lit ? l.col : mix(INK, l.col, .3), ink = lit ? INK : mix(INK, l.col, .75);
+  const p = l.d === 'arrow' ? arrow(l.x, l.y, l.r / 17, l.a0) : ring(l.x, l.y, l.r);
+  if (lit) { const q = c.createRadialGradient(l.x, l.y, l.r * .8, l.x, l.y, l.r * 1.9); q.addColorStop(0, l.col + '88'); q.addColorStop(1, l.col + '00'); disc(c, l.x, l.y, l.r * 1.9, q); }
+  c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = INK; c.stroke(p); c.lineWidth = 3; c.strokeStyle = mix(INK, l.col, lit ? 1 : .7); c.stroke(p); c.fillStyle = face; c.fill(p);
+  if (lit) { c.save(); c.clip(p); disc(c, l.x, l.y - l.r * .2, l.r * .75, '#ffffff40'); c.restore(); }
+  if (l.t) text(c, l.t, l.x, l.y + 1, l.r * .95, ink, 'ltr'); if (l.h) text(c, l.h, l.x, l.y + 2, l.r * (l.h.length > 1 ? .98 : 1.6), ink);
+  c.fillStyle = c.strokeStyle = ink; c.lineWidth = 2.500;
+  if (l.d === 'bolt') c.fill(bolt(l.x, l.y, l.r / 27)); if (l.d === 'pick') c.fill(pick(l.x, l.y, l.r / 21)); if (l.d === 'swirl') c.stroke(swirl(l.x, l.y, .75)); if (l.d === 'up') { c.fill(arrow(l.x, l.y - 5, .5)); c.fillRect(l.x - 3, l.y, 6, 11); }
+}
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+
+function paintField(c) {
+  c.fillStyle = INK; c.fillRect(0, 0, W, H); const f = field(); c.save(); c.clip(f);
+  c.fillStyle = grad(c, 20, 1060, '#241650', '#46176E', '#7A1E63', '#2A1040'); c.fillRect(0, 0, W, H);
+  for (const [x, to, w, col] of [[110, 330, 80, '#22D3EE2a'], [300, 90, 90, '#FF2E882a'], [300, 470, 90, '#FF2E882a'], [490, 230, 80, '#22D3EE2a']]) { c.fillStyle = col; c.fill(poly([[x - 8, 0], [x + 8, 0], [to + w, 760], [to - w, 760]], true)); }
+  // halftone dots, like a printed poster
+  c.fillStyle = '#0A071138'; for (let y = 30; y < 700; y += 11) for (let x = 20 + (y / 11 % 2) * 5.500; x < 545; x += 11) { const r = 3.6 * abs(sin(x * .009) * cos(y * .006)); if (r > .8) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
+  // starburst behind the speakers
+  c.save(); c.translate(281, 285); const sb = new Path2D(); for (let i = 0; i < 40; i++) { const a = i * PI / 20, r = i % 2 ? 112 : 150 + (i % 6) * 7; sb.lineTo(r * cos(a) * 1.05, r * sin(a) * .82); } sb.closePath(); inked(c, sb, '#5B1FA6', 4); c.scale(.78, .78); inked(c, sb, '#8B2FC9', 3); c.scale(.72, .72); inked(c, sb, PK, 3); c.restore();
+  // coloured wings on both sides
+  for (const m of [0, 1]) { const X = x => m ? MX - x : x; const p = poly([[X(20), 610], [X(20), 360], [X(80), 420], [X(104), 520], [X(92), 640], [X(20), 700]], true); c.fillStyle = m ? '#0F4C6B' : '#6B1240'; c.fill(p); pipe(c, p, m ? CY : PK, 5); }
   // amplifier wall
-  for (const x of [58, 142, 338, 422]) for (const y of [588, 664]) {
-    c.fillStyle = '#150D20'; c.beginPath(); c.roundRect(x, y, 80, 72, 5); c.fill(); c.lineWidth = 2; c.strokeStyle = '#4A3A66'; c.stroke();
-    for (const [a, b] of [[22, 24], [58, 24], [22, 54], [58, 54]]) { disc(c, x + a, y + b, 13, '#2B1C40'); disc(c, x + a, y + b, 5, '#4A3A66'); }
+  for (const x of [112, 192, 300, 380]) for (const y of [566, 638]) {
+    const b = new Path2D(); b.roundRect(x, y, 76, 70, 5); inked(c, b, '#1B1426', 3); c.lineWidth = 2; c.strokeStyle = '#D9A93A'; c.stroke(b);
+    for (const [p, q] of [[21, 22], [55, 22], [21, 50], [55, 50]]) { disc(c, x + p, y + q, 13, '#3B3050'); disc(c, x + p, y + q, 9, '#1B1426'); disc(c, x + p, y + q, 4, '#7A6C99'); }
   }
-  guitar(c, 258, 610, 1.16, -.62, '#1D1030', PK);
+  // fire, then the guitar in front of it
+  for (const [x, y, w, h] of [[86, 690, 66, 128], [476, 690, 66, 128], [150, 700, 74, 96], [412, 700, 74, 96], [212, 706, 78, 130], [350, 706, 78, 126], [281, 712, 92, 150]]) flame(c, x, y, w, h);
+  guitar(c, 238, 640, 1.16, -.5, '#1D1030', PK);
   // crowd
-  c.fillStyle = grad(c, 700, 900, '#FF2E8800', '#FF2E8840'); c.fillRect(0, 700, W, 200);
-  const crowd = (y, r, gap, col, off) => { for (let x = off, i = 0; x < 580; x += gap, i++) { const q = y + [0, 9, -5, 12, 3][i % 5]; disc(c, x, q, r, col); c.fillStyle = col; c.beginPath(); c.roundRect(x - r * 1.500, q + r * .75, r * 3, 300, r); c.fill(); } };
-  for (const [x, y, a] of [[74, 770, -.12], [204, 778, .1], [352, 768, -.08], [486, 776, .14]]) hand(c, x, y, .8, a, '#4B1C5C');
-  crowd(830, 15, 42, '#4B1C5C', 12);
-  for (const [x, y, a] of [[134, 842, .1], [281, 838, -.05], [430, 844, -.12]]) hand(c, x, y, .95, a, '#26102F');
-  crowd(888, 19, 52, '#26102F', 30); crowd(968, 23, 62, '#12091A', 6);
+  const crowd = (y, r, gap, col, off) => { for (let x = off, i = 0; x < 580; x += gap, i++) { const q = y + [0, 7, -4, 9, 3][i % 5]; disc(c, x, q, r, col); c.fillStyle = col; c.beginPath(); c.roundRect(x - r * 1.500, q + r * .75, r * 3, 300, r); c.fill(); } };
+  for (const [x, y, a] of [[64, 668, -.12], [186, 690, .1], [372, 690, -.08], [500, 668, .14]]) hand(c, x, y, .7, a, '#2A0F3A');
+  crowd(712, 13, 36, '#2A0F3A', 12); for (const [x, y, a] of [[126, 700, .1], [436, 700, -.12]]) hand(c, x, y, .8, a, '#150A1F'); crowd(748, 15, 42, '#150A1F', 30);
+  // lower stage: meter panel between the slingshots
+  const pn = poly([[70, 1080], [70, 960], [186, 890], [188, 852], [128, 736], [200, 722], [281, 716], [362, 722], [434, 736], [374, 852], [376, 890], [492, 960], [492, 1080]], true);
+  c.fillStyle = grad(c, 716, 1080, '#0E2C63', '#123F86', '#0B1D45'); c.fill(pn); c.save(); c.clip(pn);
+  c.lineWidth = 1; c.strokeStyle = '#4FA8E055'; for (let i = 0; i < 60; i++) { c.stroke(poly([[70 + i * 11, 700], [70 + i * 11, 1080]])); c.stroke(poly([[60, 700 + i * 11], [510, 700 + i * 11]])); }
+  const wave = y => { const p = new Path2D(); p.moveTo(100, y); for (let x = 100; x < 470; x += 9) { const k = [0, 0, 1, -1.6, 2.2, -2.4, 1.3, -.5, 0, 0, 0][x / 9 % 11 | 0]; p.lineTo(x, y - k * 11); } return p; }; neon(c, wave(868), 2.500, '#7CFF4F', .75); c.restore(); pipe(c, pn, YE, 7);
+  text(c, 'רוק כבד', 283, 812, 78, '#0A0711'); text(c, 'רוק כבד', 281, 808, 78, '#fff', 'rtl', 11); 
+  { c.save(); c.beginPath(); c.rect(0, 812, W, 60); c.clip(); text(c, 'רוק כבד', 281, 808, 78, PK); c.restore(); }
+  // outlanes and inlanes
+  for (const m of [0, 1]) { const X = x => m ? MX - x : x; const a = poly([[X(20), 710], [X(60), 740], [X(60), 838], [X(180), 905], [X(120), 960], [X(20), 1000]], true); c.fillStyle = grad(c, 700, 1000, OR, '#C81E3A'); c.fill(a); for (let i = 0; i < 4; i++) c.stroke(poly([[X(41), 760 + i * 26], [X(41), 772 + i * 26]])); const b = poly([[X(66), 738], [X(100), 716], [X(100), 806], [X(168), 846], [X(172), 884], [X(66), 824]], true); c.fillStyle = '#E8B400'; c.fill(b); pipe(c, b, '#FFF1A8', 3); }
+  // ring and drop shadows baked under the toys
+  neon(c, ring(octo.x, octo.y, 58), 4, VI); neon(c, ring(pool.x, pool.y, 34), 4, PK, .7);
+  for (const [x, y, r] of [...bumpers.map(p => [p.x + 5, p.y + 12, 50]), [octo.x + 4, octo.y + 14, 68]]) { const q = c.createRadialGradient(x, y, r * .45, x, y, r); q.addColorStop(0, '#000000b0'); q.addColorStop(1, '#00000000'); disc(c, x, y, r, q); }
+  for (const s of [...guides, ...posts, post]) line(c, [[s.x1 + 5, s.y1 + 9], [s.x2 + 5, s.y2 + 9]], 13, '#0000004d');
+  for (const s of slings) { c.fillStyle = '#00000080'; c.fill(poly(s.pts.map(([x, y]) => [x + 5, y + 10]), true)); }
   // shooter lane
-  c.fillStyle = '#0F0A18'; c.fillRect(545, 292, 40, 800); for (let y = 420; y < 690; y += 90) neon(c, poly([[557, y + 12], [566, y], [575, y + 12]]), 3, CY, .7);
-  // shadows, then rails lit from inside
-  const solid = [...guides, ...posts, post];
-  c.save(); c.translate(5, 8); for (const s of solid) line(c, [[s.x1, s.y1], [s.x2, s.y2]], s.r * 2 + 2, '#00000066');
-  for (const p of [...bumpers, octo]) disc(c, p.x + 3, p.y + 5, p.r + 5, '#00000066'); c.restore();
-  line(c, [[545, 292], [545, H]], 6, '#A9A3BA');
-  for (const m of [0, 1]) { const X = x => m ? MX - x : x, p = poly([[X(20), 392], [X(50), 430], [X(50), 566], [X(20), 606]], true); c.fillStyle = '#150D20'; c.fill(p); neon(c, bolt(X(34), 498, .8), 2.500, YE); }
-  for (const s of solid) { line(c, [[s.x1, s.y1], [s.x2, s.y2]], s.r * 2 + 3, '#2A2238'); neon(c, poly([[s.x1, s.y1], [s.x2, s.y2]]), 4.500, posts.includes(s) ? VI : CY); }
-  for (const s of slings) { c.fillStyle = '#150D20'; c.fill(poly(s.pts, true)); neon(c, bolt(s.m ? MX - 122 : 122, 791, .8), 2.500, YE); }
-  c.restore();
-  c.lineWidth = 10; c.strokeStyle = '#08050D'; c.stroke(f); neon(c, f, 4.500, CY, .8);
+  c.fillStyle = '#120C1C'; c.fillRect(545, 292, 40, 800); for (let y = 420; y < 960; y += 66) neon(c, poly([[557, y + 12], [566, y], [575, y + 12]]), 3, CY, .8);
+  for (const l of lamps) paintLamp(c, l, false);
+  c.restore(); neon(c, f, 5, CY, .9);
 }
-// parts that cover the ball: the apron and the front bar
-function paintFront(c) {
-  for (const m of [0, 1]) { const X = x => m ? MX - x : x; const p = poly([[X(24), H - 14], [X(24), 1012], [X(176), 962], [X(214), 1012], [X(232), H - 14]], true); c.fillStyle = '#17111F'; c.fill(p); neon(c, poly([[X(24), 1012], [X(176), 962], [X(214), 1012]]), 3.500, PK); for (const [x, y] of [[44, 1034], [176, 990], [204, 1040]]) disc(c, X(x), y, 4, '#8D86A3'); }
-  text(c, 'כבד', 108, 1030, 40, '#EDE8F7'); text(c, 'רוק', MX - 108, 1030, 40, '#EDE8F7');
-  c.fillStyle = grad(c, H - 24, H, '#8D86A3', '#3A3247'); c.beginPath(); c.roundRect(0, H - 24, W, 24, 12); c.fill();
+const APRON = m => [[m ? MX + 38 : 0, 1080], [m ? MX + 38 : 0, 1016], [m ? MX - 20 : 20, 1010], [m ? MX - 176 : 176, 962], [m ? MX - 214 : 214, 1012], [m ? MX - 220 : 220, 1080]];
+const LABEL = m => [[26, 846], [56, 834], [178, 902], [163, 928], [150, 930], [30, 872]].map(([x, y]) => [m ? MX - x : x, y]);
+const SLINGTOP = m => [[96, 706], [111, 706], [176, 834], [168, 849], [98, 812]].map(([x, y]) => [m ? MX - x : x, y]);
+const WING = m => [[18, 388], [50, 424], [58, 436], [58, 560], [50, 572], [18, 610]].map(([x, y]) => [m ? MX - x : x, y]);
+function paintPlastics(c) {
+  for (const m of [0, 1]) {
+    const X = x => m ? MX - x : x;
+    c.fillStyle = '#0D0914'; c.fill(poly(APRON(m), true)); pipe(c, poly([[X(20), 1012], [X(176), 966], [X(211), 1014], [X(217), 1080]]), m ? CY : PK, 5);
+    const rows = m ? ['מפרטים וברקים', 'פותחים את הפוגו', 'שם מחכים עוד 2 כדורים'] : ['6 פגיעות בגולגולת: סולו', '3 רמפות: גולשים על הקהל', 'מ־ט־א־ל: ניקוד מוכפל'];
+    c.fillStyle = '#F1EADB'; c.beginPath(); c.roundRect(m ? 366 : 32, 1022, 164, 56, 5); c.fill(); rows.forEach((s, i) => text(c, s, m ? 448 : 114, 1034 + i * 16, 16, i ? INK : '#B0124F'));
+    const lb = poly(LABEL(m), true); c.fillStyle = '#C81E3A'; c.fill(lb); c.save(); c.clip(lb); c.lineWidth = 13; c.strokeStyle = YE; c.lineJoin = 'round'; c.stroke(lb); c.lineWidth = 5; c.strokeStyle = INK; c.stroke(lb); c.restore();
+    c.save(); c.translate(X(103), 878); c.rotate(m ? -.49 : .49); text(c, m ? 'רוק' : 'כבד', 0, 1, 37, '#fff', 'rtl', 7); c.restore();
+    const st = poly(SLINGTOP(m), true); c.fillStyle = grad(c, 706, 850, '#2B5BD7', '#7A1E9E'); c.fill(st); c.save(); c.clip(st); c.lineWidth = 11; c.strokeStyle = YE; c.stroke(st); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(st); c.restore(); inked(c, bolt(X(122), 788, 1), YE, 2);
+    const wg = poly(WING(m), true); c.fillStyle = m ? '#0F6E8F' : '#8F1450'; c.fill(wg); c.save(); c.clip(wg); c.lineWidth = 9; c.strokeStyle = m ? CY : PK; c.stroke(wg); c.restore(); for (const y of [462, 498, 534]) inked(c, m ? bolt(X(37), y, .7) : pick(37, y, .8), YE, 1.500);
+  }
+}
+function paintBackboard(c) {                               // 600 x 170
+  c.fillStyle = grad(c, 0, 170, '#12091F', '#4A1560', '#8A1F5E'); c.fillRect(0, 0, 600, 170);
+  for (const [x, a, col] of [[60, 130, CY], [190, 60, PK], [410, 540, PK], [540, 470, CY]]) { c.fillStyle = col + '33'; c.fill(poly([[x - 5, 0], [x + 5, 0], [a + 60, 170], [a - 60, 170]], true)); }
+  for (const x of [8, 66, 124, 418, 476, 534]) for (const y of [62, 116]) { const b = new Path2D(); b.roundRect(x, y, 56, 52, 4); inked(c, b, '#1B1426', 2); c.lineWidth = 2; c.strokeStyle = '#D9A93A'; c.stroke(b); for (const [p, q] of [[16, 15], [40, 15], [16, 38], [40, 38]]) { disc(c, x + p, y + q, 10, '#4B3E66'); disc(c, x + p, y + q, 4, '#1B1426'); } }
+  const sg = new Path2D(); sg.roundRect(190, 12, 220, 104, 14); c.fillStyle = INK; c.fill(sg); neon(c, sg, 5, CY); text(c, 'רוק כבד', 300, 68, 92, PK); c.save(); c.globalAlpha = .25; c.lineWidth = 9; c.strokeStyle = PK; c.strokeText('רוק כבד', 300, 68); c.restore(); text(c, 'רוק כבד', 300, 68, 92, '#FF8FC0');
+  for (const x of [230, 370]) flame(c, x, 172, 40, 56); for (let x = 6, i = 0; x < 600; x += 26, i++) disc(c, x, 172 + [0, 5, -3, 4][i % 4], 14, INK);
+}
+function paintCap(c, i) {                                  // 100 x 100, the top of a speaker bumper
+  const col = [CY, YE, PK][i]; disc(c, 50, 50, 50, INK); disc(c, 50, 50, 46, col); disc(c, 50, 50, 37, INK); disc(c, 50, 50, 34, '#33284A'); c.lineWidth = 2; c.strokeStyle = '#5B4D78'; for (const r of [29, 24, 19]) c.stroke(ring(50, 50, r)); disc(c, 50, 50, 15, col); inked(c, bolt(50, 50, .62), '#fff', 1.500);
+  for (let j = 0; j < 8; j++) disc(c, 50 + 41.500 * cos(j * PI / 4), 50 + 41.500 * sin(j * PI / 4), 2.200, INK);
 }
 
-// ---------- moving parts ----------
-const text = (c, s, x, y, size, col, dir = 'rtl') => { c.font = dir === 'ltr' ? `400 ${size}px ${DIGITS}` : `700 ${size}px ${FONT}`; c.direction = dir; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
-const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t))})`; };
+// ---------- the machine in 3D. One unit is 100 table units; x right, z towards the player, y up ----------
+const X3 = x => (x - 300) / 100, Z3 = y => (y - 540) / 100;
+let G = null, cw = 0, ch = 0, ratio = 1;
+const RAMP = [[500, 340, .12], [500, 285, .4], [494, 235, .74], [462, 200, .98], [400, 196, 1.08], [300, 212, 1.08], [190, 236, 1.05], [110, 290, 1], [74, 370, .92], [66, 470, .8], [70, 580, .62], [80, 680, .4], [83, 745, .2], [83, 775, .12]];
 
-function drawSpeaker(c, p, i) {
-  const k = p.k, col = [CY, YE, PK][i]; c.save(); c.translate(p.x, p.y); c.scale(1 + k * .1, 1 + k * .1);
-  disc(c, 0, 0, 33, INK); neon(c, ring(0, 0, 30), 4, col); disc(c, 0, 0, 23, '#2B2338'); c.lineWidth = 2; c.strokeStyle = '#4B405F'; for (const r of [19, 14]) { c.beginPath(); c.arc(0, 0, r - k * 2, 0, 7); c.stroke(); }
-  disc(c, 0, 0, 9 + k * 4, col); disc(c, -2, -2, 4 + k * 2, '#ffffff66'); c.restore();
+function buildScene(T3) {
+  const R3 = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R3.setClearAlpha(0);
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(42, 1, 1, 80), V = (x, y, z) => new T3.Vector3(x, y, z);
+  const tex = (w, h, k, fn, ...a) => { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const q = c.getContext('2d'); q.scale(k, k); fn(q, ...a); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = min(8, R3.capabilities.getMaxAnisotropy()); return t; };
+  // a small dark hall with coloured panels: this is what the chrome reflects
+  { const e = new T3.Scene(), pan = (w, h, x, y, z, col, k) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: new T3.Color(col).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
+    e.background = new T3.Color('#1a1426'); pan(9, 3, 0, 9, -3, '#ffffff', 3); pan(3, 8, -9, 4, 0, CY, 2); pan(3, 8, 9, 4, 0, PK, 2); pan(14, 14, 0, -8, 0, '#5A2478', 1); pan(8, 2, 0, 4, 10, '#ffffff', 1.4); pan(2, 5, -5, 5, -9, YE, 1);
+    const pm = new T3.PMREMGenerator(R3); scene.environment = pm.fromScene(e, .02).texture; pm.dispose(); }
+  scene.add(new T3.HemisphereLight('#ffffff', '#6A3A8A', 1.1)); const sun = new T3.DirectionalLight('#fff4e6', 1.9); sun.position.set(-3, 8, 3); scene.add(sun);
+  const mat = (color, rough = .5, metal = 0, o = {}) => new T3.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o }), glow = (color, o = {}) => new T3.MeshBasicMaterial({ color, ...o });
+  const chrome = mat('#E6E9F2', .16, 1), steel = mat('#A9A3BA', .35, .9), black = mat('#14101C', .45), trim = mat('#4A4160', .62, .35), rubber = mat('#F4F0FB', .7), M = (geo, m, x = 0, y = 0, z = 0, p = scene) => { const o = new T3.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+  const cyl = (r1, r2, h, n = 24) => new T3.CylinderGeometry(r1, r2, h, n), box = (w, h, d) => new T3.BoxGeometry(w, h, d);
+
+  // playfield
+  const flat = (t, o = {}) => { const m = M(new T3.PlaneGeometry(6, 10.8), new T3.MeshBasicMaterial({ map: t, ...o })); m.rotation.x = -PI / 2; return m; };
+  flat(tex(W, H, 2, paintField));
+  // lit lamps: each is a small window onto one bright picture
+  const lit = tex(W, H, 2, c => lamps.forEach(l => paintLamp(c, l, true)));
+  for (const l of lamps) { const s = l.r * 2, geo = new T3.PlaneGeometry(s * 2 / 100, s * 2 / 100), uv = geo.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, (l.x + (uv.getX(i) - .5) * s * 2) / W, 1 - (l.y - (uv.getY(i) - .5) * s * 2) / H); l.mesh = M(geo, new T3.MeshBasicMaterial({ map: lit, transparent: true, opacity: 0, depthWrite: false }), X3(l.x), .006, Z3(l.y)); l.mesh.rotation.x = -PI / 2; }
+  // printed plastics
+  const plas = tex(W, H, 2, paintPlastics);
+  const plate = (pts, h, thick = .05) => {
+    const sh = new T3.Shape(pts.map(([x, y]) => new T3.Vector2(x, -y))), geo = new T3.ShapeGeometry(sh), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = -p.getY(i); uv.setXY(i, x / W, 1 - y / H); p.setXYZ(i, X3(x), 0, Z3(y)); }
+    M(geo, new T3.MeshBasicMaterial({ map: plas, side: 2 }), 0, h, 0);
+    const ed = new T3.ExtrudeGeometry(new T3.Shape(pts.map(([x, y]) => new T3.Vector2(X3(x), -Z3(y)))), { depth: thick, bevelEnabled: false }); const e = M(ed, mat('#2A2238', .3, .2), 0, h - thick - .004, 0); e.rotation.x = -PI / 2;
+    return h;
+  };
+  const screw = (x, y, h, r = .055) => { M(cyl(r, r * 1.15, .05, 12), chrome, X3(x), h + .02, Z3(y)); M(cyl(.035, .035, h, 8), steel, X3(x), h / 2, Z3(y)); };
+  for (const m of [0, 1]) {
+    const X = x => m ? MX - x : x;
+    plate(APRON(m), .42, .42); plate(LABEL(m), .4); plate(SLINGTOP(m), .42); plate(WING(m), .46);
+    for (const [x, y] of [[36, 856], [160, 918]]) screw(X(x), y, .4); for (const [x, y] of [[104, 717], [104, 802], [166, 838]]) screw(X(x), y, .42); for (const y of [408, 590]) screw(X(28), y, .46);
+  }
+  // metal guides with a neon tube on top
+  const bar = (s, h, m, top) => { const a = V(X3(s.x1), 0, Z3(s.y1)), b = V(X3(s.x2), 0, Z3(s.y2)), L = a.distanceTo(b), g3 = new T3.Group(); g3.position.copy(a).lerp(b, .5); g3.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); M(box(L, h, s.r * .02), m, 0, h / 2, 0, g3); for (const e of [-1, 1]) M(cyl(s.r / 100, s.r / 100, h, 10), m, e * L / 2, h / 2, 0, g3); if (top) { const t = M(cyl(.028, .028, L, 8), glow(top), 0, h + .02, 0, g3); t.rotation.z = PI / 2; } scene.add(g3); return g3; };
+  guides.forEach((s, i) => { if (i % 4 < 2) bar(s, .3, steel, CY); }); posts.forEach(s => bar(s, .3, steel, VI)); bar(post, .3, steel, CY); bar({ x1: 545, y1: 292, x2: 545, y2: H, r: 2.500 }, .36, steel); bar(gate, .2, glow(YE));
+  // slingshot rubbers
+  for (const s of slings) { const [a, b, d] = s.pts; bar({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], r: 4 }, .22, rubber); bar({ x1: b[0], y1: b[1], x2: d[0], y2: d[1], r: 4 }, .22, rubber); s.mesh = bar({ x1: a[0], y1: a[1], x2: d[0], y2: d[1], r: 4 }, .22, glow(PK)); s.home = s.mesh.position.clone(); }
+  // cabinet: dome rail, side walls, lock bar
+  { const pts = [V(X3(18), 0, Z3(1080))]; for (let i = 0; i <= 40; i++) { const a = PI + i * PI / 40; pts.push(V(X3(302 + 286 * cos(a)), 0, Z3(302 + 286 * sin(a)))); } pts.push(V(X3(588), 0, Z3(1080)));
+    const pos = [], idx = []; pts.forEach((p, i) => { pos.push(p.x, 0, p.z, p.x, .42, p.z); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } }); const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); M(geo, mat('#4A4160', .55, .4, { side: 2 }));
+    const path = new T3.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new T3.LineCurve3(pts[i - 1], pts[i])); M(new T3.TubeGeometry(path, 160, .035, 8), glow(CY), 0, .44, 0);
+    for (const e of [-1, 1]) { M(box(.3, 1.15, 11.4), black, e * 3.18, .2, .1); M(box(.34, .07, 11.4), trim, e * 3.18, .81, .1); const n = M(cyl(.03, .03, 11, 8), glow(PK), e * 3.02, .66, .1); n.rotation.x = PI / 2; }
+    M(box(6.7, .34, .34), trim, 0, .4, 5.62); M(box(6.7, 2, .2), black, 0, .8, -5.78); }
+  const bb = M(new T3.PlaneGeometry(6.04, 1.95), new T3.MeshBasicMaterial({ map: tex(600, 170, 2, paintBackboard) }), 0, 1.05, -5.58); bb.rotation.x = -.12;
+  // amplifier stacks with fire on top, in the two upper corners
+  const lathe = (pts, n = 14) => new T3.LatheGeometry(pts.map(([x, y]) => new T3.Vector2(x, y)), n), fl = lathe([[0, 0], [.13, .06], [.17, .18], [.12, .36], [.05, .54], [0, .66]]);
+  const cloth = tex(100, 100, 2, c => { c.fillStyle = '#1B1426'; c.fillRect(0, 0, 100, 100); c.lineWidth = 5; c.strokeStyle = '#D9A93A'; c.strokeRect(5, 5, 90, 90); for (const [x, y] of [[30, 30], [70, 30], [30, 70], [70, 70]]) { disc(c, x, y, 17, '#5B4D78'); disc(c, x, y, 13, '#241B33'); disc(c, x, y, 6, '#8D7FB0'); } });
+  for (const e of [-1, 1]) for (const [x, z, h, s] of [[2.52, -4.82, .62, .74], [2.66, -4.02, .5, .5]]) {
+    const amp3 = M(box(s, h, s * .8), [black, black, black, black, new T3.MeshBasicMaterial({ map: cloth }), black], e * x, h / 2, z); amp3.rotation.y = -e * .35;
+    const top = M(box(s * .96, .14, s * .7), mat('#D9A93A', .4, .5), e * x, h + .07, z); top.rotation.y = -e * .35;
+    for (const [dx, k, col] of [[-.16, .8, '#FF6A1F'], [.02, 1.1, OR], [.19, .75, '#FFB01F']]) { const f = M(fl, mat(col, .6, 0, { emissive: col, emissiveIntensity: .55 }), e * x + dx * s, h + .13, z); f.scale.set(k * s * 1.1, k * s, k * s * 1.1); f.rotation.z = -dx * .7; }
+  }
+  // speaker bumpers
+  bumpers.forEach((p, i) => { const g3 = new T3.Group(); g3.position.set(X3(p.x), 0, Z3(p.y)); scene.add(g3); M(cyl(.24, .27, .3), rubber, 0, .15, 0, g3); p.skirt = M(cyl(.33, .22, .07, 32), mat('#EDE8F7', .4), 0, .14, 0, g3); p.cap = new T3.Group(); g3.add(p.cap); M(cyl(.36, .3, .11, 36), mat([CY, YE, PK][i], .3), 0, .4, 0, p.cap); const t = M(new T3.CircleGeometry(.355, 40), new T3.MeshBasicMaterial({ map: tex(100, 100, 3, paintCap, i) }), 0, .459, 0, p.cap); t.rotation.x = -PI / 2; const n = M(new T3.TorusGeometry(.365, .026, 8, 44), glow([CY, YE, PK][i]), 0, .43, 0, p.cap); n.rotation.x = PI / 2; });
+  // the skull
+  const sk = new T3.Group(), bone = mat('#F3EAD6', .55), dark = glow('#0A0711'); sk.position.set(X3(octo.x), .3, Z3(octo.y) + .12); sk.scale.setScalar(1.12); G0.skull = sk; scene.add(sk);
+  { const s = new T3.SphereGeometry(.42, 40, 30), p = s.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const low = max(0, -y / .42); x *= 1 - low * .34; if (z > 0) z *= 1 - low * .05; if (y < -.2) y = -.2 + (y + .2) * .55; const brow = Math.exp(-(((y - .12) / .06) ** 2)) * max(0, z) * .16; z += brow; const cheek = Math.exp(-(((y + .1) / .07) ** 2)) * .1; x *= 1 + cheek; p.setXYZ(i, x, y * 1.05, z); } s.computeVertexNormals(); M(s, bone, 0, .46, 0, sk);
+    G0.eyes = []; for (const e of [-1, 1]) { const o = M(new T3.SphereGeometry(.125, 20, 16), dark, e * .16, .46, .335, sk); o.scale.set(1, 1.05, .62); G0.eyes.push(M(new T3.SphereGeometry(.048, 14, 12), glow(CY), e * .16, .47, .42, sk)); 
+      const c3 = new T3.CatmullRomCurve3([V(e * .27, .68, 0), V(e * .46, .8, .02), V(e * .56, 1, .03), V(e * .5, 1.2, .08)]), hg = new T3.TubeGeometry(c3, 20, .1, 12), q = hg.attributes.position; for (let i = 0; i <= 20; i++) { const ctr = c3.getPointAt(i / 20), k = 1 - i / 20.5; for (let j = 0; j <= 12; j++) { const n = i * 13 + j; q.setXYZ(n, ctr.x + (q.getX(n) - ctr.x) * k, ctr.y + (q.getY(n) - ctr.y) * k, ctr.z + (q.getZ(n) - ctr.z) * k); } } hg.computeVertexNormals(); M(hg, mat(PK, .3, .1, { emissive: PK, emissiveIntensity: .25 }), 0, 0, 0, sk); }
+    const nose = M(new T3.ConeGeometry(.055, .12, 3), dark, 0, .33, .4, sk); nose.scale.z = .5;
+    for (let i = -2; i <= 2; i++) M(box(.055, .085, .05), bone, i * .066, .215, .33 - abs(i) * .022, sk);
+    G0.jaw = new T3.Group(); G0.jaw.position.set(0, .16, 0); sk.add(G0.jaw); const jw = M(new T3.CylinderGeometry(.25, .2, .13, 28, 1, false), bone, 0, -.03, .1, G0.jaw); jw.scale.z = 1.02; for (let i = -2; i <= 2; i++) M(box(.052, .07, .05), bone, i * .064, .055, .325 - abs(i) * .022, G0.jaw); M(box(.36, .05, .02), dark, 0, .065, .3, G0.jaw); }
+  // mosh pit
+  { M(new T3.CircleGeometry(.29, 32), glow('#050308'), X3(pool.x), .008, Z3(pool.y)).rotation.x = -PI / 2; G0.pit = M(new T3.PlaneGeometry(.56, .56), new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(56, 56, 4, c => neon(c, swirl(28, 28, 1.15), 3, PK)) }), X3(pool.x), .012, Z3(pool.y)); G0.pit.rotation.x = -PI / 2; const t = M(new T3.TorusGeometry(.31, .035, 10, 40), chrome, X3(pool.x), .02, Z3(pool.y)); t.rotation.x = PI / 2; }
+  // targets
+  for (const t of targets) { t.mesh = M(box(.09, .34, .38), mat(t.m ? YE : CY, .35, 0, { emissive: t.m ? YE : CY, emissiveIntensity: .25 }), X3(t.x), .19, Z3(t.y)); const f = M(new T3.PlaneGeometry(.26, .26), new T3.MeshBasicMaterial({ transparent: true, map: tex(40, 40, 3, c => { disc(c, 20, 20, 19, INK); c.fillStyle = t.m ? YE : CY; c.fill(t.m ? bolt(20, 20, .75) : pick(20, 20, .95)); }) }), t.m ? -.05 : .05, .01, 0, t.mesh); f.rotation.y = t.m ? -PI / 2 : PI / 2; }
+  // spinner
+  { const w = M(cyl(.012, .012, .86, 6), chrome, X3(500), .3, Z3(spin.y)); w.rotation.z = PI / 2; G0.spin = M(new T3.PlaneGeometry(.6, .32), new T3.MeshBasicMaterial({ side: 2, map: tex(60, 32, 4, c => { c.fillStyle = PK; c.fillRect(0, 0, 60, 32); c.lineWidth = 3; c.strokeStyle = YE; c.strokeRect(1.500, 1.500, 57, 29); text(c, 'רעש', 30, 18, 27, '#fff', 'rtl', 4); }) }), X3(500), .3, Z3(spin.y)); }
+  // wire ramp
+  const curve = new T3.CatmullRomCurve3(RAMP.map(([x, y, h]) => V(X3(x), h, Z3(y))), false, 'centripetal'); G0.curve = curve; G0.len = curve.getLength() * 100;
+  { const side = t => { const q = curve.getTangentAt(t); return V(-q.z, 0, q.x).normalize(); }, rail = (dx, dy, r, a, b) => { const p = []; for (let i = 0; i <= 60; i++) { const t = a + (b - a) * i / 60; p.push(curve.getPointAt(t).addScaledVector(side(t), dx).add(V(0, dy, 0))); } M(new T3.TubeGeometry(new T3.CatmullRomCurve3(p), 120, r, 6), chrome); };
+    for (const e of [-1, 1]) { rail(e * .085, -.12, .017, .16, 1); rail(e * .16, .03, .017, .1, 1); }
+    for (let i = 0; i < 13; i++) { const t = .17 + i * .063, h = new T3.Mesh(new T3.TorusGeometry(.16, .013, 6, 18, PI), chrome), q = curve.getTangentAt(t); h.position.copy(curve.getPointAt(t)).add(V(0, .03, 0)); h.rotation.set(0, Math.atan2(q.x, q.z), PI); scene.add(h); }
+    for (const [x, y, h] of [RAMP[3], RAMP[6], RAMP[8], RAMP[10]]) { const out3 = x < 200 ? -30 : 0; M(cyl(.025, .025, h, 8), chrome, X3(x + out3), h / 2 - .06, Z3(y - (out3 ? 0 : 26))); }
+    // clear mouth of the ramp
+    const pos = [], idx = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * .2, p = curve.getPointAt(t), s = side(t), w = .4 - .22 * i / 14; for (const e of [-1, 1]) { const q = p.clone().addScaledVector(s, e * w); pos.push(q.x, q.y - .115, q.z); } if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } } const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); M(geo, mat(PK, .15, 0, { transparent: true, opacity: .42, side: 2, depthWrite: false })); }
+  // flippers
+  for (const f of flips) {
+    const cap = (a, b) => { const s = new T3.Shape(); s.absarc(0, 0, a, PI / 2, PI * 1.5, false); s.absarc(FL / 100, 0, b, -PI / 2, PI / 2, false); return s; }, ex = (a, b, d) => new T3.ExtrudeGeometry(cap(a, b), { depth: d, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2, curveSegments: 14 });
+    f.mesh = new T3.Group(); f.mesh.position.set(X3(f.x), 0, Z3(f.y)); scene.add(f.mesh); const put = (geo, m, y) => { const o = M(geo, m, 0, y, 0, f.mesh); o.rotation.x = -PI / 2; }; put(ex(.128, .072, .17), mat(PK, .6), .05); put(ex(.105, .05, .06), mat('#ffffff', .35), .235);
+    M(cyl(.06, .06, .05, 16), chrome, 0, .33, 0, f.mesh); const b = M(new T3.PlaneGeometry(.5, .1), new T3.MeshBasicMaterial({ transparent: true, map: tex(100, 20, 3, c => { c.fillStyle = INK; c.fill(poly([[2, 4], [98, 8], [98, 12], [2, 16]], true)); }) }), .46, .312, 0, f.mesh); b.rotation.x = -PI / 2;
+    f.sh = M(new T3.ShapeGeometry(cap(.15, .09)), glow('#000', { transparent: true, opacity: .4, depthWrite: false }), X3(f.x) + .05, .01, Z3(f.y) + .09); f.sh.rotation.order = 'YXZ'; f.sh.rotation.x = -PI / 2;
+  }
+  // plunger and power strip
+  G0.plunger = new T3.Group(); G0.plunger.position.set(X3(566), .12, Z3(1000)); scene.add(G0.plunger); { const r = M(cyl(.035, .035, .9, 10), chrome, 0, 0, .5, G0.plunger); r.rotation.x = PI / 2; const k = M(cyl(.1, .1, .1, 18), mat(PK, .4), 0, 0, .03, G0.plunger); k.rotation.x = PI / 2; }
+  G0.power = M(box(.12, .03, 1), glow(YE), X3(566), .02, 0);
+  // balls
+  const bg = new T3.SphereGeometry(R / 100 * 1.2, 32, 24), bm = mat('#ffffff', .22, .15, { emissive: '#ffffff', emissiveIntensity: .42 }), rim = new T3.MeshBasicMaterial({ color: INK, side: T3.BackSide }), sg = new T3.CircleGeometry(.17, 24), sm = new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(40, 40, 1, c => { const q = c.createRadialGradient(20, 20, 6, 20, 20, 20); q.addColorStop(0, '#000000aa'); q.addColorStop(1, '#00000000'); disc(c, 20, 20, 20, q); }) });
+  G0.balls = [0, 1, 2, 3].map(() => { const o = M(bg, bm), s = M(sg, sm); M(bg, rim, 0, 0, 0, o).scale.setScalar(1.2);  // white ball, dark outline: readable on any part of the art
+    s.rotation.x = -PI / 2; o.visible = s.visible = false; return { o, s }; });
+  // embers
+  { const n = 26, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([random() * 5 - 2.500, random() * 2.200, random() * 8 - 5], i * 3); const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(p, 3)); G0.embers = new T3.Points(geo, new T3.PointsMaterial({ color: '#FF9A3D', size: .035, transparent: true, opacity: .7 })); scene.add(G0.embers); }
+  scene.traverse(o => { if (o.isMesh) { o.updateMatrixWorld(); } });
+  return Object.assign(G0, { T3, R3, scene, cam, V });
 }
-function drawSkull(c) {
-  const k = octo.k, b = balls.find(q => !q.lane); c.save(); c.translate(octo.x, octo.y); c.scale(1 + k * .06, 1 + k * .06);
-  neon(c, ring(0, 0, 58), 3, S.solo > 0 ? YE : VI, .8);
-  c.save(); for (const m of [1, -1]) { c.scale(m, 1); const h = new Path2D('M-34-22C-56-28-66-50-56-70C-50-52-38-46-18-42Z'); c.fillStyle = '#5A1035'; c.fill(h); neon(c, h, 2.500, PK); c.scale(m, 1); } c.restore();
-  shape(c, `M-23 ${24 + k * 9}H23L18 ${42 + k * 9}Q0 ${50 + k * 9}-18 ${42 + k * 9}Z`, '#CFC4B0');
-  const head = 'M-41-6C-43-52 43-52 41-6C41 9 29 13 27 27H-27C-29 13-41 9-41-6Z'; shape(c, head, '#F1EADB'); c.save(); c.clip(new Path2D(head)); shape(c, 'M14-60Q40-10 14 40H60V-60Z', '#D5CAB6'); c.restore();
-  line(c, [[-4, -40], [1, -31], [-5, -25], [0, -17]], 2, '#8F8570');
-  let lx = 0, ly = 1; if (b) { const d = hypot(b.x - octo.x, b.y - octo.y) || 1; lx = (b.x - octo.x) / d * 5; ly = (b.y - octo.y) / d * 5; }
-  for (const e of [-1, 1]) { c.fillStyle = INK; c.beginPath(); c.ellipse(e * 16, -3, 12, 12.500, e * .25, 0, 7); c.fill(); disc(c, e * 16 + lx, -3 + ly, 7, S.multi ? '#FF2E8855' : '#22D3EE55'); disc(c, e * 16 + lx, -3 + ly, 4.200, S.multi ? PK : CY); }
-  shape(c, 'M0 7L6 17H-6Z', INK); for (const x of [-16, -8, 0, 8, 16]) { line(c, [[x, 21], [x, 27]], 1.800, INK); line(c, [[x * .9, 27 + k * 9], [x * .9, 34 + k * 9]], 1.800, INK); } c.restore();
+const G0 = {};
+
+// ---------- camera: from the player's eyes, the table fills the space under the display ----------
+let top3 = 90;
+function resize() {
+  const p = getComputedStyle($('stage')); cw = innerWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight); ch = innerHeight - parseFloat(p.paddingTop) - parseFloat(p.paddingBottom);
+  const low = ch < 560 && cw > ch, dw = low ? min(250, cw / 2 - 190) : min(cw - 132, 330), d = $('dmd'); d.style.width = dw + 'px'; d.style.left = low ? '66px' : (cw - dw) / 2 + 'px'; d.style.top = low ? '64px' : '10px'; top3 = low ? 4 : dw * 42 / 152 + 20;
+  if (!G) return;
+  const { cam, R3, V } = G; R3.setPixelRatio(min(devicePixelRatio || 1, 2) * ratio); R3.setSize(cw, ch, false); cam.aspect = cw / ch; cam.updateProjectionMatrix();
+  const pts = [[6, 950, .4], [594, 950, .4], [-34, -30, 2], [634, -30, 2], [300, 1096, .5], [150, 1096, .5], [450, 1096, .5]].map(([x, y, h]) => V(X3(x), h, Z3(y))), room = (ch - top3 - 4) / ch * 2;
+  let bestE = 0, box4 = null;
+  for (let e = 48; e <= 66; e += 1.500) {
+    let lo = 6, hi = 60, b4;
+    for (let i = 0; i < 26; i++) { const d3 = (lo + hi) / 2, a = e * PI / 180; cam.position.set(0, sin(a) * d3, cos(a) * d3); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); const q = pts.map(v => v.clone().project(cam)), xs = q.map(v => v.x), ys = q.map(v => v.y); b4 = [min(...xs), max(...xs), min(...ys), max(...ys), d3]; if (b4[1] - b4[0] > 2 || b4[3] - b4[2] > room) lo = d3; else hi = d3; }
+    bestE = e; box4 = b4; if (b4[1] - b4[0] < 1.985) break;       // height is the limit now: steep enough
+  }
+  G.skull.rotation.x = -(bestE - 19) * PI / 180; G.skull.position.z = Z3(octo.y) + .34;
+  const d3 = box4[4], a = bestE * PI / 180; cam.position.set(0, sin(a) * d3, cos(a) * d3); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  const free = room - (box4[3] - box4[2]); cam.projectionMatrix.elements[9] += box4[2] + 1 - 8 / ch - free * .3; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }
-function drawPool(c) {
-  const o = pool.a; c.save(); c.translate(pool.x, pool.y); disc(c, 0, 0, pool.r + 7, INK); neon(c, ring(0, 0, pool.r + 3), 4, PK, .15 + o * .85);
-  c.rotate(calm ? 0 : -T * (.6 + o * 3)); const p = new Path2D(); for (let i = 0; i < 3; i++) for (let j = 0; j < 9; j++) { const q = 3 + j * 2.2, a = i * 2.094 + j * .3; j ? p.lineTo(q * cos(a), q * sin(a)) : p.moveTo(q * cos(a), q * sin(a)); }
-  neon(c, p, 3, PK, .1 + o * .9); c.restore();
-}
-function drawFlipper(c, f, shadow) {
-  c.save(); c.translate(f.x + (shadow ? 5 : 0), f.y + (shadow ? 9 : 0)); c.scale(f.s, 1); c.rotate(f.a);
-  const body = (a, b) => { const p = new Path2D(); p.arc(0, 0, a, PI / 2 + .07, -PI / 2 - .07); p.arc(FL, 0, b, -PI / 2 + .07, PI / 2 - .07); p.closePath(); return p; };
-  if (shadow) { c.fillStyle = '#00000077'; c.fill(body(14, 8)); } else { c.fillStyle = INK; c.fill(body(14, 8)); neon(c, body(12, 6), 4, CY); neon(c, poly([[20, 0], [FL - 12, 0]]), 2.500, PK); disc(c, 0, 0, 5, '#fff'); }
-  c.restore();
-}
-let ballG = null;
-function drawBall(c, x, y, s = 1) {
-  disc(c, x + 5, y + 8, R * s, '#00000077'); c.save(); c.translate(x, y); c.scale(s, s);
-  if (!ballG) { ballG = c.createRadialGradient(-4, -5, 1, 0, 0, R); ballG.addColorStop(0, '#fff'); ballG.addColorStop(.4, '#E4E8F0'); ballG.addColorStop(.85, '#9AA3B5'); ballG.addColorStop(1, '#5F687C'); }
-  disc(c, 0, 0, R, ballG); c.lineWidth = 1.500; c.strokeStyle = '#fff'; c.stroke(); c.restore();
-}
+addEventListener('resize', resize);
+
 function goalText() {
   const L = targets.some(t => !t.m && !t.hit), Rr = targets.some(t => t.m && !t.hit);
-  if (S.tilt) return 'שברת את הציוד. המקפצות כבויות';
-  if (laneBall()) return matchMedia('(pointer:coarse)').matches ? 'החזיקו ושחררו לשיגור' : 'החזיקו רווח ושחררו';
-  if (S.solo > 0) return 'סולו! ניקוד כפול עוד ' + Math.ceil(S.solo);
-  if (S.multi) return 'פגעו בגולגולת לג׳קפוט';
-  if (pool.open) return 'הפוגו נפתח, כוונו שמאלה';
-  return L ? 'הפילו את המפרטים משמאל' : Rr ? 'פגעו בברקים מימין' : '';
+  if (S.tilt) return 'המקפצות כבויות';
+  if (laneBall()) return matchMedia('(pointer:coarse)').matches ? 'החזיקו ושחררו' : 'רווח לשיגור';
+  if (S.solo > 0) return 'סולו! כפול עוד ' + Math.ceil(S.solo);
+  if (S.multi) return 'פגעו בגולגולת!';
+  if (pool.open) return 'הפוגו פתוח משמאל';
+  return L ? 'הפילו את המפרטים' : Rr ? 'פגעו בברקים' : '';
 }
-function drawTable(c, dt) {
-  c.drawImage(art, 0, 0, W, H);
-  for (const b of bubbles) { c.globalAlpha = .55 * min(1, (b.y - 170) / 200); disc(c, b.x, b.y, b.r * .45, '#FF9A3D'); } c.globalAlpha = 1;
-  for (let i = 0; i < 4; i++) { const x = 188 + i * 62, y = 696 + abs(i - 1.5) * -8, on = S.mult >= i + 2; disc(c, x, y, 21, INK); neon(c, ring(x, y, 20), 3, YE, on ? 1 : .12); text(c, '×' + (i + 2), x, y + 1, 18, on ? YE : '#8D86A3', 'ltr'); }
-  for (const l of lanes) { disc(c, l.x, l.y, 17, mix('#1A1228', '#FFD60A', l.a)); text(c, l.ch, l.x, l.y + 2, 28, l.a > .5 ? INK : '#EDE8F7'); }
-  drawPool(c); if (pool.ball) drawBall(c, pool.x + cos(T * 9) * pool.t * 11, pool.y + sin(T * 9) * pool.t * 11, .55 + pool.t * .3);
-  { const k = cos(spin.a), m = (spin.x1 + spin.x2) / 2; line(c, [[spin.x1, spin.y], [spin.x2, spin.y]], 3, '#A9A3BA'); c.save(); c.translate(m, spin.y); c.scale(1, abs(k) < .12 ? .12 : k); guitar(c, -14, 0, .27, 0, '#3A2A00', YE); c.restore(); }
-  for (const t of targets) {
-    if (!t.m && t.a > .9) continue; c.globalAlpha = t.m ? 1 : 1 - t.a;
-    const col = t.m ? YE : CY, on = t.m ? .15 + t.a * .85 : .8; c.fillStyle = INK; c.beginPath(); c.roundRect(t.x - 7, t.y - 21, 14, 42, 5); c.fill(); neon(c, poly([[t.x, t.y - 15], [t.x, t.y + 15]]), 6, col, on);
-    const p = t.m ? bolt(t.x - 21, t.y, .75) : pick(t.x + 22, t.y, .8); c.fillStyle = INK; c.fill(p); neon(c, p, 2.500, col, on); c.globalAlpha = 1;
+// ---------- dot display: a tiny picture, enlarged through a mask of round dots ----------
+const DW = 152, DH = 42, small = document.createElement('canvas'), dc = $('dmd').getContext('2d'); small.width = DW; small.height = DH;
+const sx = small.getContext('2d', { willReadFrequently: true }); let mask = null, dmdT = 0, dmdKey = '';
+function drawDmd(dt) {
+  if ((dmdT -= dt) > 0) return; dmdT = .05;
+  const cv2 = $('dmd'), k = 5; if (!mask) { cv2.width = DW * k; cv2.height = DH * k; mask = document.createElement('canvas'); mask.width = cv2.width; mask.height = cv2.height; const m = mask.getContext('2d'); m.beginPath(); for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) { m.moveTo(x * k + 4.600, y * k + 2.500); m.arc(x * k + 2.500, y * k + 2.500, 2.100, 0, 7); } m.fill(); }
+  sx.fillStyle = '#000'; sx.fillRect(0, 0, DW, DH);
+  const put = (s, x, y, z, dir, w = 0) => { sx.font = dir === 'ltr' ? `400 ${z}px ${DIGITS}` : `700 ${z}px "Heebo",sans-serif`; sx.direction = dir; sx.textAlign = 'center'; sx.textBaseline = 'alphabetic'; sx.fillStyle = '#fff'; sx.fillText(s, x, y, w || DW - 4); };
+  const icon = (d, x, y, s) => { sx.save(); sx.translate(x, y); sx.scale(s, s); sx.fillStyle = '#fff'; sx.fill(new Path2D(d)); sx.fillStyle = '#000'; for (const e of [-1, 1]) { sx.beginPath(); sx.arc(e * 6, -1, 4, 0, 7); sx.fill(); } sx.fillRect(-1, 4, 2, 4); for (const e of [-6, -2, 2, 6]) sx.fillRect(e - .5, 10, 1, 7); sx.restore(); }, SK = 'M-15-2C-16-20 16-20 15-2C15 4 11 6 10 10V17H-10V10C-11 6-15 4-15-2ZM-12-11C-19-13-22-20-20-26C-17-20-13-18-7-16ZM12-11C19-13 22-20 20-26C17-20 13-18 7-16Z';
+  if (S.mode === 'menu') { icon(SK, 22, 24, .85); icon(SK, 130, 24, .85); put('רוק כבד', 76, 20, 18, 'rtl', 70); put(tops[0] ? fmt(tops[0]) : 'בואו לנגן', 76, 38, 14, tops[0] ? 'ltr' : 'rtl', 70); }
+  else {
+    const s = fmt(S.shown), m = S.msgT > 0 ? S.msg : goalText(), jaw = octo.k > .05; put(s, 76, 21, 20, 'ltr', jaw ? 90 : 140); put(m, 76, 37, 13, 'rtl', 144);
+    if (jaw) { icon(SK, 18, 14, .5); icon(SK, 134, 14, .5); } else { for (let i = 0; i < 4 - S.ball; i++) sx.fillRect(3 + i * 6, 3, 4, 4); sx.fillStyle = '#fff'; if (S.mult > 1) { sx.font = `400 11px ${DIGITS}`; sx.textAlign = 'right'; sx.direction = 'ltr'; sx.fillText('x' + S.mult, 150, 12); } }
+    sx.fillStyle = '#fff'; if (charging) sx.fillRect(4, 39, 144 * power, 3); else if (S.solo > 0) sx.fillRect(4, 40, 144 * S.solo / 20, 2);
   }
-  for (const s of slings) { const a = s.pts[0], b = s.pts[2], q = s.k * 9; neon(c, poly([a, s.pts[1], b]), 4, PK, .8); neon(c, poly([a, [(a[0] + b[0]) / 2 + (s.m ? -q : q), (a[1] + b[1]) / 2 - q * .5], b]), 7, PK); for (const p of s.pts) { disc(c, ...p, 7, '#6F6880'); disc(c, p[0] - 1, p[1] - 1, 4, '#EDE8F7'); } }
-  line(c, [[gate.x1, gate.y1], [gate.x2, gate.y2]], 4, YE);
-  drawSkull(c); bumpers.forEach((p, i) => drawSpeaker(c, p, i));
-  { const on = S.saver > 0 && !S.tilt; c.fillStyle = on ? YE : '#2A2238'; c.beginPath(); c.roundRect(241, 990, 80, 30, 15); c.fill(); text(c, 'הדרן', 281, 1007, 26, on ? INK : '#8D86A3'); }
-  flips.forEach(f => drawFlipper(c, f, true)); flips.forEach(f => drawFlipper(c, f));
-  const py = 999 + (charging ? power * 26 : 0); line(c, [[566, py + 8], [566, H - 20]], 7, '#A9A3BA'); c.fillStyle = PK; c.beginPath(); c.roundRect(552, py, 28, 11, 4); c.fill();
-  if (laneBall()) { c.fillStyle = INK; c.beginPath(); c.roundRect(553, 700, 26, 244, 13); c.fill(); c.lineWidth = 2; c.strokeStyle = '#6F6880'; c.stroke(); const h = 234 * power; if (h > 4) { c.fillStyle = mix(CY, PK, power); c.beginPath(); c.roundRect(558, 939 - h, 16, h, 8); c.fill(); } }
-  for (const b of balls) drawBall(c, b.x, b.y);
-  paintFront(c);
-  for (const p of pops) { c.globalAlpha = min(1, (1 - p.t) * 2.5); const y = p.y - p.t * 34, z = p.big ? 36 : 21; c.font = `400 ${z}px ${DIGITS}`; c.direction = 'ltr'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.lineJoin = 'round'; c.strokeText(p.s, p.x, y); text(c, p.s, p.x, y, z, p.big ? YE : '#fff', 'ltr'); } c.globalAlpha = 1;
-}
-let heat = 0;
-function drawGlass(c, dt) {
-  c.fillStyle = '#17111F'; c.beginPath(); c.roundRect(0, 0, W, BG, [30, 30, 0, 0]); c.fill();
-  const box = new Path2D(); box.roundRect(14, 14, W - 28, BG - 30, 18); c.fillStyle = INK; c.fill(box); c.save(); c.clip(box);
-  // a slow equaliser behind the score
-  heat += ((S.mode === 'play' ? S.multi || S.solo > 0 ? 1 : .6 : .3) - heat) * min(1, dt * 2);
-  for (let i = 0; i < 26; i++) { const h = (26 + 58 * abs(sin((calm ? 0 : T * 1.4) + i * .9) * cos((calm ? 0 : T * .8) + i * .43))) * (.5 + heat * .6), x = 24 + i * 21.500; c.fillStyle = i % 2 ? '#3D1238' : '#0F3444'; c.beginPath(); c.roundRect(x, 176 - h, 15, h + 9, 4); c.fill(); } c.restore();
-  neon(c, box, 4, PK, .9);
-  const s = fmt(S.mode === 'menu' ? tops[0] || 0 : S.shown); c.font = `400 ${s.length > 9 ? 54 : 64}px ${DIGITS}`; c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = '#22D3EE38'; c.strokeText(s, 300, 64); text(c, s, 300, 64, s.length > 9 ? 54 : 64, '#D8F8FF', 'ltr');
-  const m = S.mode === 'menu' ? (tops[0] ? 'השיא שלך' : 'מוכנים לעשות רעש?') : S.msgT > 0 ? S.msg : goalText(); text(c, m, 300, 122, m.length > 28 ? 32 : 37, YE);
-  if (S.mode !== 'menu') for (let i = 0; i < 3; i++) { const p = pick(330 - i * 30, 154, .75); c.fillStyle = i < 4 - S.ball ? PK : '#3A3247'; c.fill(p); }
+  const im = sx.getImageData(0, 0, DW, DH), q = im.data; for (let i = 0; i < q.length; i += 4) { const on = q[i] > 118; q[i] = on ? 255 : 46; q[i + 1] = on ? 122 : 16; q[i + 2] = on ? 30 : 10; q[i + 3] = 255; } sx.putImageData(im, 0, 0);
+  dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, DW * k, DH * k); dc.imageSmoothingEnabled = false; dc.drawImage(small, 0, 0, DW * k, DH * k); dc.globalCompositeOperation = 'destination-in'; dc.drawImage(mask, 0, 0);
 }
 
+// ---------- every frame ----------
+let slow = 0, frames = 0;
+const popEls = [...document.querySelectorAll('.pop')];
 function draw(dt) {
-  const k = dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-  const sh = calm ? 0 : S.shake * sin(S.shake * 24) * 5;
-  g.setTransform(bs * k, 0, 0, bs * k, (bx + sh) * k, by * k); drawGlass(g, dt);
-  g.setTransform(sc * k, 0, 0, sc * k, (ox + sh) * k, oy * k); drawTable(g, dt);
+  drawDmd(dt); if (!G) return;
+  const { R3, scene, cam, V } = G, t = calm ? 0 : T;
+  for (const l of lamps) { l.a += (+!!l.on() - l.a) * min(1, dt * 7); l.mesh.visible = l.a > .02; l.mesh.material.opacity = l.a; }
+  for (const f of flips) { f.mesh.rotation.y = f.sh.rotation.y = f.s > 0 ? -f.a : f.a - PI; }
+  for (const p of bumpers) { p.cap.position.y = -.09 * p.k; p.skirt.scale.setScalar(1 + p.k * .1); }
+  for (const s of slings) s.mesh.position.set(s.home.x + (s.m ? -1 : 1) * s.k * .06, s.home.y, s.home.z - s.k * .03);
+  for (const q of targets) q.mesh.position.y = q.m ? .19 : .19 - q.a * .4;
+  G.jaw.rotation.x = octo.k * .35; G.jaw.position.y = .16 - octo.k * .05;
+  const near3 = balls.find(b => !b.lane); let lx = 0, ly = 0; if (near3) { const d = hypot(near3.x - octo.x, near3.y - octo.y) || 1; lx = (near3.x - octo.x) / d; ly = (near3.y - octo.y) / d; }
+  G.eyes.forEach((e, i) => { const m = i ? 1 : -1; e.position.x += (m * .16 + lx * .045 - e.position.x) * min(1, dt * 14); e.position.y += (.47 - ly * .045 - e.position.y) * min(1, dt * 14); e.material.color.lerp(G.col ||= new G.T3.Color(), 0); e.material.color.set(S.multi ? PK : CY); });
+  G.pit.rotation.z = t * (.6 + pool.a * 3); G.pit.material.opacity = .25 + pool.a * .75; G.spin.rotation.x = spin.a - .5;
+  const wait = laneBall(); G.plunger.position.z = Z3(1000 + (charging ? power * 26 : 0)); G.power.visible = !!wait && power > .01; if (G.power.visible) { G.power.scale.z = power * 2.400; G.power.position.z = Z3(950) - power * 1.2; }
+  const show3 = [...balls]; if (pool.ball) show3.push({ x: pool.x + cos(T * 9) * pool.t * 11, y: pool.y + sin(T * 9) * pool.t * 11, h: .1 - (1.3 - pool.t) * .16, pit: true });
+  G.balls.forEach((m, i) => { const b = show3[i]; m.o.visible = m.s.visible = !!b; if (!b) return; const h = b.h ?? .12; m.o.position.set(X3(b.x), h, Z3(b.y)); m.s.position.set(X3(b.x) + .03 + (h - .12) * .3, .014 + i * .001, Z3(b.y) + .05 + (h - .12) * .3); m.s.visible = !b.pit; });
+  if (!calm) { const p = G.embers.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * .22; if (y > 2.300) y = .05; p.setY(i, y); p.setX(i, p.getX(i) + sin(T + i) * dt * .06); } p.needsUpdate = true; }
+  const sh = calm ? 0 : S.shake * sin(S.shake * 24) * .05; scene.position.x = sh; R3.render(scene, cam);
+  // score pops are plain text laid over the table
+  popEls.forEach((el, i) => { const p = pops[i]; if (!p) { if (el.hidden) return; el.hidden = true; return; } const v = V(X3(p.x), .5, Z3(p.y)).project(cam); el.hidden = false; if (el.textContent !== p.s) el.textContent = p.s; el.classList.toggle('bigp', !!p.big); el.style.opacity = min(1, (1 - p.t) * 2.5); el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * cw}px,${(1 - v.y) / 2 * ch - p.t * 26}px)`; });
+  // weaker phones: draw fewer pixels instead of dropping frames
+  if (S.mode === 'play' && !document.hidden) { slow += dt; if (++frames === 90) { if (slow / 90 > .024 && ratio > .5) { ratio *= .8; resize(); } slow = frames = 0; } }
 }
+async function load3D() {
+  const go = $('go'); go.disabled = true; go.textContent = 'מכוונים גיטרות…';
+  try {
+    const T3 = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
+    await Promise.race([Promise.all([['700 40px Karantina', 'א'], ['400 40px Anton', '0'], ['700 40px Heebo', 'א']].map(a => document.fonts.load(...a))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+    G = buildScene(T3); resize(); draw(0); go.disabled = false; go.textContent = 'עולים לבמה';
+  } catch (e) { console.error(e); go.textContent = 'לא נטען. נסו לרענן'; }
+}
+
 // side list on wide screens, only touched when something changed
 let sideKey = '';
 function side() {
-  const n = m => targets.filter(t => t.m === m && t.hit).length, key = [n(0), n(1), octo.hits % 6, lanes.filter(l => l.on).length, S.mult, S.multi, pool.open].join();
+  const n = m => targets.filter(t => t.m === m && t.hit).length, key = [n(0), n(1), octo.hits % 6, lanes.filter(l => l.on).length, S.mult, S.multi, pool.open, S.ramps, S.surf > 0].join();
   if (key === sideKey) return; sideKey = key;
-  const rows = [['מפרטים וברקים', 'שישה יעדים פותחים את הפוגו', (n(0) + n(1)) / 6], [S.multi ? 'שלושה כדורים!' : 'הפוגו', S.multi ? 'כל פגיעה בגולגולת היא ג׳קפוט' : pool.open ? 'פתוח! זרקו פנימה כדור' : 'כדור שנכנס מביא עוד שניים', +(S.multi || pool.open)], ['הגולגולת', 'שש פגיעות מתחילות סולו עם ניקוד כפול', octo.hits % 6 / 6], ['מ־ט־א־ל', 'ארבע אותיות מגדילות את הכפלת הניקוד, עכשיו ×' + S.mult, lanes.filter(l => l.on).length / 4]];
+  const rows = [['מפרטים וברקים', 'שישה יעדים פותחים את הפוגו', (n(0) + n(1)) / 6], [S.multi ? 'שלושה כדורים!' : 'הפוגו', S.multi ? 'כל פגיעה בגולגולת היא ג׳קפוט' : pool.open ? 'פתוח! זרקו פנימה כדור' : 'כדור שנכנס מביא עוד שניים', +(S.multi || pool.open)], ['הגולגולת', 'שש פגיעות מתחילות סולו עם ניקוד כפול', octo.hits % 6 / 6], ['הרמפה', 'שלוש רמפות: גולשים על הקהל', (S.surf > 0 ? 3 : S.ramps % 3) / 3], ['מ־ט־א־ל', 'ארבע אותיות מגדילות את הכפלת הניקוד, עכשיו ×' + S.mult, lanes.filter(l => l.on).length / 4]];
   $('glist').innerHTML = rows.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span><div class="bar"><i style="width:${r[2] * 100}%"></i></div></li>`).join('');
 }
 
@@ -608,7 +767,6 @@ function frame(now) {
     for (const l of lanes) ease(l, +l.on, 9); for (const t of targets) ease(t, +t.hit, 9); ease(pool, +pool.open, 4);
     S.shake = max(0, S.shake - dt * 3); S.msgT -= dt; S.shown += (S.score - S.shown) * min(1, dt * 9); if (S.score - S.shown < 5) S.shown = S.score;
     for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < 1);
-    if (!calm) { if (bubbles.length < 12 && random() < dt * 2) bubbles.push({ x: 60 + random() * 440, y: 800, r: 3 + random() * 6, s: random() * 9 }); for (const b of bubbles) { b.y -= dt * 55; b.x += sin(T * 2 + b.s) * dt * 12; } bubbles = bubbles.filter(b => b.y > 170); }
   }
   draw(dt); side(); requestAnimationFrame(frame);
 }
@@ -661,9 +819,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 addEventListener('blur', () => { if (S.mode === 'play') pause(); });
 
 // ---------- start ----------
-setLevel(level); setMute(muted); setMusic(music); show('menu'); resize(); requestAnimationFrame(t => { prev = t; frame(t); });
-document.fonts?.load?.('700 40px Karantina', 'א1').catch(() => {});
-document.fonts?.load?.('400 40px Anton', '0').catch(() => {});
+setLevel(level); setMute(muted); setMusic(music); show('menu'); resize(); load3D(); requestAnimationFrame(t => { prev = t; frame(t); });
 // a republish reloads the page: come back to the same score and ball, paused
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ on: S.mode === 'play' || S.mode === 'paused', score: S.score, ball: S.ball, mult: S.mult, extra: S.extra }));
