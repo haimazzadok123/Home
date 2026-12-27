@@ -26,6 +26,9 @@
 4. **[2026-12-27] Physics games: a screenshot hides loops and dead balls (pinball slings traded the ball forever)**
    Do instead: run a simple bot over dozens of full games in Playwright, and check game length, idle time, out-of-bounds and max speed; also drop a ball from a grid of points with no input and flag any that stays within 30 units for over 1.5 s (the bot missed a notch at the flipper pivot).
 
+5. **[2026-12-27] 3D flight game (`public/sky-force`): the sandbox cannot reach the CDN, and terrain crashes hide in screenshots**
+   Do instead: `npm pack three@0.185.1` and serve it through a Playwright route; use `window.__sky` (`setManual`, `setAuto`, `go`, `tick`) to run whole missions with the bot at every difficulty, and read crashes as low damage with lost lives.
+
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
    Do instead: no bloom, no full-screen flash, no blinking; solid colours, soft transitions, and measure brightness jumps between frames.
