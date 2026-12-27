@@ -143,10 +143,11 @@ const gate = seg(545, 290, 580, 236, 2, .3, { oneway: { x: -.839, y: -.544 } });
 const guides = [], slings = [], targets = [];
 for (const m of [0, 1]) {
   const X = x => m ? MX - x : x;
-  guides.push(seg(X(62), 742, X(62), 838, 4), seg(X(62), 838, X(170), 898, 4));
+  // the guide's top edge runs flush into the resting flipper, so there is no notch for the ball to sit in
+  guides.push(seg(X(62), 742, X(62), 825, 4), seg(X(62), 825, X(174), 887.5, 4));
   guides.push(seg(X(18), 392, X(50), 430, 3), seg(X(50), 566, X(18), 606, 3));
   seg(X(46), 430, X(46), 566, 2);
-  const s = { m, k: 0, pts: [[X(104), 730], [X(104), 815], [X(166), 851]] };
+  const s = { m, k: 0, pts: [[X(104), 717], [X(104), 802], [X(166), 838]] };
   seg(...s.pts[0], ...s.pts[1], 5, .5); seg(...s.pts[1], ...s.pts[2], 5, .5);
   seg(...s.pts[0], ...s.pts[2], 6, .6, { sling: s, nx: m ? -.886 : .886, ny: -.464 });
   slings.push(s);
@@ -327,8 +328,9 @@ function step(h) {
 
     if (b.x > 548 && b.vy > 0 && b.y >= 985 && b.y < 1040) { Object.assign(b, { x: 566, y: 985, vx: 0, vy: 0, lane: true, saved: true, auto: S.multi || balls.length > 1 ? .4 : 0 }); continue; }
     if (b.y > H + 20) { drained(b); if (S.mode !== 'play') return; continue; }
-    // a ball that balances somewhere gets a little push
-    if (hypot(b.vx, b.vy) < 25 && !flips[0].on && !flips[1].on) { b.still += h; if (b.still > 1.2) { b.still = 0; b.vy -= 260; b.vx += (random() - .5) * 300; } } else b.still = 0;
+    // a ball that stays in one small area gets pushes that grow until it leaves (holding it on a raised flipper is fair play)
+    if (hypot(b.x - (b.ax ?? -99), b.y - (b.ay ?? -99)) > 30) { b.ax = b.x; b.ay = b.y; b.still = b.stuck = 0; }
+    else if (!((flips[0].on || flips[1].on) && b.y > 840) && (b.still += h) > 1.5) { b.still = .7; b.stuck = (b.stuck || 0) + 1; if (b.stuck > 6) { Object.assign(b, { x: 566, y: 985, vx: 0, vy: 0, lane: true, auto: .4, saved: true, still: 0, stuck: 0 }); continue; } b.vy -= 180 + b.stuck * 110; b.vx += (b.x < 281 ? 1 : -1) * (60 + random() * 90 * b.stuck); }
   }
   for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
     const a = balls[i], b = balls[j]; if (a.lane || b.lane) continue;
@@ -485,7 +487,7 @@ function paintArt() {
   line(c, [[545, 292], [545, H]], 6, '#A9A3BA');
   for (const m of [0, 1]) { const X = x => m ? MX - x : x, p = poly([[X(20), 392], [X(50), 430], [X(50), 566], [X(20), 606]], true); c.fillStyle = '#150D20'; c.fill(p); neon(c, bolt(X(34), 498, .8), 2.500, YE); }
   for (const s of solid) { line(c, [[s.x1, s.y1], [s.x2, s.y2]], s.r * 2 + 3, '#2A2238'); neon(c, poly([[s.x1, s.y1], [s.x2, s.y2]]), 4.500, posts.includes(s) ? VI : CY); }
-  for (const s of slings) { c.fillStyle = '#150D20'; c.fill(poly(s.pts, true)); neon(c, bolt(s.m ? MX - 122 : 122, 804, .8), 2.500, YE); }
+  for (const s of slings) { c.fillStyle = '#150D20'; c.fill(poly(s.pts, true)); neon(c, bolt(s.m ? MX - 122 : 122, 791, .8), 2.500, YE); }
   c.restore();
   c.lineWidth = 10; c.strokeStyle = '#08050D'; c.stroke(f); neon(c, f, 4.500, CY, .8);
 }

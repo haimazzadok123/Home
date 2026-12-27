@@ -24,7 +24,7 @@
 3. **[2026-12-27] three.js games on phones: slow frames must not slow the race, and the quality fallback must react to very slow frames**
    Do instead: cap dt at 0.2 s with fixed substeps, drop MSAA first, then pixel ratio, then bloom; mute engine and music on pause; throttle DOM/map drawing; dispose per-race materials.
 4. **[2026-12-27] Physics games: a screenshot hides loops and dead balls (pinball slings traded the ball forever)**
-   Do instead: run a simple bot over dozens of full games in Playwright, and check game length, idle time, out-of-bounds and max speed.
+   Do instead: run a simple bot over dozens of full games in Playwright, and check game length, idle time, out-of-bounds and max speed; also drop a ball from a grid of points with no input and flag any that stays within 30 units for over 1.5 s (the bot missed a notch at the flipper pivot).
 
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
