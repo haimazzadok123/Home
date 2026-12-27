@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>המשחקים שלי</title>
-<meta name="claude:search" content="A game launcher page with three games to choose from: air hockey, King of the Hoops basketball shooting and a 3D rally race with a snowy forest track and an Italian town track. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="claude:search" content="A game launcher page with four games to choose from: air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track and an Italian town track, and a 10 km spaceship combat race. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,8 +29,8 @@ header{text-align:center;margin-bottom:26px}
 h1{font-size:clamp(38px,9vw,56px);line-height:1.05;margin:0}
 header p{color:var(--muted);margin:8px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
-/* two columns: the third game takes the whole second row */
-@media(min-width:574px) and (max-width:851px){.grid .game:last-child:nth-child(odd){grid-column:1/-1}}
+/* two columns; an odd last game takes the whole row */
+@media(min-width:574px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .game:last-child:nth-child(odd){grid-column:1/-1}}
 .game{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
   border-radius:32px;padding:30px 22px 26px;overflow:hidden;isolation:isolate;min-height:340px;
   box-shadow:0 18px 40px -18px var(--glow);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
@@ -48,6 +48,7 @@ header p{color:var(--muted);margin:8px 0 0}
 .play b{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--deep);border-radius:999px;padding:10px 26px;font-size:19px;box-shadow:0 6px 16px #0003}
 .play svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
 .hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
+.space{--art:radial-gradient(70% 45% at 78% 6%,#7DD3FC55,#0000),radial-gradient(120% 90% at 50% 0%,#1D5FC4,#0B2A66 52%,#050B1A);--glow:#1D4ED8aa;--deep:#0B2A66}
 .hoops{--art:radial-gradient(120% 90% at 50% 0%,#FDBA74,#F97316 55%,#9A3412);--glow:#F97316aa;--deep:#C2410C}
 .rally{--art:radial-gradient(90% 60% at 50% 8%,#FFC58F,#E9896A 42%,#5B5C93 78%,#2B3A63);--glow:#5B5C93aa;--deep:#B32A0A}
 .rally::after{content:"";position:absolute;inset:auto 0 0 0;height:44%;z-index:-1;opacity:.16;pointer-events:none;background:#fff;clip-path:polygon(0 38%,18% 14%,34% 34%,56% 4%,78% 30%,100% 12%,100% 100%,0 100%)}
@@ -125,6 +126,25 @@ header p{color:var(--muted);margin:8px 0 0}
       <h2>מהיר ועצבני</h2>
       <p>מרוץ מול חמישה יריבים, ביער מושלג או ברחובות איטליה</p>
       <div class="tags"><span>2 מסלולים</span><span>תלת־ממד</span><span>עד 250 קמ״ש</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+    <a class="game space" href="../space-race/" data-c="#07142E" data-name="מרוץ הגלקסיה">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><clipPath id="sc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle cx="60" cy="60" r="56" fill="#0B1F4B" stroke="#BAE6FD" stroke-width="4"/>
+        <g clip-path="url(#sc)">
+          <g fill="#fff"><circle cx="26" cy="34" r="1.6"/><circle cx="44" cy="20" r="1.2"/><circle cx="98" cy="62" r="1.6"/><circle cx="20" cy="62" r="1.2"/><circle cx="66" cy="16" r="1.5"/></g>
+          <circle cx="82" cy="36" r="17" fill="#38BDF8"/><path d="M67 28q14 7 31 3" fill="none" stroke="#BAE6FD" stroke-width="4" opacity=".7"/>
+          <ellipse cx="82" cy="36" rx="28" ry="7" fill="none" stroke="#FFD9B0" stroke-width="3.500" transform="rotate(-18 82 36)"/>
+          <path d="M8 120L52 62h16l44 58z" fill="#0A2E63"/><path d="M8 120L52 62M112 120L68 62" stroke="#5EE7FF" stroke-width="3.500"/>
+          <path d="M53 100l-3 14 7-6zM67 100l3 14-7-6z" fill="#7DE3FF"/>
+          <path d="M60 56l8 26 26 16v6l-28-3H54l-28 3v-6l26-16z" fill="#F0F9FF"/><path d="M60 64l5 18-5 8-5-8z" fill="#0284C7"/>
+          <path d="M24 90h4v16h-4zM92 90h4v16h-4z" fill="#FF5A3C"/>
+        </g>
+      </svg>
+      <h2>מרוץ הגלקסיה</h2>
+      <p>עשרה קילומטרים בחלל: עוקפים, יורים ומפילים שבע חלליות</p>
+      <div class="tags"><span>4 עולמות</span><span>3 חלליות</span><span>לייזר וטילים</span></div>
       <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
     </a>
   </div>
