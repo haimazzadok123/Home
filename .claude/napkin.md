@@ -25,3 +25,5 @@
    Do instead: cap dt at 0.2 s with fixed substeps, drop MSAA first, then pixel ratio, then bloom; mute engine and music on pause; throttle DOM/map drawing; dispose per-race materials.
 
 ## User Directives
+1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
+   Do instead: no bloom, no full-screen flash, no blinking; solid colours, soft transitions, and measure brightness jumps between frames.
