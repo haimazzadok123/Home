@@ -653,8 +653,9 @@ function buildScene(T3) {
   G0.plunger = new T3.Group(); G0.plunger.position.set(X3(566), .12, Z3(1000)); scene.add(G0.plunger); { const r = M(cyl(.035, .035, .9, 10), chrome, 0, 0, .5, G0.plunger); r.rotation.x = PI / 2; const k = M(cyl(.1, .1, .1, 18), mat(PK, .4), 0, 0, .03, G0.plunger); k.rotation.x = PI / 2; }
   G0.power = M(box(.12, .03, 1), glow(YE), X3(566), .02, 0);
   // balls
-  const bg = new T3.SphereGeometry(R / 100 * 1.12, 32, 24), bm = mat('#ffffff', .1, 1, { envMapIntensity: 1.7, emissive: '#AEB8CC', emissiveIntensity: .4 }), sg = new T3.CircleGeometry(.17, 24), sm = new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(40, 40, 1, c => { const q = c.createRadialGradient(20, 20, 6, 20, 20, 20); q.addColorStop(0, '#000000aa'); q.addColorStop(1, '#00000000'); disc(c, 20, 20, 20, q); }) });
-  G0.balls = [0, 1, 2, 3].map(() => { const o = M(bg, bm), s = M(sg, sm); s.rotation.x = -PI / 2; o.visible = s.visible = false; return { o, s }; });
+  const bg = new T3.SphereGeometry(R / 100 * 1.2, 32, 24), bm = mat('#ffffff', .22, .15, { emissive: '#ffffff', emissiveIntensity: .42 }), rim = new T3.MeshBasicMaterial({ color: INK, side: T3.BackSide }), sg = new T3.CircleGeometry(.17, 24), sm = new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(40, 40, 1, c => { const q = c.createRadialGradient(20, 20, 6, 20, 20, 20); q.addColorStop(0, '#000000aa'); q.addColorStop(1, '#00000000'); disc(c, 20, 20, 20, q); }) });
+  G0.balls = [0, 1, 2, 3].map(() => { const o = M(bg, bm), s = M(sg, sm); M(bg, rim, 0, 0, 0, o).scale.setScalar(1.2);  // white ball, dark outline: readable on any part of the art
+    s.rotation.x = -PI / 2; o.visible = s.visible = false; return { o, s }; });
   // embers
   { const n = 26, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([random() * 5 - 2.500, random() * 2.200, random() * 8 - 5], i * 3); const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(p, 3)); G0.embers = new T3.Points(geo, new T3.PointsMaterial({ color: '#FF9A3D', size: .035, transparent: true, opacity: .7 })); scene.add(G0.embers); }
   scene.traverse(o => { if (o.isMesh) { o.updateMatrixWorld(); } });
