@@ -128,7 +128,7 @@ const DAY={sky:0x3F87C9,hor:0xC3DAE8,sun:0xFFF3DC,sunI:2.6,amb:1.5,dir:[.5,.75,-
 const T=(k,x,z)=>({k,x,z});
 const MISSIONS=[
  {id:'leb',n:'לבנון',s:'משגרי רקטות בהרים',c:'#2F6B4F',land:'leb',time:DAY,start:[9500,900,0,-PI/2],allies:1,foe:'uav',foes:3,
-  brief:'נכנסים מהים, חוצים את ההר ומשמידים חמישה משגרים ומחסני תחמושת בבקעה. אחר כך חוזרים לים.',
+  brief:'נכנסים מהים, חוצים את ההר ומשמידים חמישה משגרים ומחסני תחמושת בבקעה.',
   t:[T('launcher',1500,1700),T('depot',-3900,1500),T('launcher',-4700,-300),T('launcher',-3700,-2400),T('depot',-4900,-3300)],s2:[T('sam',-3300,300),T('sam',-4600,-1700)]},
  {id:'syr',n:'סוריה',s:'סוללות נ״מ ושדה תעופה',c:'#8A5A2B',land:'syr',time:DUSK,start:[9500,900,-2000,-PI/2],allies:1,foe:'mig',foes:2,
   brief:'מפילים את המכ״ם, משתקים את סוללות הטילים ומשמידים את ההאנגרים. מיגים יזנקו להגנה.',
@@ -296,7 +296,7 @@ const misG=plain(AAM(0,0,0,1.700)),bombG=plain([loft([[2.200,0,.03,.03],[1.500,0
 const RB=26,ribs=[0,1].map(()=>{const g=new THREE.BufferGeometry(),p=new Float32Array(RB*6),a=new Float32Array(RB*2),ix=[];for(let i=0;i<RB-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('al',new THREE.BufferAttribute(a,1));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute float al;varying float a;void main(){a=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float a;void main(){gl_FragColor=vec4(.93,.96,1.,a);}'}));m.frustumCulled=false;m.h=[];scene.add(m);return m});
 
 /* ================= state ================= */
-let state='menu',M=MISSIONS[mi],time=0,me=null,planes=[],buls=[],misl=[],sites=[],flares=[],score=[0,0],lives=3,phase=0,det=0,detOn=false,over_=0,win=false,lock=null,lockT=0,shotAt=0,stats={},queue=[],cp=0,scr=false,shake=0,lastWarn=0;
+let state='menu',M=MISSIONS[mi],time=0,me=null,planes=[],buls=[],misl=[],sites=[],flares=[],score=[0,0],lives=3,det=0,detOn=false,over_=0,win=false,lock=null,lockT=0,shotAt=0,stats={},queue=[],cp=0,scr=false,shake=0,lastWarn=0;
 const inp={x:0,y:0,fire:false,mis:false,flare:false,boost:false},keys={};
 const TM=V(),TN=V(),TO=V();
 const fwd=(p,o=p.f)=>o.set(sin(p.w)*cos(p.th),sin(p.th),cos(p.w)*cos(p.th));
@@ -304,7 +304,7 @@ const foeName={mig:'מיג־29',uav:'מל״ט'};
 function plane(k,team,x,y,z,w,o={}){const g=makeJet(k);scene.add(g);const p={k,team,g,p:V(x,y,z),f:V(),w,th:0,r:0,wy:0,wt:0,v:k==='uav'?95:230,hp:100,mx:100,alive:true,fireT:0,misT:rnd(5,10),think:0,tgt:null,ev:0,evx:1,evy:0,fl:2,flT:0,inv:0,boost:false,kills:0,heal:0,sm:0,bay:0,...o};p.hp=p.mx;fwd(p);planes.push(p);return p}
 const kill0=o=>{o.g.removeFromParent()};
 function clearAll(){planes.forEach(kill0);misl.forEach(kill0);sites.forEach(kill0);flares=[];planes=[];misl=[];sites=[];buls=[];queue=[];for(const p of PS)p.l=0;ribs.forEach(r=>r.h=[])}
-function setup(){clearAll();M=MISSIONS[mi];buildLand(M);setTime(M.time);time=0;score=[0,0];lives=M.lives||3;phase=0;det=0;detOn=false;over_=0;lock=null;lockT=0;cp=0;scr=false;shake=0;stats={hit:0,shots:0,kills:0,ground:0,dodged:0,lost:0};
+function setup(){clearAll();M=MISSIONS[mi];buildLand(M);setTime(M.time);time=0;score=[0,0];lives=M.lives||3;det=0;detOn=false;over_=0;lock=null;lockT=0;cp=0;scr=false;shake=0;stats={hit:0,shots:0,kills:0,ground:0,dodged:0,lost:0};
  const[x,y,z,w]=M.start;me=plane(JETS[jet].k,0,x,y,z,w,{me:true,mx:JETS[jet].hp,mis:4,misR:0,fl:3,flR:0});
  for(let i=0;i<M.allies;i++)plane(i%2?JETS[jet].k:JETS[1-jet].k,0,...ally(i),w,{n:['כידון 2','כידון 3','כידון 4'][i]});
  for(const s of[...M.t.map(t=>({...t,goal:true})),...M.s2]){const g=new THREE.Mesh(siteGeo(s.k),siteM);g.position.set(s.x,ground(s.x,s.z)-.5,s.z);g.rotation.y=s.k==='bunker'?PI/2:s.k==='hangar'?PI/2:hash(s.x,s.z)*6;g.scale.setScalar(s.k==='bunker'?1:1.150);scene.add(g);sites.push({...s,site:true,g,p:g.position.clone().add(V(0,s.k==='bunker'?26:14,s.k==='bunker'?0:0)),f:V(),alive:true,hp:s.k==='bunker'?200:100,cd:rnd(2,5),sm:0,v:0,n:NAME[s.k]})}
@@ -365,9 +365,9 @@ let hurtA=0;const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 function wreck(s,by){s.alive=false;s.g.material=burntM;s.g.scale.y=.5;boom(s.p,s.k==='bunker'?3.200:2.200);if(by?.me||by?.team===0){stats.ground++;xp+=s.goal?40:25;feed(`${s.n} הושמד`);if(s.goal)toast(`${s.n} הושמד`)}}
 function die(p,by,why){if(!p.alive)return;p.alive=false;p.g.visible=false;boom(p.p,1);if(lock===p)lock=null;
  if(by&&by.team!==p.team&&!by.site){score[by.team]++;by.kills=(by.kills||0)+1}
- if(p.me){lives--;buzz([60,40,120]);const team=M.id==='air';feed(why?`התרסקת: ${why}`:'המטוס שלך הופל');if(!team&&lives<=0)finish(false,'כל המטוסים אבדו');else{toast('נטשת! מטוס נוסף בדרך');queue.push({t:3,f:respawn})}return}
+ if(p.me){if(!over_)lives--;buzz([60,40,120]);const team=M.id==='air';feed(why?`התרסקת: ${why}`:'המטוס שלך הופל');if(!team&&lives<=0)finish(false,'כל המטוסים אבדו');else{toast('נטשת! מטוס נוסף בדרך');queue.push({t:3,f:respawn})}return}
  if(by?.me){stats.kills++;xp+=p.k==='uav'?15:30;toast(`הפלת ${p.n}!`);snd.kill()}feed(p.team?`${p.n} הופל${by&&!by.me?' על ידי '+(by.n||''):''}`:`${p.n} נפגע ונטש`);
- const i=planes.indexOf(p);queue.push({t:p.team?(M.id==='air'?5:22):8,f:()=>{if(p.team&&M.id==='esc')return;kill0(p);planes=planes.filter(q=>q!==p);if(p.team){if(M.id==='air'||phase===0)foe(i)}else{const a=TN.copy(me.p).addScaledVector(me.f,-900);plane(p.k,0,a.x,max(a.y,ground(a.x,a.z)+350),a.z,me.w,{n:p.n,inv:2})}}})}
+ const i=planes.indexOf(p);queue.push({t:p.team?(M.id==='air'?5:22):8,f:()=>{if(p.team&&M.id==='esc')return;kill0(p);planes=planes.filter(q=>q!==p);if(p.team){foe(i)}else{const a=TN.copy(me.p).addScaledVector(me.f,-900);plane(p.k,0,a.x,max(a.y,ground(a.x,a.z)+350),a.z,me.w,{n:p.n,inv:2})}}})}
 function respawn(){let[x,y,z,w]=M.start;if(M.id==='esc'){z=max(z,cp);x=canX(z);w=Math.atan2(canX(z+300)-x,300);y=ground(x,z)+190}else if(M.id==='air')z=me.p.z>0?-4500:4500,w=z<0?0:PI;
  Object.assign(me,{w,th:0,r:0,wy:0,wt:0,v:240,hp:me.mx,alive:true,inv:4,mis:4,fl:3});me.p.set(x,y,z);fwd(me);camF.copy(me.f);cam.position.copy(me.p).addScaledVector(me.f,-30);det=0;for(const m of misl)if(m.tgt===me)m.tgt=null;ribs.forEach(r=>r.h=[])}
 
@@ -392,14 +392,13 @@ const goals=()=>sites.filter(s=>s.goal&&s.alive);
 function rules(dt){for(const q of queue)q.t-=dt;const r=queue.filter(q=>q.t<=0);queue=queue.filter(q=>q.t>0);r.forEach(q=>q.f());
  if(over_)return;if(M.id==='air'){if(score[0]>=M.score)finish(true);else if(score[1]>=M.score)finish(false,'האויב הגיע ל־12 הפלות')}
  else if(M.id==='esc'){cp=max(cp,me.p.z-900);if(me.alive&&me.p.z>M.exit[1])finish(true)}
- else if(phase===0&&!goals().length){phase=1;toast('כל המטרות הושמדו. חוזרים הביתה');snd.win()}
- else if(phase===1&&me.alive&&hypot(me.p.x-M.start[0],me.p.z-M.start[2])<2600)finish(true)}
+ else if(!goals().length)finish(true)}
 function finish(w,why=''){if(over_)return;over_=3;win=w;stats.why=why;toast(w?'המשימה הושלמה!':why);w?snd.win():snd.lose()}
 function step(dt){time+=dt;player(dt);for(const p of[...planes]){if(!p.alive)continue;if(!p.me)think(p,dt);else if(auto)bot(dt);fly(p,dt)}stepWeapons(dt);radar(dt);
  for(const s of sites)if(!s.alive&&(s.sm-=dt)<0){s.sm=.22;puff(s.p.x+rnd(-9,9),s.p.y,s.p.z+rnd(-9,9),rnd(5,10),rnd(20,32),rnd(-3,3),rnd(4,6),16,75,random()<.2?FIRE:SMOKE,SMOKE,.5)}
  rules(dt);stepFx(dt);hitT-=dt;hurtA=max(0,hurtA-dt*.9);shake=max(0,shake-dt*2.200);if(over_&&(over_-=dt)<=0){over_=0;results()}}
 /* simple pilot for automated checks */
-let auto=false;function bot(){const a=inp;let g=goals()[0];if(phase===1)g={p:V(M.start[0],1500,M.start[2])};if(M.id==='esc'){const z=me.p.z+420;dirTo(me,TN.set(canX(z),ground(canX(z),z)+150,z),4)}else{const t=g?g:planes.filter(p=>p.team===1&&p.alive).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];if(t){const d=me.p.distanceTo(t.p);if(g&&d<900)me.turn=2.500;TN.copy(t.p);if(me.turn>0){me.turn-=1/60;TN.copy(me.p).addScaledVector(me.f,1000);TN.y+=250}else if(g&&d>2500)TN.y=max(TN.y+600,ground(me.p.x+me.f.x*1200,me.p.z+me.f.z*1200)+350);const e=dirTo(me,TN,4);me.fire=e<.08&&d<1100}}gcas(me);if(lock&&lockT>.8&&random()<.05)a.mis=true;const m=misl.find(m=>m.tgt===me);if(m&&m.p.distanceTo(me.p)<900&&me.flT<=0)a.flare=true}
+let auto=false;function bot(){const a=inp;let g=goals()[0];if(M.id==='esc'){const z=me.p.z+420;dirTo(me,TN.set(canX(z),ground(canX(z),z)+150,z),4)}else{const t=g?g:planes.filter(p=>p.team===1&&p.alive).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];if(t){const d=me.p.distanceTo(t.p);if(g&&d<900)me.turn=2.500;TN.copy(t.p);if(me.turn>0){me.turn-=1/60;TN.copy(me.p).addScaledVector(me.f,1000);TN.y+=250}else if(g&&d>2500)TN.y=max(TN.y+600,ground(me.p.x+me.f.x*1200,me.p.z+me.f.z*1200)+350);const e=dirTo(me,TN,4);me.fire=e<.08&&d<1100}}gcas(me);if(lock&&lockT>.8&&random()<.05)a.mis=true;const m=misl.find(m=>m.tgt===me);if(m&&m.p.distanceTo(me.p)<900&&me.flT<=0)a.flare=true}
 
 /* ================= picture ================= */
 const camF=V(0,0,1),camU=V(),Q=V();let fov=60,menuA=2.500;
@@ -422,7 +421,7 @@ function mark(q,col,txt,sq){const s=proj(q.p||q),d=me.p.distanceTo(q.p||q),mg=26
 function hud(dt){ox.clearRect(0,0,W,H);if(state!=='play')return;const RED='#FF6B57',BLU='#8FD6FF',GOLD='#FFD27A';
  if(me.alive){for(const q of planes){if(!q.alive||q.me)continue;if(q.team){if(me.p.distanceTo(q.p)<6500)mark(q,RED,q.n,1)}else{const s=proj(q.p);if(!s.b){const d=me.p.distanceTo(q.p);if(d<2500){ox.fillStyle=BLU;ox.beginPath();ox.moveTo(s.x,s.y-12);ox.lineTo(s.x-5,s.y-20);ox.lineTo(s.x+5,s.y-20);ox.fill()}}}}
   const near=goals().sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];for(const s of sites)if(s.alive){const d=me.p.distanceTo(s.p),nm=s===near||s===lock||d<2600?s.n:'';if(s.goal||d<5200)mark(s,s.goal?GOLD:RED,nm,s.goal?2:d<3500?2:0)}
-  if(phase===1)mark({p:TN.set(M.start[0],1300,M.start[2]).clone()},BLU,'הביתה',2);if(M.id==='esc')mark({p:V(0,500,M.exit[1])},BLU,'יציאה',2);
+  if(M.id==='esc')mark({p:V(0,500,M.exit[1])},BLU,'יציאה',2);
   const c=proj(TM.copy(me.p).addScaledVector(me.f,900).clone());ox.strokeStyle=hitT>0?RED:'#ffffffe0';ox.lineWidth=2;ox.beginPath();ox.arc(c.x,c.y,15,0,7);for(let i=0;i<4;i++){const a=i*PI/2;ox.moveTo(c.x+cos(a)*19,c.y+sin(a)*19);ox.lineTo(c.x+cos(a)*28,c.y+sin(a)*28)}ox.stroke();ox.fillStyle=ox.strokeStyle;ox.fillRect(c.x-1.500,c.y-1.500,3,3);
   if(lock){const s=proj(lock.p),k=clamp(lockT/.75);if(!s.b){const r=lerp(58,31,k);ox.strokeStyle=k<1?GOLD:RED;ox.lineWidth=3;ox.beginPath();ox.arc(s.x,s.y,r,-PI/2,-PI/2+2*PI*k);ox.stroke();if(k===1)label('נעול',s.x,s.y+r+17,14,RED)}
    if(!lock.site&&me.p.distanceTo(lock.p)<1500){const l=proj(lead(me,lock,1300+me.v,TN).clone());if(!l.b){ox.strokeStyle='#fff';ox.lineWidth=2;ox.beginPath();ox.arc(l.x,l.y,6,0,7);ox.stroke()}}}
@@ -432,7 +431,7 @@ function hud(dt){ox.clearRect(0,0,W,H);if(state!=='play')return;const RED='#FF6B
  const hasR=sites.some(s=>s.alive&&(s.k==='sam'||s.k==='radar'));$('det').hidden=!hasR;if(hasR){$('det').firstElementChild.style.transform=`scaleX(${det})`;$('det').classList.toggle('full',detOn);const t=detOn?'המכ״ם נעול עליך':seen?'המכ״ם מזהה אותך':agl<95?'מתחת למכ״ם':'לא התגלית';if(last.det!==t)$('det').lastElementChild.textContent=last.det=t}
  const im=misl.filter(m=>m.tgt===me).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0],w=!me.alive?'':im?`טיל בדרך! ${Math.round(im.p.distanceTo(me.p)/50)*50} מ׳`:me.back?'חוזרים לאזור המשימה':me.pull>0?'משוך למעלה!':'';$('warn').hidden=!w;put('warn',w);if(im&&time-lastWarn>.55){lastWarn=time;snd.warn()}
  $('bFlare').classList.toggle('need',!!im);$('bFlare').classList.toggle('none',!me.fl);$('bMis').classList.toggle('lock',!!lock&&lockT>.75);$('bMis').classList.toggle('none',!me.mis);put('nFl',me.fl);put('nMi',me.mis);put('tMi',lock?.site?'פצצה':'טיל');
- if(M.id==='air'){put('gT',`כחול ${score[0]} : ${score[1]} אויב`);put('gS',`ראשון ל־${M.score}`)}else if(M.id==='esc'){put('gT',`עוד ${max(0,(M.exit[1]-me.p.z)/1000).toFixed(1)} ק״מ ליציאה`);put('gS',`מטוסים: ${max(lives,0)}`)}else{const n=goals().length;put('gT',phase?'חוזרים הביתה':`מטרות: ${M.t.length-n} מתוך ${M.t.length}`);put('gS',`מטוסים: ${max(lives,0)}`)}
+ if(M.id==='air'){put('gT',`כחול ${score[0]} : ${score[1]} אויב`);put('gS',`ראשון ל־${M.score}`)}else if(M.id==='esc'){put('gT',`עוד ${max(0,(M.exit[1]-me.p.z)/1000).toFixed(1)} ק״מ ליציאה`);put('gS',`מטוסים: ${max(lives,0)}`)}else{const n=goals().length;put('gT',`מטרות: ${M.t.length-n} מתוך ${M.t.length}`);put('gS',`מטוסים: ${max(lives,0)}`)}
  if(!TOUCH)put('gS',$('gS').textContent.split(' | ')[0]+` | טילים ${me.mis} | נורים ${me.fl}`);map();$('hurt').style.opacity=hurtA}
 function map(){const m=$('map'),x=m.getContext('2d'),q=m.q||116,c=q/2,S=c/5200;x.setTransform(m.d,0,0,m.d,0,0);x.clearRect(0,0,q,q);x.save();x.beginPath();x.arc(c,c,c-1,0,7);x.fillStyle='#0b3b66b8';x.fill();x.clip();const a=me.w,ca=cos(a),sa=sin(a),P=(X,Z)=>{const dx=X-me.p.x,dz=Z-me.p.z;return[c-(dx*ca-dz*sa)*S,c-(dx*sa+dz*ca)*S]};
  if(M.id==='esc'){x.strokeStyle='#8FD6FF90';x.lineWidth=5;x.beginPath();for(let z=me.p.z-5400;z<me.p.z+5400;z+=300)x.lineTo(...P(canX(z),z));x.stroke()}
@@ -490,7 +489,7 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-lastT)/1000;lastT=n;co
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 size();toMenu();$('go').disabled=false;$('go').textContent='ממריאים';requestAnimationFrame(loop);
 /* handle for automated checks */
-window.__sky={get s(){return{state,time,me,planes,sites,misl,score,lives,phase,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
+window.__sky={get s(){return{state,time,me,planes,sites,misl,score,lives,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
 </script>
 </body>
 </html>
