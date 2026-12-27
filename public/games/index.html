@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>המשחקים שלי</title>
-<meta name="claude:search" content="A game launcher page with two games to choose from: air hockey and King of the Hoops basketball shooting. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="claude:search" content="A game launcher page with three games to choose from: air hockey, King of the Hoops basketball shooting and a 3D snow rally race. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,9 @@ main{max-width:980px;margin:0 auto}
 header{text-align:center;margin-bottom:26px}
 h1{font-size:clamp(38px,9vw,56px);line-height:1.05;margin:0}
 header p{color:var(--muted);margin:8px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+/* two columns: the third game takes the whole second row */
+@media(min-width:574px) and (max-width:851px){.grid .game:last-child:nth-child(odd){grid-column:1/-1}}
 .game{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
   border-radius:32px;padding:30px 22px 26px;overflow:hidden;isolation:isolate;min-height:340px;
   box-shadow:0 18px 40px -18px var(--glow);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
@@ -47,6 +49,8 @@ header p{color:var(--muted);margin:8px 0 0}
 .play svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
 .hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
 .hoops{--art:radial-gradient(120% 90% at 50% 0%,#FDBA74,#F97316 55%,#9A3412);--glow:#F97316aa;--deep:#C2410C}
+.rally{--art:radial-gradient(90% 60% at 50% 8%,#FFC58F,#E9896A 42%,#5B5C93 78%,#2B3A63);--glow:#5B5C93aa;--deep:#B32A0A}
+.rally::after{content:"";position:absolute;inset:auto 0 0 0;height:44%;z-index:-1;opacity:.16;pointer-events:none;background:#fff;clip-path:polygon(0 38%,18% 14%,34% 34%,56% 4%,78% 30%,100% 12%,100% 100%,0 100%)}
 /* subtle texture: ice lines / court lines */
 .hockey::after,.hoops::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;pointer-events:none}
 .hockey::after{background:radial-gradient(circle at 50% 100%,transparent 0 90px,#fff 90px 94px,transparent 94px),linear-gradient(#0000 calc(50% - 2px),#fff calc(50% - 2px) calc(50% + 2px),#0000 calc(50% + 2px))}
@@ -99,6 +103,28 @@ header p{color:var(--muted);margin:8px 0 0}
       <h2>מלך הסלים</h2>
       <p>מחליקים את הכדור אל הסל, מכל נקודה במגרש</p>
       <div class="tags"><span>מול המחשב</span><span>אתגר עונשין</span><span>אימון חופשי</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+    <a class="game rally" href="../snow-rally/" data-c="#1B2740" data-name="ראלי השלג">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><clipPath id="rc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle cx="60" cy="60" r="56" fill="#FFB277" stroke="#FFF1E4" stroke-width="4"/>
+        <g clip-path="url(#rc)">
+          <circle cx="82" cy="34" r="11" fill="#FFF6DF"/>
+          <path d="M0 62L24 38l14 14 18-22 22 26 14-12 28 22v60H0z" fill="#6B6FA6"/>
+          <path d="M0 74q30-12 60-6t60-4v60H0z" fill="#EEF3FB"/>
+          <path d="M44 120L56 72h8l12 48z" fill="#C3CFE6"/>
+          <path d="M40 70l6-17q1-3 4-3h20q3 0 4 3l6 17z" fill="#0A3C99"/><path d="M45 68l4-13h22l4 13z" fill="#141A26"/>
+          <rect x="41" y="47" width="38" height="4" rx="2" fill="#1463E0"/>
+          <rect x="37" y="92" width="9" height="12" rx="3" fill="#141A26"/><rect x="74" y="92" width="9" height="12" rx="3" fill="#141A26"/>
+          <rect x="34" y="68" width="52" height="28" rx="7" fill="#1463E0"/>
+          <rect x="38" y="74" width="12" height="7" rx="2" fill="#FFD9C2"/><rect x="70" y="74" width="12" height="7" rx="2" fill="#FFD9C2"/>
+          <rect x="37" y="87" width="46" height="4" rx="2" fill="#DDE3EC"/>
+        </g>
+      </svg>
+      <h2>ראלי השלג</h2>
+      <p>מרוץ בשקיעה מול חמישה יריבים, דרך יער ואגם קפוא</p>
+      <div class="tags"><span>תלת־ממד</span><span>מול המחשב</span><span>שיא אישי</span></div>
       <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
     </a>
   </div>
