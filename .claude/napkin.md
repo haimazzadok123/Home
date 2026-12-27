@@ -15,6 +15,8 @@
 ## Shell & Command Reliability
 1. **[2026-12-01] Cloud sessions are ephemeral: anything outside the repo (~/.claude, ~/.config) is lost**
    Do instead: install skills into `.agents/skills/<name>` with a symlink in `.claude/skills/`, and commit them.
+2. **[2026-12-27] CDN hosts are blocked in the sandbox, so three.js pages do not load in Playwright**
+   Do instead: `npm pack three@<version>` into the scratchpad and answer the jsdelivr URL with `page.route`.
 
 ## Domain Behavior Guardrails
 1. **[2026-12-20] Full-screen touch games: a global `touchmove` preventDefault also kills scrolling in menus**
