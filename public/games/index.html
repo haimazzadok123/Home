@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>המשחקים שלי</title>
-<meta name="claude:search" content="A game launcher page with six games to choose from: a 3D fighter jet combat game, air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track, an Italian town track and a Dead Sea desert track, a 10 km spaceship combat race, and a heavy-metal neon pinball machine. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="claude:search" content="A game launcher page with seven games to choose from: a 3D tank battle for the last tank standing, a 3D fighter jet combat game, air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track, an Italian town track and a Dead Sea desert track, a 10 km spaceship combat race, and a heavy-metal neon pinball machine. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +48,7 @@ header p{color:var(--muted);margin:8px 0 0}
 .play b{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--deep);border-radius:999px;padding:10px 26px;font-size:19px;box-shadow:0 6px 16px #0003}
 .play svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
 .jets{--art:radial-gradient(120% 90% at 50% 0%,#5DB4E8,#0B66A6 55%,#0B3B66);--glow:#0B66A6aa;--deep:#0B3B66}
+.tanks{--art:radial-gradient(120% 90% at 50% 0%,#A39B72,#66694A 55%,#3B4230);--glow:#66694Aaa;--deep:#3B4230}
 .hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
 .space{--art:radial-gradient(70% 45% at 78% 6%,#7DD3FC55,#0000),radial-gradient(120% 90% at 50% 0%,#1D5FC4,#0B2A66 52%,#050B1A);--glow:#1D4ED8aa;--deep:#0B2A66}
 .hoops{--art:radial-gradient(120% 90% at 50% 0%,#FDBA74,#F97316 55%,#9A3412);--glow:#F97316aa;--deep:#C2410C}
@@ -101,6 +102,25 @@ header p{color:var(--muted);margin:8px 0 0}
       <h2>שולטים בשמיים</h2>
       <p>טסים ב־F-35 וב־F-16: תקיפות, קרבות אוויר ובריחה ממכ״ם</p>
       <div class="tags"><span>6 משימות</span><span>טילים ופצצות</span><span>תלת־ממד</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+    <a class="game tanks" href="../tanks/" data-c="#3B4230" data-name="האחרון בשטח">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><clipPath id="tc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle cx="60" cy="60" r="56" fill="#F0D9B0" stroke="#F8F3E4" stroke-width="4"/>
+        <g clip-path="url(#tc)">
+          <path d="M0 74V48h14V34h18v20h12V40h14v14h26V30h18v22h18v22z" fill="#C9A878"/><path d="M0 72h120v48H0z" fill="#A98A5E"/>
+          <path d="M92 40V22h20v11H94" fill="#fff"/><path d="M94 24.500h18M94 31h18" stroke="#0B4DA2" stroke-width="1.800"/>
+          <path d="M44 50l12-11 14-4h18l10 6 4 12H46z" fill="#8A8768"/><path d="M44 50l12-11 14-4-6 12-4 6H46z" fill="#9C9979"/>
+          <path d="M4 44l46 1v6L4 49z" fill="#6E6C52"/><path d="M2 42h7v9H2zM14 44h3v5.500h-3zM19 44h3v5.500h-3z" fill="#F1EFE2"/>
+          <path d="M14 68l22-14h68l10 6-2 10-8 8H24z" fill="#7F7C61"/><path d="M20 68h92l-5 10H28z" fill="#5F5D47"/>
+          <g fill="#25261F"><circle cx="34" cy="82" r="8"/><circle cx="50" cy="83" r="8"/><circle cx="66" cy="83" r="8"/><circle cx="82" cy="83" r="8"/><circle cx="98" cy="82" r="8"/></g>
+          <g fill="#7F7C61"><circle cx="34" cy="82" r="3"/><circle cx="50" cy="83" r="3"/><circle cx="66" cy="83" r="3"/><circle cx="82" cy="83" r="3"/><circle cx="98" cy="82" r="3"/></g>
+        </g>
+      </svg>
+      <h2>האחרון בשטח</h2>
+      <p>מרכבה 4 מול אברהמס, לאופרד וצ׳לנג׳ר: עשרה טנקים, אחד יישאר</p>
+      <div class="tags"><span>4 זירות</span><span>10 דגמי טנקים</span><span>שדרוגים</span></div>
       <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
     </a>
     <a class="game hockey" href="../air-hockey/" data-c="#0284C7" data-name="הוקי אוויר">

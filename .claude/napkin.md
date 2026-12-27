@@ -31,6 +31,9 @@
 5. **[2026-12-27] 3D flight game (`public/sky-force`): the sandbox cannot reach the CDN, and terrain crashes hide in screenshots**
    Do instead: `npm pack three@0.185.1` and serve it through a Playwright route; use `window.__sky` (`setManual`, `setAuto`, `go`, `tick`) to run whole missions with the bot at every difficulty, and read crashes as low damage with lost lives.
 
+6. **[2026-12-27] Tank game (`public/tanks`): balance hides in numbers, and software rendering makes drawn tests time out**
+   Do instead: drive it with `window.__tank` (`setManual`, `setAuto`, `go`, `start`, `tick`), simulate without `draw`, one map per process in parallel; check battle length (about 1.5 to 2.5 min), places and kills per level, stuck tanks and tanks inside buildings.
+
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
    Do instead: no bloom, no full-screen flash, no blinking; solid colours, soft transitions, and measure brightness jumps between frames.
