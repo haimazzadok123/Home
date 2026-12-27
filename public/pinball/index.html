@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>פינבול מצולות</title>
+<meta name="claude:search" content="An underwater-themed arcade pinball machine for phones and computers. The player launches a steel ball, works two flippers by touching the sides of the screen or with the arrow keys, and hits pufferfish bumpers, starfish targets and a big orange octopus to start multiball. Blue sea table in a navy cabinet with a score display, three difficulty levels and a best-scores list.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#CDEBFB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --room:light-dark(#CDEBFB,#0B1A30);--floor:light-dark(#9BD3EF,#081222);--ink:light-dark(#1E293B,#E2E8F0);--muted:light-dark(#52637A,#9FB0C6);
+  --card:light-dark(#FFFFFF,#12203A);--sky:light-dark(#E0F2FE,#1A2D4C);--blue:#0284C7;--link:light-dark(#0369A1,#38BDF8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:linear-gradient(var(--room) 78%,var(--floor) 78%);color:var(--ink);font:16px/1.45 "Fredoka","Varela Round",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#stage{position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #F97316;outline-offset:2px}
+.ic{position:absolute;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 2px 8px #0003;display:grid;place-items:center;z-index:2}
+.ic svg{width:20px;height:20px;fill:var(--ink)}
+#pause{inset-inline-start:calc(env(safe-area-inset-left) + 10px)}
+#mute{inset-inline-end:calc(env(safe-area-inset-right) + 10px)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;z-index:3;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  background:color-mix(in srgb,var(--room) 62%,transparent);overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ov[hidden],.ic[hidden]{display:none}
+.panel{width:min(410px,100%);background:var(--card);border-radius:28px;padding:22px;box-shadow:0 18px 44px #0f172a33;text-align:center}
+.logo{width:112px;height:112px;display:block;margin:0 auto 6px}
+h1{font-size:40px;line-height:1.05;margin:0 0 6px}
+h2{font-size:34px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+.big{width:100%;min-height:54px;border-radius:18px;font-size:20px;font-weight:700;margin-top:10px;background:var(--blue);color:#fff;transition:transform .1s}
+.big:active{transform:scale(.97)}
+@media(hover:hover){.big:hover{background:#0369A1}.big.alt:hover{background:var(--sky);filter:brightness(.97)}}
+.big.alt{background:var(--sky);color:var(--link)}
+.lbl{font-size:14px;color:var(--muted);margin:12px 0 6px;text-align:start}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sky);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:11px;background:none;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.how{list-style:none;margin:14px 0 0;padding:0;text-align:start;font-size:15px;display:grid;gap:5px}
+.how b{color:var(--link)}
+.touch,.keys{display:none}
+@media(pointer:coarse){.touch{display:grid}}@media not (pointer:coarse){.keys{display:grid}}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 14px;border-radius:999px;color:var(--link);font-weight:700;text-decoration:none}
+.back svg{width:16px;height:16px}
+#final{font-size:52px;line-height:1.1;font-weight:700;color:var(--link);direction:ltr}
+ol{list-style:none;margin:10px 0 0;padding:0}
+ol li{display:flex;justify-content:space-between;padding:5px 14px;border-radius:10px;font-size:17px}
+ol li.me{background:var(--sky);font-weight:700}
+aside{position:absolute;top:50%;transform:translateY(-50%);width:min(270px,calc(50vw - 260px));display:none;pointer-events:none}
+@media(min-width:1000px) and (min-height:561px){aside{display:block}}
+#goals{right:calc(25% - 120px - min(135px,12vw)/2)}
+#side2{left:calc(25% - 120px - min(135px,12vw)/2)}
+aside h2{font-size:26px}
+aside ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+aside li{line-height:1.35}
+aside li b{display:block;font-size:18px}
+aside li span{color:var(--muted)}
+.bar{height:8px;border-radius:9px;background:var(--card);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#F97316;border-radius:9px;transition:width .3s}
+@media(max-height:720px){.logo{width:68px;height:68px}h1{font-size:32px}.panel{padding:16px 18px}p{margin-bottom:8px}.how{margin-top:10px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.big,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" role="img" aria-label="שולחן פינבול תת־ימי"></canvas></div>
+
+<aside id="goals"><h2>מה עושים?</h2><ul id="glist"></ul></aside>
+<aside id="side2"><h2>מקשים</h2><ul>
+  <li><b>חץ שמאלה / ימינה</b><span>המקפצות</span></li>
+  <li><b>רווח</b><span>מחזיקים ומשחררים כדי לשגר</span></li>
+  <li><b>חץ למעלה</b><span>ניעור השולחן, בזהירות</span></li>
+  <li><b>P</b><span>הפסקה</span></li>
+</ul></aside>
+
+<button class="ic" id="pause" aria-label="הפסקה" hidden><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5"/><rect x="12" y="3" width="4" height="14" rx="1.5"/></svg></button>
+<button class="ic" id="mute" aria-label="השתקה"></button>
+
+<div class="ov" id="menu"><div class="panel">
+  <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><clipPath id="pc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+    <circle cx="60" cy="60" r="56" fill="#1F93CF" stroke="#E0F2FE" stroke-width="4"/>
+    <g clip-path="url(#pc)"><path d="M0 92q30-12 60-4t60-4v40H0z" fill="#F3D9A4"/>
+    <g fill="none" stroke="#D9482F" stroke-width="9" stroke-linecap="round"><path d="M42 60q-20 4-22 20M50 66q-10 8-10 20M78 60q20 4 22 20M70 66q10 8 10 20"/></g>
+    <path d="M34 48a26 26 0 0 1 52 0q0 24-26 24T34 48z" fill="#F4694C"/>
+    <circle cx="50" cy="48" r="8" fill="#fff"/><circle cx="70" cy="48" r="8" fill="#fff"/><circle cx="52" cy="50" r="4" fill="#12284A"/><circle cx="68" cy="50" r="4" fill="#12284A"/>
+    <path d="M24 92l27 12M96 92l-27 12" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="88" r="8" fill="#C9D5E3" stroke="#51647E" stroke-width="2"/></g>
+  </svg>
+  <h1>פינבול מצולות</h1>
+  <p id="bestline">שלושה כדורים, תמנון אחד</p>
+  <button class="big" id="go">מתחילים</button>
+  <div class="lbl">רמת קושי</div>
+  <div class="seg" id="lvl"><button data-v="0">רגוע</button><button data-v="1">רגיל</button><button data-v="2">מהיר</button></div>
+  <ul class="how touch"><li><b>שיגור:</b> מחזיקים את האצבע ומשחררים</li><li><b>מקפצות:</b> נוגעים בצד שמאל או ימין של המסך</li><li><b>ניעור:</b> מחליקים מהר למעלה</li></ul>
+  <ul class="how keys"><li><b>שיגור:</b> מחזיקים רווח ומשחררים</li><li><b>מקפצות:</b> חץ שמאלה וחץ ימינה</li><li><b>ניעור:</b> חץ למעלה</li></ul>
+  <a class="back" href="../games/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>חזרה לכל המשחקים</a>
+</div></div>
+
+<div class="ov" id="paused" hidden><div class="panel">
+  <h2>הפסקה</h2><p id="ptxt"></p>
+  <button class="big" id="resume">ממשיכים</button>
+  <button class="big alt" id="restart">משחק חדש</button>
+  <button class="big alt" id="quit">לתפריט</button>
+</div></div>
+
+<div class="ov" id="over" hidden><div class="panel">
+  <h2 id="otxt"></h2><div id="final"></div><ol id="tops"></ol>
+  <button class="big" id="again">עוד משחק</button>
+  <button class="big alt" id="quit2">לתפריט</button>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FONT = '"Fredoka","Varela Round",sans-serif';
+const { PI, hypot, min, max, sin, cos, abs, random } = Math;
+
+// ---------- settings and scores ----------
+let store = {};
+try { store = JSON.parse(localStorage.getItem('pinball') || '{}') || {}; } catch (e) {}
+let level = store.level ?? 1, muted = !!store.muted, tops = Array.isArray(store.tops) ? store.tops : [];
+const save = () => { try { localStorage.setItem('pinball', JSON.stringify({ level, muted, tops })); } catch (e) {} };
+const LV = [{ g: 720, save: 25 }, { g: 880, save: 18 }, { g: 1100, save: 7 }];
+
+// ---------- the table: 600 x 1080 units, y points down ----------
+const W = 600, H = 1080, BG = 190, R = 12, MX = 562;     // MX - x mirrors the playfield left to right
+const DOME = { x: 302, y: 302, r: 282 };
+const segs = [];
+const seg = (x1, y1, x2, y2, r = 3, e = .45, o = {}) => { const s = { x1, y1, x2, y2, r, e, on: true, ...o }; segs.push(s); return s; };
+seg(17, 302, 17, 1100); seg(587, 302, 587, 1100);        // outer walls
+seg(545, 292, 545, 1100, 2.500);                         // shooter lane
+const gate = seg(545, 290, 580, 236, 2, .3, { oneway: { x: -.839, y: -.544 } });
+const guides = [], slings = [], targets = [];
+for (const m of [0, 1]) {
+  const X = x => m ? MX - x : x;
+  guides.push(seg(X(62), 742, X(62), 838, 4), seg(X(62), 838, X(170), 898, 4));
+  guides.push(seg(X(18), 392, X(50), 430, 3), seg(X(50), 566, X(18), 606, 3));
+  seg(X(46), 430, X(46), 566, 2);
+  const s = { m, k: 0, pts: [[X(104), 730], [X(104), 815], [X(166), 851]] };
+  seg(...s.pts[0], ...s.pts[1], 5, .5); seg(...s.pts[1], ...s.pts[2], 5, .5);
+  seg(...s.pts[0], ...s.pts[2], 6, .6, { sling: s, nx: m ? -.886 : .886, ny: -.464 });
+  slings.push(s);
+  for (let i = 0; i < 3; i++) {
+    const t = { m, i, hit: false, a: 0, x: X(52), y: 454 + i * 44 };
+    t.seg = seg(t.x, t.y - 19, t.x, t.y + 19, 4, .5, { target: t }); targets.push(t);
+  }
+}
+const posts = [189, 235, 281, 327, 373].map(x => seg(x, 112, x, 152, 5, .5));
+const lanes = [350, 304, 258, 212].map((x, i) => ({ x, y: 134, ch: 'דגים'[i], on: false, a: 0, in: false }));
+const post = seg(452, 312, 452, 392, 5, .5);
+const spin = { x1: 457, x2: 542, y: 352, a: 0, v: 0, n: 0 };
+const bumpers = [[205, 250], [357, 250], [281, 338]].map(([x, y]) => ({ x, y, r: 31, k: 0 }));
+const octo = { x: 281, y: 485, r: 42, k: 0, hits: 0 };
+const pool = { x: 104, y: 338, r: 25, open: false, a: 0, ball: null, t: 0 };
+const FL = 92, REST = .49, UP = -.5;
+const flips = [{ x: 178, y: 902, s: 1 }, { x: MX - 178, y: 902, s: -1 }].map(f => ({ ...f, a: REST, w: 0, on: false }));
+
+// ---------- state ----------
+const S = { mode: 'menu', score: 0, shown: 0, ball: 1, mult: 1, saver: 0, extra: false, multi: false, tilt: false, nudges: 0, nudgeT: 0, msg: '', msgT: 0, shake: 0, cleared: 0 };
+let balls = [], queue = [], pops = [], bubbles = [], power = 0, charging = false, T = 0;
+const newBall = auto => ({ x: 566, y: 985, vx: 0, vy: 0, lane: true, auto: auto ? .5 : 0, still: 0 });
+const say = (t, s = 2.4) => { S.msg = t; S.msgT = s; };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+function add(n, x, y, big) {
+  if (S.tilt) return;
+  n *= S.mult; S.score += n;
+  if (x != null) { pops.push({ x, y, t: 0, s: fmt(n), big }); if (pops.length > 9) pops.shift(); }
+  if (!S.extra && S.score >= 100000) { S.extra = true; S.ball--; say('כדור נוסף!', 3); tune([660, 880, 1320]); }
+}
+function newGame() {
+  Object.assign(S, { mode: 'play', score: 0, shown: 0, ball: 1, mult: 1, extra: false, multi: false, cleared: 0, shake: 0, msgT: 0 });
+  octo.hits = 0; resetTable(); nextBall(); show(null);
+}
+function resetTable() {
+  pool.open = false; pool.ball = null;
+  for (const t of targets) { t.hit = false; t.seg.on = true; }
+  for (const l of lanes) l.on = l.in = false;
+}
+function nextBall() {
+  balls = [newBall()]; queue = []; pool.ball = null; S.tilt = false; S.nudges = 0; S.multi = false; S.saver = 0;
+  power = 0; charging = false;
+  say(S.ball === 3 ? 'כדור אחרון' : 'כדור ' + S.ball, 2);
+}
+function launch(b, p) {
+  b.lane = false; b.auto = 0; b.still = 0; b.y = 984; b.vy = -(1260 + 560 * p) * Math.sqrt(LV[level].g / 880); b.vx = 0;
+  if (!S.multi && S.saver <= 0 && !b.saved) S.saver = LV[level].save;
+  sfx.launch(p);
+}
+function drained(b) {
+  balls.splice(balls.indexOf(b), 1);
+  if (S.saver > 0 && !S.tilt) { queue.push(.3); say('הכדור ניצל!'); sfx.save(); return; }
+  if (balls.length + queue.length + (pool.ball ? 1 : 0) > 1) return;
+  if (balls.length + queue.length + (pool.ball ? 1 : 0) === 1) { S.multi = false; return; }
+  sfx.drain(); S.mult = 1; for (const l of lanes) l.on = false;
+  if (S.ball >= 3) return gameOver();
+  S.ball++; nextBall();
+}
+function gameOver() {
+  S.mode = 'over'; S.shown = S.score;
+  const best = tops[0] || 0, sc = S.score;
+  if (sc > 0) { tops.push(sc); tops.sort((a, b) => b - a); tops = tops.slice(0, 5); save(); }
+  const idx = tops.indexOf(sc);
+  $('otxt').textContent = sc > best ? 'שיא חדש!' : 'המשחק נגמר';
+  $('final').textContent = fmt(sc);
+  $('tops').innerHTML = tops.map((s, i) => `<li class="${i === idx ? 'me' : ''}"><span>${i + 1}</span><span>${fmt(s)}</span></li>`).join('');
+  tune(sc > best ? [523, 659, 784, 1047] : [523, 440, 349]);
+  setTimeout(() => { if (S.mode === 'over') show('over'); }, 500);
+}
+function hitTarget(t) {
+  if (t.hit) { add(100); return; }
+  t.hit = true; if (!t.m) t.seg.on = false;
+  add(750, t.x + (t.m ? -40 : 40), t.y); sfx.target(t.i);
+  const bank = targets.filter(q => q.m === t.m);
+  if (!bank.every(q => q.hit)) return;
+  add(5000, 281, 600, true); S.cleared++;
+  if (targets.every(q => q.hit)) { pool.open = true; say('המערבולת נפתחה! כוונו אליה', 4); tune([440, 554, 659, 880]); }
+  else { say(t.m ? 'כל הצדפות! עכשיו כוכבי הים' : 'כל כוכבי הים! עכשיו הצדפות', 3); tune([523, 659, 784]); }
+}
+function hitOcto() {
+  octo.k = 1; octo.hits++;
+  if (S.multi) { add(10000, octo.x, octo.y - 60, true); say('ג׳קפוט!'); tune([784, 988, 1175]); return; }
+  sfx.octo();
+  if (octo.hits % 6 === 0) { add(20000, octo.x, octo.y - 60, true); say('התמנון נכנע!', 3); tune([392, 523, 659, 784]); }
+  else add(1000, octo.x, octo.y - 60);
+}
+function rollover(l) {
+  sfx.roll(); add(500, l.x, l.y + 40); l.on = true;
+  if (!lanes.every(q => q.on)) return;
+  for (const q of lanes) q.on = false;
+  if (S.mult < 5) { S.mult++; say('דגים! הניקוד כפול ' + S.mult, 3); } else add(15000, 281, 180, true);
+  tune([587, 740, 880, 1175]);
+}
+function startMulti() {
+  S.multi = true; S.saver = max(S.saver, 10); queue.push(.4, 1.5);
+  resetTable(); say('שלושה כדורים! פגעו בתמנון', 4); tune([523, 659, 784, 1047, 1319]);
+}
+function nudge(dir = 0) {
+  if (S.mode !== 'play' || S.tilt) return;
+  S.nudges++; S.nudgeT = 3; S.shake = 1;
+  for (const b of balls) if (!b.lane) { b.vy -= 190; b.vx += dir || (random() - .5) * 260; }
+  sfx.thud();
+  if (S.nudges > 3) { S.tilt = true; flips.forEach(f => f.on = false); say('ניערתם חזק מדי! המקפצות כבויות', 4); }
+  else if (S.nudges === 3) say('זהירות, עוד ניעור והשולחן נכבה');
+}
+function press(i, on) {
+  const f = flips[i];
+  if (on && (S.mode !== 'play' || S.tilt)) return;
+  if (on && !f.on) { sfx.flip(); const v = lanes.map(l => l.on); lanes.forEach((l, k) => l.on = v[(k + (i ? 1 : 3)) % 4]); }
+  f.on = on;
+}
+const laneBall = () => balls.find(b => b.lane && !b.auto);
+function charge(on) {
+  const b = laneBall();
+  if (on) { if (b && S.mode === 'play') { charging = true; power = 0; } }
+  else { if (charging && b) launch(b, power); charging = false; power = 0; }
+}
+
+// ---------- physics ----------
+const MAXV = 1950;
+function bounce(b, nx, ny, pen, e, sx = 0, sy = 0) {
+  b.x += nx * pen; b.y += ny * pen;
+  const vn = (b.vx - sx) * nx + (b.vy - sy) * ny;
+  if (vn < 0) { const j = (1 + (vn > -60 ? 0 : e)) * vn; b.vx -= j * nx; b.vy -= j * ny; }
+  return -vn;
+}
+const near = (b, x1, y1, x2, y2) => {
+  const dx = x2 - x1, dy = y2 - y1, t = max(0, min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / (dx * dx + dy * dy)));
+  const qx = x1 + dx * t, qy = y1 + dy * t; return { t, qx, qy, dx: b.x - qx, dy: b.y - qy, d: hypot(b.x - qx, b.y - qy) || .001 };
+};
+function kick(b, nx, ny, v) { const vn = b.vx * nx + b.vy * ny; if (vn < v) { b.vx += (v - vn) * nx; b.vy += (v - vn) * ny; } }
+
+function step(h) {
+  for (const f of flips) {
+    const goal = f.on ? UP : REST, d = goal - f.a, w = f.on ? 17 : 11, a0 = f.a;
+    f.a += max(-w * h, min(w * h, d)); f.w = (f.a - a0) / h;
+  }
+  for (const b of [...balls]) {
+    if (b.lane) continue;
+    b.vy += LV[level].g * h;
+    const drag = 1 - .05 * h; b.vx *= drag; b.vy *= drag;
+    const sp = hypot(b.vx, b.vy); if (sp > MAXV) { b.vx *= MAXV / sp; b.vy *= MAXV / sp; }
+    const py = b.y; b.x += b.vx * h; b.y += b.vy * h;
+
+    if (b.y < DOME.y) {
+      const dx = DOME.x - b.x, dy = DOME.y - b.y, d = hypot(dx, dy);
+      if (d > DOME.r - R) bounce(b, dx / d, dy / d, d - DOME.r + R, .35);
+    }
+    for (const s of segs) {
+      if (!s.on) continue;
+      const lim = s.r + R;
+      if (b.x < min(s.x1, s.x2) - lim || b.x > max(s.x1, s.x2) + lim || b.y < min(s.y1, s.y2) - lim || b.y > max(s.y1, s.y2) + lim) continue;
+      const q = near(b, s.x1, s.y1, s.x2, s.y2);
+      if (q.d >= lim) continue;
+      if (s.oneway) {                                     // the ball leaves the lane but never comes back
+        const o = s.oneway; if (b.vx * o.x + b.vy * o.y >= 0 || q.dx * o.x + q.dy * o.y < 0) continue;
+      }
+      const v = bounce(b, q.dx / q.d, q.dy / q.d, lim - q.d, s.e);
+      if (s.sling && v > 70 && (q.dx * s.nx + q.dy * s.ny) > q.d * .9 && !S.tilt) { const a = (random() - .5) * .9, ca = cos(a), sa = sin(a); kick(b, s.nx * ca - s.ny * sa, s.nx * sa + s.ny * ca, 430 + random() * 190); s.sling.k = 1; // uneven kicks, so two slings never trade the ball forever
+        add(110); sfx.sling(); }
+      else if (s.target && v > 40) hitTarget(s.target);
+      else if (v > 160) sfx.wall(v);
+    }
+    for (const p of bumpers) {
+      const dx = b.x - p.x, dy = b.y - p.y, d = hypot(dx, dy) || .001;
+      if (d < p.r + R) { bounce(b, dx / d, dy / d, p.r + R - d, .6); if (!S.tilt) kick(b, dx / d, dy / d, 560); p.k = 1; add(250, p.x, p.y - 38); sfx.bump(); }
+    }
+    { const dx = b.x - octo.x, dy = b.y - octo.y, d = hypot(dx, dy) || .001;
+      if (d < octo.r + R) { const v = bounce(b, dx / d, dy / d, octo.r + R - d, .55); if (v > 60) { hitOcto(); if (!S.tilt) kick(b, dx / d, dy / d, 380); } else b.vx += dx >= 0 ? 12 : -12; } }
+    for (const f of flips) {
+      const ex = f.x + f.s * FL * cos(f.a), ey = f.y + FL * sin(f.a), q = near(b, f.x, f.y, ex, ey), lim = 14 - 6 * q.t + R;
+      if (q.d < lim) { const w = f.w * f.s; bounce(b, q.dx / q.d, q.dy / q.d, lim - q.d, f.on && f.w ? .25 : .3, -w * (q.qy - f.y), w * (q.qx - f.x)); }
+    }
+    for (const l of lanes) { const inn = abs(b.x - l.x) < 18 && abs(b.y - l.y) < 14; if (inn && l.in !== b) { l.in = b; rollover(l); } else if (!inn && l.in === b) l.in = false; }
+    if (b.x > spin.x1 && b.x < spin.x2 && (py - spin.y) * (b.y - spin.y) < 0) spin.v = min(45, abs(b.vy) / 28);
+    if (pool.open && !pool.ball && hypot(b.x - pool.x, b.y - pool.y) < pool.r - 3) { pool.ball = b; pool.t = 1.3; balls.splice(balls.indexOf(b), 1); add(10000, pool.x + 40, pool.y - 40, true); sfx.pool(); continue; }
+
+    if (b.x > 548 && b.vy > 0 && b.y >= 985 && b.y < 1040) { Object.assign(b, { x: 566, y: 985, vx: 0, vy: 0, lane: true, saved: true, auto: S.multi || balls.length > 1 ? .4 : 0 }); continue; }
+    if (b.y > H + 20) { drained(b); if (S.mode !== 'play') return; continue; }
+    // a ball that balances somewhere gets a little push
+    if (hypot(b.vx, b.vy) < 25 && !flips[0].on && !flips[1].on) { b.still += h; if (b.still > 1.2) { b.still = 0; b.vy -= 260; b.vx += (random() - .5) * 300; } } else b.still = 0;
+  }
+  for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+    const a = balls[i], b = balls[j]; if (a.lane || b.lane) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = hypot(dx, dy) || .001; if (d >= 2 * R) continue;
+    const nx = dx / d, ny = dy / d, p = (2 * R - d) / 2, vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    a.x -= nx * p; a.y -= ny * p; b.x += nx * p; b.y += ny * p;
+    if (vn < 0) { const k = vn * .95; a.vx += k * nx; a.vy += k * ny; b.vx -= k * nx; b.vy -= k * ny; }
+  }
+}
+function tick(dt) {                                        // once per frame: timers and slow things
+  if (charging) power = min(1, power + dt / 1.1);
+  if (S.saver > 0 && balls.some(b => !b.lane)) S.saver -= dt;
+  if (S.nudgeT > 0 && (S.nudgeT -= dt) <= 0) S.nudges = 0;
+  for (const b of balls) if (b.lane) { b.y = 985 + (charging && !b.auto ? power * 26 : 0); if (b.auto && (b.auto -= dt) <= 0) { b.y = 985; launch(b, .55 + random() * .4); } }
+  if (queue.length && !balls.some(b => b.x > 548 && b.y > 300)) { queue[0] -= dt; if (queue[0] <= 0) { queue.shift(); const b = newBall(true); b.saved = true; balls.push(b); } }
+  if (pool.ball && (pool.t -= dt) <= 0) { const b = pool.ball; Object.assign(b, { x: pool.x + 6, y: pool.y + 6, vx: 330, vy: -120, still: 0 }); balls.push(b); pool.ball = null; startMulti(); }
+  if (spin.v > .5) { const n = Math.floor(spin.n); spin.a += spin.v * dt; spin.n += spin.v * dt / PI; spin.v *= 1 - 1.3 * dt; if (Math.floor(spin.n) > n) { add(100); sfx.spin(); } } else spin.v = 0;
+}
+
+// ---------- sound ----------
+let ac = null;
+function wake() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state !== 'running') ac.resume?.().catch?.(() => {}); }
+function tone(f, d = .1, v = .12, type = 'triangle', f2 = f, at = 0) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(max(30, f2), t + d);
+  a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+const last = {}, every = (k, ms) => { const n = performance.now(); if (n - (last[k] || 0) < ms) return false; last[k] = n; return true; };
+const tune = ns => ns.forEach((n, i) => tone(n, .26, .13, 'triangle', n, i * .1));
+const buzz = ms => { try { if (!muted) navigator.vibrate?.(ms); } catch (e) {} };
+const sfx = {
+  flip() { tone(190, .05, .13, 'square', 90); buzz(8); }, bump() { tone(620 + random() * 160, .14, .16, 'sine', 210); buzz(14); },
+  sling() { tone(330, .08, .13, 'square', 160); buzz(10); }, wall(v) { if (every('w', 60)) tone(240, .03, min(.07, v / 14000), 'triangle', 170); },
+  target(i) { tone([523, 587, 659][i], .22, .15); tone([1046, 1174, 1318][i], .16, .06, 'sine'); }, roll() { tone(988, .16, .11, 'sine'); },
+  octo() { tone(170, .25, .2, 'sine', 330); buzz(20); }, spin() { if (every('s', 45)) tone(1400, .025, .05, 'square', 1100); },
+  launch(p) { tone(130, .3, .18, 'sawtooth', 320 + 400 * p); }, save() { tune([392, 587]); }, drain() { tone(330, .7, .16, 'sine', 80); },
+  pool() { tone(700, 1.1, .14, 'sine', 120); }, thud() { tone(90, .12, .22, 'sine', 45); buzz(25); }
+};
+
+// ---------- layout ----------
+let cw = 0, ch = 0, dpr = 1, sc = 1, ox = 0, oy = 0, bx = 0, by = 0, bs = 1, art = null;
+function resize() {
+  const p = getComputedStyle($('stage'));
+  cw = innerWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight); ch = innerHeight - parseFloat(p.paddingTop) - parseFloat(p.paddingBottom);
+  dpr = min(devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const flat = ch < 560 && cw > ch;                        // a phone on its side: score display beside the table
+  if (flat) { sc = (ch - 8) / H; bs = min(sc * 1.5, (cw / 2 - W * sc / 2 - 70) / W); ox = (cw - W * sc) / 2; oy = 4; bx = ox - W * bs - 10; by = (ch - BG * bs) / 2; }
+  else { sc = min((cw - 8) / W, (ch - 8) / (H + BG)); bs = sc; ox = (cw - W * sc) / 2; bx = ox; by = (ch - (H + BG) * sc) / 2; oy = by + BG * sc; }
+  paintArt();
+}
+addEventListener('resize', resize);
+
+// ---------- static picture of the table ----------
+const line = (c, pts, w, col, close) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); c.lineWidth = w; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+const disc = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+const shape = (c, d, col) => { c.fillStyle = col; c.fill(new Path2D(d)); };
+const grad = (c, y1, y2, ...cols) => { const q = c.createLinearGradient(0, y1, 0, y2); cols.forEach((k, i) => q.addColorStop(i / (cols.length - 1), k)); return q; };
+const star = (c, x, y, r, col, rot = -PI / 2) => { c.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, a = rot + i * PI / 5; c.lineTo(x + q * cos(a), y + q * sin(a)); } c.closePath(); c.fillStyle = c.strokeStyle = col; c.lineWidth = r * .3; c.lineJoin = 'round'; c.fill(); c.stroke(); };
+function fish(c, x, y, s, col, fin) { c.save(); c.translate(x, y); c.scale(s, abs(s)); shape(c, 'M-22 0L-40-14Q-34 0-40 14Z', fin); shape(c, 'M-28 0Q-6-24 26 0Q-6 24-28 0Z', col); shape(c, 'M-4-12Q-10-24-18-20L-14-9Z', fin); disc(c, 13, -3, 3.500, '#12284A'); c.restore(); }
+function kelp(c, x, y, h, col, lean) { for (let i = 0; i < 3; i++) { const q = h * (1 - i * .22), dx = (i - 1) * 13; shape(c, `M${x + dx - 6} ${y}C${x + dx - 20 * lean} ${y - q * .4} ${x + dx + 22 * lean} ${y - q * .6} ${x + dx + 6 * lean} ${y - q}C${x + dx + 36 * lean} ${y - q * .55} ${x + dx - 4 * lean} ${y - q * .35} ${x + dx + 7} ${y}Z`, col); } }
+function coral(c, x, y, s, col) { c.save(); c.translate(x, y); c.scale(s, s); for (const [a, l] of [[-.7, 46], [-.25, 66], [.2, 58], [.65, 42]]) { const ex = sin(a) * l, ey = -cos(a) * l; line(c, [[0, 4], [ex * .5, ey * .6], [ex, ey]], 13, col); line(c, [[ex * .5, ey * .6], [ex * .5 + (a > 0 ? 16 : -16), ey * .8]], 9, col); } c.restore(); }
+const field = () => { const p = new Path2D(); p.moveTo(20, H - 14); p.lineTo(20, 302); p.arc(302, 302, 282, PI, 0); p.lineTo(584, H - 14); p.closePath(); return p; };
+
+function paintArt() {
+  art = document.createElement('canvas'); art.width = Math.ceil(W * sc * dpr); art.height = Math.ceil(H * sc * dpr);
+  const c = art.getContext('2d'); c.scale(sc * dpr, sc * dpr);
+  // cabinet
+  c.fillStyle = '#12305C'; c.beginPath(); c.roundRect(0, -30, W, H + 30, [0, 0, 26, 26]); c.fill();
+  for (const [x, y, s, a] of [[46, 48, 20, .3], [92, 22, 9, 0], [22, 104, 9, .5], [554, 48, 20, -.3], [506, 20, 9, 0], [580, 104, 9, .5]]) star(c, x, y, s, '#F4694C', a);
+  const f = field(); c.save(); c.clip(f);
+  // water, soft light from the upper left, far reef
+  c.fillStyle = grad(c, 20, 900, '#6FCDEE', '#2F9FD6', '#1673B4', '#0F5796'); c.fillRect(0, 0, W, H);
+  c.fillStyle = '#ffffff12'; for (const [a, b2] of [[60, 60], [190, 90], [350, 50]]) { c.beginPath(); c.moveTo(a, 0); c.lineTo(a + b2, 0); c.lineTo(a + b2 * 2.4 + 210, 800); c.lineTo(a + 150, 800); c.fill(); }
+  shape(c, 'M0 560Q70 500 120 560T230 600Q300 640 380 590T500 560Q560 520 600 570V1100H0Z', '#1268A6');
+  // sunken ship behind the octopus
+  c.save(); c.translate(286, 600); c.rotate(-.13); shape(c, 'M-150-6Q-160 60-96 86H98Q146 56 160-18L112 0H-120Z', '#0E558F'); shape(c, 'M-8 0V-150H4V0ZM66 0V-104H76V0ZM-86 0V-88H-77V0Z', '#0E558F'); shape(c, 'M6-142Q60-110 58-52L6-40ZM-76-82Q-44-62-46-30L-76-22Z', '#1A78B8'); for (const x of [-84, -44, -4, 36, 76]) disc(c, x, 34, 9, '#1A78B8'); c.restore();
+  for (const [x, y, s] of [[150, 200, .42], [118, 222, .36], [166, 232, .34], [416, 420, -.42], [448, 440, -.36], [404, 452, -.34]]) fish(c, x, y, s, '#BFE9FA', '#8AD0EF');
+  shape(c, 'M0 700Q90 640 190 700T380 690T600 680V1100H0Z', '#0B4C88');
+  // sand floor
+  shape(c, 'M0 800Q110 740 240 790T440 780T600 790V1100H0Z', '#D9B677'); shape(c, 'M0 822Q120 766 250 812T450 800T600 812V1100H0Z', '#F3D9A4');
+  c.strokeStyle = '#DFBE82'; c.lineWidth = 4; for (const [x, y] of [[205, 850], [300, 838], [270, 876], [350, 866], [240, 960], [318, 950]]) { c.beginPath(); c.arc(x, y + 26, 34, -2.2, -.95); c.stroke(); }
+  kelp(c, 36, 800, 150, '#0F8A7A', 1); kelp(c, 528, 800, 150, '#0F8A7A', -1); coral(c, 36, 1000, .9, '#E9577A'); coral(c, 524, 1000, .9, '#E9577A');
+  // shooter lane
+  c.fillStyle = '#0B3D70'; c.fillRect(545, 292, 40, 800); c.fillStyle = '#ffffff55'; for (let y = 420; y < 900; y += 90) { c.beginPath(); c.moveTo(566, y); c.lineTo(575, y + 14); c.lineTo(557, y + 14); c.fill(); }
+  // shadows, then metal guides
+  const solid = [...guides, ...posts, post];
+  c.save(); c.translate(5, 8); for (const s of solid) line(c, [[s.x1, s.y1], [s.x2, s.y2]], s.r * 2 + 2, '#06284d55');
+  for (const s of slings) { c.fillStyle = '#06284d55'; c.beginPath(); s.pts.forEach(p => c.lineTo(...p)); c.fill(); line(c, s.pts, 12, '#06284d55', true); }
+  for (const p of [...bumpers, octo]) disc(c, p.x + 3, p.y + 5, p.r + 5, '#06284d44'); c.restore();
+  line(c, [[545, 292], [545, H]], 6, '#E8F1F8');
+  shape(c, 'M20 392L50 430V566L20 606Z', '#F4694C'); shape(c, `M${MX - 20} 392L${MX - 50} 430V566L${MX - 20} 606Z`, '#F4694C');
+  for (const s of solid) { line(c, [[s.x1, s.y1], [s.x2, s.y2]], s.r * 2 + 2, '#7E95AF'); line(c, [[s.x1 - 1, s.y1 - 1], [s.x2 - 1, s.y2 - 1]], s.r * 2 - 1, '#F1F7FC'); }
+  for (const s of slings) {
+    c.fillStyle = '#F4694C'; c.beginPath(); s.pts.forEach(p => c.lineTo(...p)); c.closePath(); c.fill();
+    const x = s.m ? MX - 122 : 122; disc(c, x, 802, 10, '#FFE3A8'); for (const a of [-.8, -.3, .2, .7]) line(c, [[x, 810], [x + sin(a) * 9, 810 - cos(a) * 14]], 2, '#E0A94E');
+  }
+  c.restore();
+  // rail around the playfield
+  c.lineWidth = 9; c.strokeStyle = '#0A2145'; c.stroke(f); c.lineWidth = 5; c.strokeStyle = '#C8D6E4'; c.stroke(f);
+}
+// parts that cover the ball: the apron and the front bar
+function paintFront(c) {
+  shape(c, `M24 ${H - 14}V1012L176 962Q190 990 214 1012L232 ${H - 14}Z`, '#12305C'); shape(c, `M542 ${H - 14}V1012L${MX - 176} 962Q${MX - 190} 990 ${MX - 214} 1012L${MX - 232} ${H - 14}Z`, '#12305C');
+  line(c, [[24, 1012], [176, 962]], 5, '#F4694C'); line(c, [[542, 1012], [MX - 176, 962]], 5, '#F4694C');
+  c.fillStyle = grad(c, H - 24, H, '#F1F7FC', '#9FB3C8'); c.beginPath(); c.roundRect(0, H - 24, W, 24, 12); c.fill();
+}
+
+// ---------- moving parts ----------
+const text = (c, s, x, y, size, col, dir = 'rtl', w = 700) => { c.font = `${w} ${size}px ${FONT}`; c.direction = dir; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t))})`; };
+
+function drawPuffer(c, p) {
+  const k = p.k, s = 1 + k * .16; c.save(); c.translate(p.x, p.y); c.scale(s, s);
+  c.fillStyle = '#E09A1A'; c.beginPath(); for (let i = 0; i < 28; i++) { const a = i * PI / 14, q = i % 2 ? 28 : 34 + k * 5; c.lineTo(q * cos(a), q * sin(a)); } c.fill();
+  disc(c, 0, 0, 28, '#FFC93C'); shape(c, 'M-26 8A28 28 0 0 0 26 8Q0 24-26 8Z', '#FFF3D2');
+  for (const [x, y, r] of [[-10, -19, 4], [4, -22, 3], [13, -16, 4]]) disc(c, x, y, r, '#E09A1A');
+  for (const e of [-1, 1]) { disc(c, e * 11, -4, 7.500, '#fff'); disc(c, e * 10, -3, 3.800, '#12284A'); }
+  c.strokeStyle = '#12284A'; c.lineWidth = 2.500; if (k > .15) disc(c, 0, 11, 4 + 2 * k, '#8A3B12'); else { c.beginPath(); c.arc(0, 7, 5, .3, 2.8); c.stroke(); }
+  c.restore();
+}
+function drawOcto(c) {
+  const k = octo.k, b = balls.find(q => !q.lane), t = calm ? 0 : T; c.save(); c.translate(octo.x, octo.y); c.scale(1 + k * .1, 1 - k * .08);
+  for (let i = 0; i < 8; i++) {
+    const side = i < 4 ? -1 : 1, n = i % 4, a = PI / 2 + side * (.3 + n * .42), w = sin(t * 1.8 + i * 1.3) * 7, x = cos(a), y = sin(a);
+    c.beginPath(); c.moveTo(x * 26, y * 26); c.quadraticCurveTo(x * 56 + w, y * 50 + 4, x * 72 + side * (7 + w), y * 58 + (n < 2 ? 4 : -6 + w)); c.lineCap = 'round'; c.lineWidth = 13; c.strokeStyle = n % 2 ? '#D9482F' : '#E65A3D'; c.stroke();
+  }
+  disc(c, 0, 0, 42, '#F4694C'); c.save(); c.beginPath(); c.arc(0, 0, 42, 0, 7); c.clip(); disc(c, 14, 18, 44, '#DE5033'); disc(c, -5, -5, 42, '#F4694C'); c.restore();
+  for (const [x, y, r] of [[-20, -24, 5], [-8, -31, 3.500], [-28, -12, 3]]) disc(c, x, y, r, '#FF9A80');
+  let lx = 0, ly = 2; if (b) { const d = hypot(b.x - octo.x, b.y - octo.y) || 1; lx = (b.x - octo.x) / d * 5; ly = (b.y - octo.y) / d * 5; }
+  for (const e of [-1, 1]) { disc(c, e * 15, -2, 11.500, '#fff'); if (k > .25) line(c, [[e * 15 - 6, -2], [e * 15 + 6, -2]], 4, '#12284A'); else disc(c, e * 15 + lx, -2 + ly, 5.500, '#12284A'); }
+  c.strokeStyle = '#7A2413'; c.lineWidth = 3; c.beginPath(); if (S.multi || k > .25) c.ellipse(0, 20, 5, 6, 0, 0, 7); else c.arc(0, 14, 8, .4, 2.75); c.stroke(); c.restore();
+}
+function drawPool(c) {
+  const o = pool.a; c.save(); c.translate(pool.x, pool.y);
+  disc(c, 0, 0, pool.r + 7, mix('#0E558F', '#F1F7FC', .25 + o * .7)); disc(c, 0, 0, pool.r + 1, mix('#1673B4', '#06284D', o));
+  c.rotate(calm ? 0 : -T * (1 + o * 3)); c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = mix('#2F9FD6', '#7FE0F5', o);
+  for (let i = 0; i < 3; i++) { c.beginPath(); for (let j = 0; j < 9; j++) { const q = 4 + j * 2.4, a = i * 2.094 + j * .3; c.lineTo(q * cos(a), q * sin(a)); } c.stroke(); }
+  c.restore();
+}
+function drawFlipper(c, f, shadow) {
+  c.save(); c.translate(f.x + (shadow ? 5 : 0), f.y + (shadow ? 9 : 0)); c.scale(f.s, 1); c.rotate(f.a);
+  const body = (a, b, col) => { c.fillStyle = col; c.beginPath(); c.arc(0, 0, a, PI / 2 + .07, -PI / 2 - .07); c.arc(FL, 0, b, -PI / 2 + .07, PI / 2 - .07); c.closePath(); c.fill(); };
+  if (shadow) body(14, 8, '#7a5a2455'); else { body(14, 8, '#0B4C88'); body(10.500, 5, '#fff'); disc(c, 0, 0, 6, '#F4694C'); }
+  c.restore();
+}
+let ballG = null;
+function drawBall(c, x, y, s = 1) {
+  disc(c, x + 5, y + 8, R * s, '#06284d55'); c.save(); c.translate(x, y); c.scale(s, s);
+  if (!ballG) { ballG = c.createRadialGradient(-4, -5, 1, 0, 0, R); ballG.addColorStop(0, '#fff'); ballG.addColorStop(.35, '#DCE6EF'); ballG.addColorStop(.8, '#8B9DB3'); ballG.addColorStop(1, '#4A5C75'); }
+  disc(c, 0, 0, R, ballG); c.lineWidth = 1.500; c.strokeStyle = '#1E2F48'; c.stroke(); c.restore();
+}
+function goalText() {
+  const L = targets.filter(t => !t.m && !t.hit).length, Rr = targets.filter(t => t.m && !t.hit).length;
+  if (S.tilt) return 'המקפצות כבויות';
+  if (laneBall()) return matchMedia('(pointer:coarse)').matches ? 'החזיקו ושחררו לשיגור' : 'החזיקו רווח ושחררו';
+  if (S.multi) return 'פגעו בתמנון לג׳קפוט';
+  if (pool.open) return 'כוונו למערבולת משמאל';
+  return L ? 'הפילו את כוכבי הים משמאל' : Rr ? 'פגעו בצדפות מימין' : '';
+}
+function drawTable(c, dt) {
+  c.drawImage(art, 0, 0, W, H);
+  for (const b of bubbles) { c.globalAlpha = .4; c.lineWidth = 2; c.strokeStyle = '#E0F5FD'; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.stroke(); } c.globalAlpha = 1;
+  // multiplier lamps
+  for (let i = 0; i < 4; i++) { const x = 188 + i * 62, y = 672 + abs(i - 1.5) * -8, on = S.mult >= i + 2; disc(c, x, y, 21, on ? '#FFC93C' : '#0B4C88'); c.lineWidth = 3; c.strokeStyle = on ? '#fff' : '#5BA9D8'; c.stroke(); text(c, '×' + (i + 2), x, y + 1, 20, on ? '#12305C' : '#8CC9EA', 'ltr'); }
+  for (const l of lanes) { disc(c, l.x, l.y, 16, mix('#12609C', '#FFC93C', l.a)); text(c, l.ch, l.x, l.y + 1, 20, l.a > .5 ? '#12305C' : '#D3EEFA'); }
+  drawPool(c); if (pool.ball) drawBall(c, pool.x + cos(T * 9) * pool.t * 11, pool.y + sin(T * 9) * pool.t * 11, .55 + pool.t * .3);
+  // spinner: a little fish that turns over
+  { const k = cos(spin.a), m = (spin.x1 + spin.x2) / 2; line(c, [[spin.x1, spin.y], [spin.x2, spin.y]], 3, '#E8F1F8'); c.save(); c.translate(m, spin.y); c.scale(1, abs(k) < .12 ? .12 : k); fish(c, 0, 0, .86, '#FFC93C', '#F4694C'); c.restore(); }
+  for (const t of targets) {
+    const d = t.m ? -1 : 1;
+    if (!t.m) { if (t.a > .9) continue; c.globalAlpha = 1 - t.a; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(t.x - 6, t.y - 20, 12, 40, 5); c.fill(); star(c, t.x + 17, t.y, 9, '#FFC93C'); c.globalAlpha = 1; }
+    else { c.fillStyle = mix('#ffffff', '#FFC93C', t.a); c.beginPath(); c.roundRect(t.x - 6, t.y - 20, 12, 40, 5); c.fill(); c.save(); c.translate(t.x - 18, t.y + 7); shape(c, 'M0 0L-12-10Q-8-19 0-19T12-10Z', mix('#F7B6C6', '#FFC93C', t.a)); for (const a of [-5, 0, 5]) line(c, [[a * .3, -3], [a, -15]], 1.500, '#C2587A'); c.restore(); }
+  }
+  for (const s of slings) { const a = s.pts[0], b = s.pts[2], q = s.k * 9; line(c, [a, [(a[0] + b[0]) / 2 + (s.m ? -q : q), (a[1] + b[1]) / 2 - q * .5], b], 9, '#fff'); for (const p of s.pts) { disc(c, ...p, 7, '#C8D6E4'); disc(c, p[0] - 1, p[1] - 1, 4, '#fff'); } }
+  line(c, [[gate.x1, gate.y1], [gate.x2, gate.y2]], 4, '#FFC93C');
+  drawOcto(c); bumpers.forEach(p => drawPuffer(c, p));
+  // saver lamp
+  { const on = S.saver > 0 && !S.tilt; c.fillStyle = on ? '#F4694C' : '#DFBE82'; c.beginPath(); c.roundRect(241, 990, 80, 28, 14); c.fill(); text(c, 'הצלה', 281, 1005, 16, on ? '#fff' : '#A8834A'); }
+  flips.forEach(f => drawFlipper(c, f, true)); flips.forEach(f => drawFlipper(c, f));
+  // plunger
+  const py = 999 + (charging ? power * 26 : 0); line(c, [[566, py + 8], [566, H - 20]], 7, '#C8D6E4'); c.fillStyle = '#F4694C'; c.beginPath(); c.roundRect(552, py, 28, 11, 4); c.fill();
+  if (laneBall()) { c.fillStyle = '#06284D'; c.beginPath(); c.roundRect(553, 700, 26, 244, 13); c.fill(); const h = 234 * power; if (h > 4) { c.fillStyle = '#FFC93C'; c.beginPath(); c.roundRect(558, 939 - h, 16, h, 8); c.fill(); } }
+  for (const b of balls) drawBall(c, b.x, b.y);
+  paintFront(c);
+  for (const p of pops) { c.globalAlpha = min(1, (1 - p.t) * 2.5); const y = p.y - p.t * 34, z = p.big ? 34 : 21; c.font = `700 ${z}px ${FONT}`; c.direction = 'ltr'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#12305C'; c.lineJoin = 'round'; c.strokeText(p.s, p.x, y); text(c, p.s, p.x, y, z, '#fff', 'ltr'); } c.globalAlpha = 1;
+}
+function drawGlass(c) {
+  c.fillStyle = '#12305C'; c.beginPath(); c.roundRect(0, 0, W, BG, [30, 30, 0, 0]); c.fill();
+  c.save(); c.beginPath(); c.roundRect(12, 12, W - 24, BG - 26, 20); c.clip(); c.fillStyle = '#1F93CF'; c.fillRect(0, 0, W, BG);
+  const w = calm ? 0 : T * 14 % 100; shape(c, `M${-w} 116q25-16 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V200H0Z`, '#0F5796');
+  coral(c, 44, 180, .75, '#E9577A'); coral(c, 556, 180, .75, '#E9577A'); fish(c, 122, 96, -.55, '#FFC93C', '#F4694C'); fish(c, 478, 96, .55, '#FFC93C', '#F4694C'); c.restore();
+  c.lineWidth = 4; c.strokeStyle = '#C8D6E4'; c.beginPath(); c.roundRect(12, 12, W - 24, BG - 26, 20); c.stroke();
+  const s = fmt(S.mode === 'menu' ? tops[0] || 0 : S.shown); text(c, s, 300, 62, s.length > 9 ? 56 : 68, '#fff', 'ltr');
+  const m = S.mode === 'menu' ? (tops[0] ? 'השיא שלך' : 'מוכנים לצלול?') : S.msgT > 0 ? S.msg : goalText(); text(c, m, 300, 122, m.length > 28 ? 22 : 26, '#fff');
+  if (S.mode !== 'menu') { for (let i = 0; i < 3; i++) { const on = i < 4 - S.ball; disc(c, 330 - i * 30, 154, 9, on ? '#E8F1F8' : '#0B3D70'); } }
+}
+
+function draw(dt) {
+  const k = dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const sh = calm ? 0 : S.shake * sin(S.shake * 24) * 5;
+  g.setTransform(bs * k, 0, 0, bs * k, (bx + sh) * k, by * k); drawGlass(g);
+  g.setTransform(sc * k, 0, 0, sc * k, (ox + sh) * k, oy * k); drawTable(g, dt);
+}
+// side list on wide screens, only touched when something changed
+let sideKey = '';
+function side() {
+  const n = m => targets.filter(t => t.m === m && t.hit).length, key = [n(0), n(1), octo.hits % 6, lanes.filter(l => l.on).length, S.mult, S.multi, pool.open].join();
+  if (key === sideKey) return; sideKey = key;
+  const rows = [['כוכבי הים והצדפות', 'שישה יעדים פותחים את המערבולת', (n(0) + n(1)) / 6], [S.multi ? 'שלושה כדורים!' : 'המערבולת', S.multi ? 'כל פגיעה בתמנון היא ג׳קפוט' : pool.open ? 'פתוחה! הכניסו כדור' : 'כדור שנכנס מביא עוד שניים', +(S.multi || pool.open)], ['התמנון', 'שש פגיעות שוות 20,000', octo.hits % 6 / 6], ['ד־ג־י־ם', 'ארבע אותיות מגדילות את הכפלת הניקוד, עכשיו ×' + S.mult, lanes.filter(l => l.on).length / 4]];
+  $('glist').innerHTML = rows.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span><div class="bar"><i style="width:${r[2] * 100}%"></i></div></li>`).join('');
+}
+
+// ---------- main loop: slow frames never slow the ball ----------
+let prev = 0, acc = 0;
+const HS = 1 / 540;
+function frame(now) {
+  const dt = min(.1, max(0, (now - prev) / 1000)); prev = now;
+  if (S.mode !== 'paused') T += dt;
+  if (S.mode === 'play') { acc += dt; while (acc >= HS && S.mode === 'play') { step(HS); acc -= HS; } if (S.mode === 'play') tick(dt); }
+  if (S.mode !== 'paused') {
+    const ease = (o, to, r) => o.a += (to - o.a) * min(1, dt * r);
+    for (const p of [...bumpers, octo, ...slings]) p.k = max(0, p.k - dt * 5);
+    for (const l of lanes) ease(l, +l.on, 9); for (const t of targets) ease(t, +t.hit, 9); ease(pool, +pool.open, 4);
+    S.shake = max(0, S.shake - dt * 3); S.msgT -= dt; S.shown += (S.score - S.shown) * min(1, dt * 9); if (S.score - S.shown < 5) S.shown = S.score;
+    for (const p of pops) p.t += dt; pops = pops.filter(p => p.t < 1);
+    if (!calm) { if (bubbles.length < 12 && random() < dt * 2) bubbles.push({ x: 60 + random() * 440, y: 800, r: 3 + random() * 6, s: random() * 9 }); for (const b of bubbles) { b.y -= dt * 55; b.x += sin(T * 2 + b.s) * dt * 12; } bubbles = bubbles.filter(b => b.y > 170); }
+  }
+  draw(dt); side(); requestAnimationFrame(frame);
+}
+
+// ---------- screens ----------
+function show(id) {
+  for (const o of ['menu', 'paused', 'over']) $(o).hidden = o !== id;
+  $('pause').hidden = !!id; releaseAll();
+  if (id === 'menu') { S.mode = 'menu'; balls = []; queue = []; S.saver = 0; $('bestline').textContent = tops[0] ? 'השיא שלך: ' + fmt(tops[0]) : 'שלושה כדורים, תמנון אחד'; }
+}
+function pause() { if (S.mode !== 'play') return; S.mode = 'paused'; $('ptxt').textContent = `כדור ${S.ball} מתוך 3, ${fmt(S.score)} נקודות`; show('paused'); ac?.suspend?.(); }
+function resume() { if (S.mode !== 'paused') return; S.mode = 'play'; wake(); show(null); }
+const setLevel = v => { level = v; [...$('lvl').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v)); save(); };
+const setMute = v => { muted = v; $('mute').setAttribute('aria-label', v ? 'הפעלת קול' : 'השתקה'); $('mute').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z"/>' + (v ? '<path d="M16 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M16.500 8a5.500 5.500 0 0 1 0 8M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>') + '</svg>'; save(); };
+const click = (id, f) => $(id).addEventListener('click', e => { e.currentTarget.blur(); f(e); });
+for (const id of ['go', 'again', 'restart']) click(id, () => { wake(); newGame(); });
+click('resume', resume); click('quit', () => show('menu')); click('quit2', () => show('menu')); click('pause', pause); click('mute', () => { setMute(!muted); wake(); });
+$('lvl').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLevel(+b.dataset.v); });
+
+// ---------- input ----------
+const touches = new Map();
+function releaseAll() { touches.clear(); flips.forEach(f => f.on = false); charging = false; power = 0; }
+const sync = i => { if (![...touches.values()].some(t => t.i === i)) press(i, false); };
+document.body.addEventListener('pointerdown', e => {
+  if (S.mode !== 'play' || e.target.closest('button,.ov')) return; e.preventDefault(); wake();
+  const t = { i: e.clientX < innerWidth / 2 ? 0 : 1, y: e.clientY, x: e.clientX, at: performance.now() };
+  if (laneBall()) { t.i = 2; charge(true); } else press(t.i, true);
+  touches.set(e.pointerId, t);
+});
+addEventListener('pointermove', e => { const t = touches.get(e.pointerId); if (t && t.i < 2 && !t.n && t.y - e.clientY > 70 && performance.now() - t.at < 260) { t.n = true; nudge((e.clientX - t.x) * 2); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId);
+  if (t.i === 2) { if (n === 'pointerup') charge(false); else { charging = false; power = 0; } } else sync(t.i);
+});
+const KEY = { ArrowLeft: 0, KeyA: 0, KeyZ: 0, ShiftLeft: 0, ArrowRight: 1, KeyD: 1, Slash: 1, ShiftRight: 1, Space: 2, ArrowDown: 2, Enter: 2 };
+addEventListener('keydown', e => {
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) S.mode === 'paused' ? resume() : pause(); return; }
+  if (e.code === 'KeyM' && !e.repeat) return setMute(!muted);
+  if (S.mode !== 'play') return; const k = KEY[e.code];
+  if (k == null && e.code !== 'ArrowUp') return;
+  if (e.target.closest?.('button') && (k === 2)) return;
+  e.preventDefault(); if (e.repeat) return; wake(); if (e.code === 'ArrowUp') nudge(); else if (k === 2) charge(true); else press(k, true);
+});
+addEventListener('keyup', e => { const k = KEY[e.code]; if (k === 2) charge(false); else if (k != null) press(k, false); });
+document.addEventListener('touchmove', e => { if (!e.target.closest('.ov')) e.preventDefault(); }, { passive: false });
+for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('blur', () => { if (S.mode === 'play') pause(); });
+
+// ---------- start ----------
+setLevel(level); setMute(muted); show('menu'); resize(); requestAnimationFrame(t => { prev = t; frame(t); });
+document.fonts?.ready.then(() => { sideKey = ''; });
+// a republish reloads the page: come back to the same score and ball, paused
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ on: S.mode === 'play' || S.mode === 'paused', score: S.score, ball: S.ball, mult: S.mult, extra: S.extra }));
+const back = d => { if (d?.on) { newGame(); Object.assign(S, { score: d.score, shown: d.score, ball: d.ball, mult: d.mult, extra: d.extra }); pause(); } };
+if (hot?.ready) hot.ready(back); else back(hot?.data);
+/*END*/
+}
+</script>
+</body>
+</html>

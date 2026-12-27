@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>המשחקים שלי</title>
-<meta name="claude:search" content="A game launcher page with four games to choose from: air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track and an Italian town track, and a 10 km spaceship combat race. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="claude:search" content="A game launcher page with five games to choose from: air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track and an Italian town track, a 10 km spaceship combat race, and an underwater pinball machine. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +50,7 @@ header p{color:var(--muted);margin:8px 0 0}
 .hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
 .space{--art:radial-gradient(70% 45% at 78% 6%,#7DD3FC55,#0000),radial-gradient(120% 90% at 50% 0%,#1D5FC4,#0B2A66 52%,#050B1A);--glow:#1D4ED8aa;--deep:#0B2A66}
 .hoops{--art:radial-gradient(120% 90% at 50% 0%,#FDBA74,#F97316 55%,#9A3412);--glow:#F97316aa;--deep:#C2410C}
+.pin{--art:radial-gradient(120% 90% at 50% 0%,#6FCDEE,#1F93CF 48%,#0F5796);--glow:#0F5796aa;--deep:#0F5796}
 .rally{--art:radial-gradient(90% 60% at 50% 8%,#FFC58F,#E9896A 42%,#5B5C93 78%,#2B3A63);--glow:#5B5C93aa;--deep:#B32A0A}
 .rally::after{content:"";position:absolute;inset:auto 0 0 0;height:44%;z-index:-1;opacity:.16;pointer-events:none;background:#fff;clip-path:polygon(0 38%,18% 14%,34% 34%,56% 4%,78% 30%,100% 12%,100% 100%,0 100%)}
 /* subtle texture: ice lines / court lines */
@@ -145,6 +146,21 @@ header p{color:var(--muted);margin:8px 0 0}
       <h2>מרוץ הגלקסיה</h2>
       <p>עשרה קילומטרים בחלל: עוקפים, יורים ומפילים שבע חלליות</p>
       <div class="tags"><span>4 עולמות</span><span>3 חלליות</span><span>לייזר וטילים</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
+    <a class="game pin" href="../pinball/" data-c="#0F5796" data-name="פינבול מצולות">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><clipPath id="pc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+    <circle cx="60" cy="60" r="56" fill="#1F93CF" stroke="#E0F2FE" stroke-width="4"/>
+    <g clip-path="url(#pc)"><path d="M0 92q30-12 60-4t60-4v40H0z" fill="#F3D9A4"/>
+    <g fill="none" stroke="#D9482F" stroke-width="9" stroke-linecap="round"><path d="M42 60q-20 4-22 20M50 66q-10 8-10 20M78 60q20 4 22 20M70 66q10 8 10 20"/></g>
+    <path d="M34 48a26 26 0 0 1 52 0q0 24-26 24T34 48z" fill="#F4694C"/>
+    <circle cx="50" cy="48" r="8" fill="#fff"/><circle cx="70" cy="48" r="8" fill="#fff"/><circle cx="52" cy="50" r="4" fill="#12284A"/><circle cx="68" cy="50" r="4" fill="#12284A"/>
+    <path d="M24 92l27 12M96 92l-27 12" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="88" r="8" fill="#C9D5E3" stroke="#51647E" stroke-width="2"/></g>
+  </svg>
+      <h2>פינבול מצולות</h2>
+      <p>מכונת ארקייד תת־ימית: משגרים כדור ומעירים את התמנון</p>
+      <div class="tags"><span>3 כדורים בבת אחת</span><span>3 רמות</span><span>טבלת שיאים</span></div>
       <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
     </a>
   </div>
