@@ -19,5 +19,9 @@
 ## Domain Behavior Guardrails
 1. **[2026-12-20] Full-screen touch games: a global `touchmove` preventDefault also kills scrolling in menus**
    Do instead: skip preventDefault when the target is inside the overlay, give overlays `touch-action:pan-y`, and check the menu at iPhone SE height.
+2. **[2026-12-27] Games hub lives twice: `public/games/` in the repo and the claude.ai artifact "המשחקים שלי", which can be newer (has `snow-rally/italy.html` and rally fixes the repo lacks)**
+   Do instead: add a game to both; edit the artifact's live files, never overwrite them from the repo; link back with `../index.html` there, `../games/` here.
+3. **[2026-12-27] three.js games on phones: slow frames must not slow the race, and the quality fallback must react to very slow frames**
+   Do instead: cap dt at 0.2 s with fixed substeps, drop MSAA first, then pixel ratio, then bloom; mute engine and music on pause; throttle DOM/map drawing; dispose per-race materials.
 
 ## User Directives
