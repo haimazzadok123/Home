@@ -55,13 +55,13 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
   .pedal#boost{height:58px;bottom:calc(var(--b) + 112px)}#opts{margin-bottom:8px}#times{margin-bottom:8px}#speed .num{font-size:58px}}
 
 .sheet{position:fixed;z-index:4;inset:auto 0 0 0;padding:90px var(--r) calc(var(--b) + 8px) var(--l);background:linear-gradient(#1b274000,#1b2740d9 42%,#1b2740)}
-.sheet>div{max-width:620px;margin-inline:0 auto}
+.sheet>div{max-width:720px;margin-inline:0 auto}
 .sheet h1{font-size:clamp(76px,19vmin,150px)}
 .sheet p{margin:8px 0 18px;max-width:46ch;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:52px;padding:0 26px;border-radius:14px;background:#f3f6fb24;font-weight:700;font-size:18px;display:inline-flex;align-items:center;text-decoration:none}
 .btn.go{background:var(--signal);color:#fff;padding:0 40px;font-size:21px}
-@media(max-width:480px){nav#tracks{flex-wrap:nowrap}nav#tracks a{flex:1 1 0;flex-direction:column;justify-content:center;font-size:14px;gap:4px;padding:6px 4px;text-align:center;line-height:1.1}nav#tracks i{width:64px;height:32px;flex:none}}
+@media(max-width:480px){nav#tracks{flex-wrap:nowrap}nav#tracks a{flex:1 1 0;flex-direction:column;justify-content:center;font-size:14px;gap:4px;padding:6px 4px;text-align:center;line-height:1.1}nav#tracks i{width:min(60px,100%);height:32px;flex:none}}
 @media(max-height:460px){#tracks{margin-bottom:8px}#tracks a{min-height:44px}#tracks i{height:28px;width:42px}.sheet{padding-top:40px}.sheet>div{max-width:none}.sheet h1{font-size:64px}.sheet p{margin:4px 0 10px}}
 #tracks{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 #tracks a{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 16px 5px 6px;padding-inline:6px 16px;border-radius:14px;background:#f3f6fb1c;border:2px solid transparent;color:inherit;font-weight:700;font-size:17px;text-decoration:none}
@@ -69,6 +69,7 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
 #tracks i{width:56px;height:38px;border-radius:9px}
 #tracks .sn{background:linear-gradient(#ffc58f,#e9896a 48%,#eef3fb 50%,#aebbe0)}
 #tracks .ds{background:radial-gradient(circle at 68% 40%,#ffe2a8 0 4px,#0000 5px),linear-gradient(#6b3f78,#f08a4b 52%,#8c4527 53% 66%,#e9dcc6 67%)}
+#tracks .jp{background:radial-gradient(circle at 26% 36%,#ffb35c 0 3px,#0000 4px),radial-gradient(circle at 74% 36%,#ff5a2a 0 3px,#0000 4px),linear-gradient(#e0301a,#e0301a) 50% 18%/80% 4px no-repeat,linear-gradient(#e0301a,#e0301a) 22% 100%/4px 82% no-repeat,linear-gradient(#e0301a,#e0301a) 78% 100%/4px 82% no-repeat,linear-gradient(#141a38,#2a2148 60%,#0a0d1c 62%)}
 #tracks .it{background:linear-gradient(90deg,#eeb35f 0 26%,#0000 26% 74%,#dd8a63 74%),linear-gradient(#4b93e0,#cfe4f7 62%,#565a63 64%)}
 #opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}#opts #tracks{margin:0}
 #diff{display:flex;border-radius:14px;background:#f3f6fb1c;padding:4px}#diff button,#ghost{min-height:44px;padding:0 17px;border-radius:11px;background:none;font-weight:700;font-size:16px}
@@ -117,7 +118,7 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
   <h1 id="mTitle">מהיר ועצבני</h1>
   <p id="mText">ים המלח בשקיעה, 4.2 קילומטר: דיונות, קניון סלע ומישור מלח מוצף שמשקף הכול.</p>
   <ol id="times" aria-label="השיאים שלך"></ol>
-  <div id="opts"><nav id="tracks" aria-label="בחירת מסלול"><a href="index.html"><i class="sn"></i>יער מושלג</a><a href="italy.html"><i class="it"></i>רחובות איטליה</a><a href="desert.html" aria-current="page"><i class="ds"></i>ים המלח</a></nav><div id="diff" role="group" aria-label="רמת קושי"></div><button id="ghost" hidden>מול הרוח שלי</button></div>
+  <div id="opts"><nav id="tracks" aria-label="בחירת מסלול"><a href="index.html"><i class="sn"></i>יער מושלג</a><a href="italy.html"><i class="it"></i>רחובות איטליה</a><a href="desert.html" aria-current="page"><i class="ds"></i>ים המלח</a><a href="japan.html"><i class="jp"></i>לילה ביפן</a></nav><div id="diff" role="group" aria-label="רמת קושי"></div><button id="ghost" hidden>מול הרוח שלי</button></div>
   <div id="load" role="progressbar" aria-label="בונה מסלול"><i></i></div>
   <div class="row" id="mRow" hidden><button class="btn go" id="go">יוצאים</button><button class="btn" id="again" hidden>מההתחלה</button><a class="btn" href="../games/">כל המשחקים</a></div>
 </div></section>
@@ -498,8 +499,29 @@ function renderMirror(){
 /* ---------- cars ---------- */
 const HX=.89,WB=1.27,WR=.335;
 const carMats=[];
-const mk=(o,r,m=0,cc=0)=>{const x=new THREE.MeshPhysicalMaterial(o);x.userData={r,m,cc};carMats.push(x);return sunlit(x)};
+/* car skin. aOcc = how much of the sky each point of the body cannot see, worked out once and stored in the mesh.
+   sk: 0 plain, 1 gets dirty, 2 painted: dirt, stone chips and fine scratches too */
+const skin=x=>{x.userData.sk??=2;const first=x.onBeforeCompile;x.customProgramCacheKey=()=>'skin'+x.userData.sk;x.onBeforeCompile=s=>{first(s);const k=x.userData.sk;s.uniforms.uT=FU.uT;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aOcc;varying float vOc;varying vec3 vCo,vCn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOc=aOcc;vCo=position;vCn=normal;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vOc;varying vec3 vCo,vCn;uniform float uT;float skD=0.,skC=0.;${NOISE_GLSL}`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+ ${k>0?`{vec2 q=abs(vCn.x)>.6?vCo.zy:vCo.xz+vCo.y*.7;float n=vn(q*3.1)*.5+vn(q*9.)*.3+vn(q*31.)*.2,low=1.-smoothstep(.22,.95,vCo.y),arch=smoothstep(.75,.38,abs(abs(vCo.z)-1.27))*(1.-smoothstep(.35,.85,vCo.y));
+  ${k>1?`float ed=smoothstep(-1.2,-2.,vCo.z)*.10+low*.05;skC=smoothstep(.80,.84,vn(q*24.)*.7+vn(q*61.)*.3+ed);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),skC*.85);
+  float sc=vn(vec2(q.x*1.6+q.y*.5,q.y*150.+q.x*9.))*vn(q*2.7+5.);diffuseColor.rgb+=.045*smoothstep(.70,.80,sc);`:''}
+  skD=clamp(smoothstep(.25,.85,(low*.9+arch*.5)*(.45+n))*.85,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.36,.23)*(.7+.6*n),skD);}`:''}`)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,skD);')
+ .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+ `)
+ .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=(1.-skD)*(1.-skC);\n#endif')
+ .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+ {float o=1.-vOc;o=mix(.10,1.,o);reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*o;reflectedLight.directDiffuse*=mix(.45,1.,o);
+ #ifdef USE_CLEARCOAT
+ clearcoatSpecularIndirect*=o*o;
+ #endif
+ }`)};return x};
+const mk=(o,r,m=0,cc=0)=>{const x=new THREE.MeshPhysicalMaterial(o);x.userData={r,m,cc};carMats.push(x);return skin(sunlit(x))};
 const mGlass=mk({color:0x0a0f16},.05,.0,1),mDark=mk({color:0x14161a},.7),mChrome=mk({color:0xd5d9de},.2,1),mTire=mk({color:0x0e0f11},.9),mRim=mk({color:0xe8e8e4},.35,.3),mWhite=mk({color:0xf2f2ee},.3,0,1);
+mTire.userData.sk=mRim.userData.sk=0;mGlass.userData.sk=mDark.userData.sk=mChrome.userData.sk=mWhite.userData.sk=1;
 const mPipe=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.9});
 const mTail=new THREE.MeshStandardMaterial({color:0x4a0505,emissive:0xff0d05,emissiveIntensity:1.1,roughness:.3}),mHead=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffe2b0,emissiveIntensity:5});
 const ext=(pts,w,bev=0,arcs)=>{const s=new THREE.Shape();if(arcs)arcs(s);else pts.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));
@@ -544,6 +566,14 @@ function plateTex(t){const c=document.createElement('canvas');c.width=256;c.heig
 const fireGeo=new THREE.ConeGeometry(.085,1,14,1,true).translate(0,.5,0).rotateX(Math.PI/2);
 const fireMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,vertexShader:'varying float z;void main(){z=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float z;void main(){gl_FragColor=vec4(mix(vec3(1.2,3.2,9.),vec3(6.,2.,.5),smoothstep(.25,.9,z))*(1.-z)*(1.-z),1.);}'});
 const PAINT=[['#0078d8',7],['#d92b0c',21],['#f0a90a',3],['#e9ebee',14],['#12633c',9],['#22252b',30]];
+/* how open each point is to the sky: the body is put into a grid of small cells, then short rays go up from every point */
+function openSky(list){const C=.05,lo=[-1.35,0,-2.6],n=[54,50,104],vox=new Uint8Array(n[0]*n[1]*n[2]),at=(x,y,z)=>{const i=(x-lo[0])/C|0,j=(y-lo[1])/C|0,k=(z-lo[2])/C|0;return i<0||j<0||k<0||i>=n[0]||j>=n[1]||k>=n[2]?-1:(k*n[1]+j)*n[0]+i};
+  for(const g of list){const p=g.attributes.position.array,ix=g.index?.array,m=ix?ix.length:p.length/3;for(let t=0;t<m;t+=3){const a=(ix?ix[t]:t)*3,b=(ix?ix[t+1]:t+1)*3,c=(ix?ix[t+2]:t+2)*3,l=Math.max(Math.hypot(p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]),Math.hypot(p[c]-p[a],p[c+1]-p[a+1],p[c+2]-p[a+2])),s=Math.ceil(l/(C*.7))+1;
+      for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++){const u=i/s,v=j/s,q=at(p[a]+(p[b]-p[a])*u+(p[c]-p[a])*v,p[a+1]+(p[b+1]-p[a+1])*u+(p[c+1]-p[a+1])*v,p[a+2]+(p[b+2]-p[a+2])*u+(p[c+2]-p[a+2])*v);if(q>=0)vox[q]=1}}}
+  const D=[];for(let i=0;i<22;i++){const y=.08+.9*(i+.5)/22,r=Math.sqrt(1-y*y),a=i*2.39996;D.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+  for(const g of list){const p=g.attributes.position.array,N=g.attributes.normal.array,o=new Float32Array(p.length/3);for(let i=0;i<o.length;i++){const a=i*3,nx=N[a],ny=N[a+1],nz=N[a+2],x=p[a]+nx*C*1.8,y=p[a+1]+ny*C*1.8,z=p[a+2]+nz*C*1.8;let w=.12,s=.12;for(const d of D){const c=d[0]*nx+d[1]*ny+d[2]*nz;if(c<.12)continue;w+=c;let free=1;for(let t=1;t<15;t++){const q=at(x+d[0]*C*t*1.15,y+d[1]*C*t*1.15,z+d[2]*C*t*1.15);if(q<0)break;if(vox[q]){free=clamp((t-1)/16);break}}s+=c*free}
+      o[i]=ny<-.5?.75:clamp(1.12-1.12*s/w)}g.setAttribute('aOcc',new THREE.BufferAttribute(o,1))}}
+openSky([gPaint,gGlass,gDark,gChrome,gStripe]);
 class Car{
   constructor(i){this.i=i;const g=this.g=new THREE.Group();const paint=mk({color:PAINT[i][0]},.25,0,1);
     for(const[a,b]of[[gPaint,paint],[gGlass,mGlass],[gDark,mDark],[gChrome,mChrome],[gPipe,mPipe],[gTail,this.tail=mTail.clone()],[gHead,mHead],[gStripe,i===3?mDark:mWhite]]){const m=new THREE.Mesh(a,b);m.castShadow=a!==gHead&&a!==gStripe;m.receiveShadow=true;g.add(m)}
