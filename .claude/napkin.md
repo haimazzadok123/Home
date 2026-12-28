@@ -33,6 +33,14 @@
 6. **[2026-12-28] Sky Force land files (`public/sky-force/land`) are baked on the game's own grid**
    Do instead: after changing `G` or the grid warp, rebuild them with `tools/land/` (see its README), and publish the `land/` files to the artifact too.
 
+6. **[2026-12-27] Tank game (`public/tanks`): balance hides in numbers, and software rendering makes drawn tests time out**
+   Do instead: drive it with `window.__tank` (`setManual`, `setAuto`, `go`, `start`, `tick`), simulate without `draw`, one map per process in parallel; check battle length (about 1.5 to 2.5 min), places and kills per level, stuck tanks and tanks inside buildings.
+
+7. **[2026-12-27] "Jumps" in 3D games do not show in screenshots**
+   Do instead: stub `renderer.render`, log camera and body movement per frame over whole battles, and list the largest steps and slow ticks. Usual causes: camera snapping at walls, shadows redrawn every second frame, several path searches in one frame, first use of a material, and obstacles left over from the previous round (rebuild the map after every battle).
+8. **[2026-12-27] Shooters: the user wants to see where shots go and who is coming**
+   Do instead: constant tracers and a line of fire, homing weapons that hit once locked, arrows for nearby and aiming enemies, a pause before an enemy's first shot, and a choice of vehicle on the first screen.
+
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
    Do instead: no bloom, no full-screen flash, no blinking; solid colours, soft transitions, and measure brightness jumps between frames.
