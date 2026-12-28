@@ -80,6 +80,7 @@ h1{font-size:clamp(30px,8vw,46px);line-height:1.05;margin:0}
 .btn{min-height:48px;padding:0 18px;border-radius:14px;background:#E0F2FE;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
 .btn.go{background:var(--blue);color:#fff;font-size:20px;padding:0 34px}
 @media(hover:hover){.btn.go:hover{background:#0369A1}.btn:not(.go):hover{background:#BAE6FD}}
+.cred{font-size:13px;line-height:1.35;color:#475569;margin:6px 0 0}.cred a{color:#0369A1}
 .keys{font-size:14px;color:#475569;margin:10px 0 0}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}dl div{background:#E0F2FE;border-radius:14px;padding:8px 10px}dt{font-size:13px;color:#475569}dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 #stars{font-size:40px;line-height:1;color:var(--blue);letter-spacing:6px}
@@ -116,6 +117,7 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12p
   <div class="row"><div class="seg" id="jets"></div><div class="seg" id="diff"></div></div>
   <div class="row"><button class="btn go" id="go" disabled>טוען…</button><button class="btn" id="inv"></button><a class="btn" href="../games/">כל המשחקים</a></div>
   <p class="keys" id="keys"></p>
+  <p class="cred">השטח אמיתי, מיקומי המטרות מומצאים. צילומי לוויין: <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> של EOX (מכיל נתוני Copernicus Sentinel מעובדים, 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. גבהים: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>.</p>
 </div></div>
 <div class="sheet" id="pause" hidden><div class="panel"><h1>הפסקה</h1><div class="row"><button class="btn go" id="resume">ממשיכים</button><button class="btn" id="restart">מההתחלה</button><button class="btn" id="toMenu">תפריט</button></div></div></div>
 <div class="sheet" id="end" hidden><div class="panel"><div id="stars"></div><h1 id="eT"></h1><p id="eP" style="margin:4px 0 0"></p><dl id="eD"></dl><div class="row"><button class="btn go" id="again">עוד פעם</button><button class="btn" id="eMenu">משימה אחרת</button><a class="btn" href="../games/">כל המשחקים</a></div></div></div>
@@ -135,18 +137,18 @@ const DAY={sky:0x3F87C9,hor:0xC3DAE8,sun:0xFFF3DC,sunI:2.6,amb:1.5,dir:[.5,.62,-
 const GOLD_H={...DUSK,sky:0x4A78B0,hor:0xE6CDB4,sun:0xFFD6A0,sunI:3,amb:1.2,dir:[.55,.36,.5],warm:.6,cl:.46,rays:.9};
 const T=(k,x,z)=>({k,x,z}),parked=(x,z,n)=>Array.from({length:n},(_,i)=>T('jet',x,z+i*42));
 const MISSIONS=[
- {id:'leb',n:'לבנון',s:'משגרי רקטות בהרים',c:'#2F6B4F',land:'leb',time:DAY,start:[9500,900,0,-PI/2],allies:3,foe:'uav',foes:3,
-  brief:'נכנסים מהים, חוצים את ההר ומשמידים חמישה משגרים ומחסני תחמושת בבקעה.',
-  t:[T('launcher',1500,1700),T('depot',-3900,1500),T('launcher',-4700,-300),T('launcher',-3700,-2400),T('depot',-4900,-3300)],s2:[T('sam',-3300,300),T('sam',-4600,-1700)]},
- {id:'syr',n:'סוריה',s:'סוללות נ״מ ושדה תעופה',c:'#8A5A2B',land:'syr',time:DUSK,start:[9500,900,-2000,-PI/2],allies:3,foe:'mig',foes:3,
-  brief:'מפילים את המכ״ם, משתקים את סוללות הטילים ומשמידים את ההאנגרים. מיגים יזנקו להגנה.',
-  t:[T('radar',1800,-1200),T('hangar',-2500,600),T('hangar',-2500,1000),T('fuel',-3100,1500),T('launcher',-4600,-2200),T('depot',-1500,3600)],s2:[T('sam',900,300),T('sam',-3300,-600),T('sam',-2100,2600),T('tower',-2560,1330),...parked(-2620,200,4)]},
- {id:'irn',n:'איראן',s:'מתקן תת־קרקעי ומשגרים',c:'#9A3B26',land:'irn',time:DAWN,start:[10500,1900,2500,-PI/2],allies:3,foe:'mig',foes:4,lives:5,
-  brief:'המשימה הרחוקה ביותר: מכ״מים, משגרי טילים בליסטיים ומתקן בלב ההר שדורש שתי פצצות.',
-  t:[T('radar',4300,1800),T('launcher',50,-2400),T('launcher',-300,2700),T('fuel',-1850,-2850),T('bunker',-5450,-900),T('radar',-5900,2800),T('launcher',-6500,-1650)],s2:[T('sam',3250,1300),T('sam',-1400,2150),T('sam',-2700,1250),T('sam',-5350,-900)]},
- {id:'egy',n:'מצרים',s:'מסלולים, מגדלים ומטוסים חונים',c:'#8C6D1F',land:'egy',time:GOLD_H,start:[-10000,900,-1500,PI/2],allies:3,foe:'mig',foes:4,
-  brief:'חוצים את סיני ומשביתים שני שדות תעופה משני צדי הנילוס: שלוש פצצות לכל מסלול, פצצה למגדל הפיקוח, ובונוס על כל מטוס חונה.',
-  t:[T('runway',-2000,-2800),T('tower',-2200,-2800),T('runway',5200,2400),T('tower',5000,2400)],s2:[T('radar',-3900,-900),T('sam',-3100,-4300),T('sam',-900,-1200),T('sam',3900,1100),T('sam',6300,3700),...parked(-2195,-3060,5),...parked(-2195,-2660,3),...parked(5005,2140,5),...parked(5005,2540,3)]},
+ {id:'leb',n:'לבנון',s:'משגרי רקטות בהרים',c:'#2F6B4F',land:'leb',time:DAY,start:[10800,950,-1200,-PI/2],allies:3,foe:'uav',foes:3,
+  brief:'נכנסים מהים מול צידון, חוצים את רכס הר הלבנון ומשמידים משגרים ומחסני תחמושת עד לבקעה ולאזור אגם קרעון.',
+  t:[T('launcher',1200,3600),T('launcher',-1900,-900),T('launcher',-8000,-1800),T('depot',-7200,-3400),T('depot',-5500,-6800)],s2:[T('sam',-8300,-5100),T('sam',-9400,-100)]},
+ {id:'syr',n:'סוריה',s:'סוללות נ״מ ושדה תעופה',c:'#8A5A2B',land:'syr',time:DUSK,start:[11200,1500,-2000,-PI/2],strip:[[-1750,800]],allies:3,foe:'mig',foes:3,
+  brief:'חוצים את הרי החוף אל מישור חמה, מפילים את המכ״ם, משתקים את סוללות הטילים ומשמידים את שדה התעופה. מיגים יזנקו להגנה.',
+  t:[T('radar',3300,-1400),T('hangar',-1400,600),T('hangar',-1400,1000),T('fuel',-2400,2000),T('launcher',-4700,-2100),T('depot',-1700,3700)],s2:[T('sam',2400,900),T('sam',-3400,-300),T('sam',-3100,3500),T('tower',-1460,1330),...parked(-1520,200,4)]},
+ {id:'irn',n:'איראן',s:'מתקן תת־קרקעי ומשגרים',c:'#9A3B26',land:'irn',time:DAWN,start:[11400,2300,2500,-PI/2],allies:3,foe:'mig',foes:4,lives:5,
+  brief:'המשימה הרחוקה ביותר, מעל רכס כרכס במרכז איראן: מכ״מים, משגרי טילים בליסטיים ומתקן בלב ההר שדורש שתי פצצות.',
+  t:[T('radar',6700,2100),T('launcher',2200,-1400),T('launcher',300,3200),T('fuel',2000,-6100),T('bunker',-4400,300),T('radar',-4600,4800),T('launcher',-7000,-1300)],s2:[T('sam',4200,1500),T('sam',-500,1800),T('sam',-2800,3000),T('sam',-6200,-1800)]},
+ {id:'egy',n:'מצרים',s:'מסלולים, מגדלים ומטוסים חונים',c:'#8C6D1F',land:'egy',time:GOLD_H,start:[-10900,1100,-1500,PI/2],allies:3,foe:'mig',foes:4,
+  brief:'מגיעים מהמדבר המזרחי ומשביתים שני שדות תעופה משני צדי הנילוס: שלוש פצצות לכל מסלול, פצצה למגדל הפיקוח, ובונוס על כל מטוס חונה.',
+  t:[T('runway',-5100,-1400),T('tower',-5300,-1400),T('runway',6300,1200),T('tower',6100,1200)],s2:[T('radar',-6700,1200),T('sam',-6300,-3400),T('sam',-3300,500),T('sam',3900,-600),T('sam',6400,3800),...parked(-5295,-1660,5),...parked(-5295,-1260,3),...parked(6105,940,5),...parked(6105,1340,3)]},
  {id:'air',n:'קרב אוויר',s:'ארבעה מול ארבעה',c:'#0369A1',land:'isr',time:DAY,start:[5000,1500,-4500,0],allies:3,foe:'mig',foes:4,score:16,
   brief:'מיגים חוצים את קו החוף. הצוות הראשון שמפיל 16 מטוסים מנצח.',t:[],s2:[]},
  {id:'esc',n:'בריחה ממכ״ם',s:'טיסה נמוכה בקניון',c:'#4B3F8F',land:'can',time:DUSK,start:[0,330,-11300,0],allies:0,foe:'mig',foes:0,exit:[0,11400],
@@ -216,7 +218,7 @@ const LANDS={
  isr(x,z){const c=3600+(fbm(z/2500+9,1)-.5)*900,d=c-x;if(d<0)return max(-60,d*.1);const s=sm(1500,-6500,z);return 4+d*.008+sm(3500,8500,d)*(120+720*mount(x/2700,z/2700))*(1-.8*sm(10500,13500,d))+s*200*mount(x/1500,z/1500+3)*sm(1200,3500,d)+22*fbm(x/420,z/420)},
  can(x,z){const d=abs(x-canX(z)),w=150+70*noise(z/500,4),t=460+330*ridge(x/2600,z/2600)+50*fbm(x/300,z/300);const st=.34*sm(w,w+120,d)+.3*sm(w+170,w+260,d)+.36*sm(w+320,w+470,d);return 40+18*fbm(x/90,z/90)+t*st}};
 const COL={egy:[0xDCC08E,0xCFAE78,0xC2A070,0x9A7452,0xE6CFA2],leb:[0x7F9A5B,0x4F7443,0x8D8468,0xB9AE96,0xF2F5F7],syr:[0xB9A373,0x9AA060,0x8F7750,0x5E5148,0x6E6054],irn:[0xC9A777,0xB98F5E,0xA5714A,0x7E5A45,0xF3F4F6],isr:[0xA9B26B,0x7FA04F,0xCDB37F,0xB08D5F,0xC7A878],can:[0xB99A78,0xA98766,0x98735A,0xC9AE8C,0xBCA07C]};
-const G=300;let gx=new Float32Array(G+1),gz=new Float32Array(G+1),gh=new Float32Array((G+1)**2),land='';const LUT=1024,lx=new Uint16Array(LUT+1),lz=new Uint16Array(LUT+1);
+const G=360;let gx=new Float32Array(G+1),gz=new Float32Array(G+1),gh=new Float32Array((G+1)**2),land='';const LUT=1024,lx=new Uint16Array(LUT+1),lz=new Uint16Array(LUT+1);
 const cell=(a,v)=>{const L=a===gx?lx:lz;let i=L[((v-a[0])/(a[G]-a[0])*LUT)|0];while(i<G-1&&a[i+1]<=v)i++;return i};
 const fillLut=(a,L)=>{let i=0;for(let k=0;k<=LUT;k++){const v=a[0]+(a[G]-a[0])*k/LUT;while(i<G-1&&a[i+1]<=v)i++;L[k]=i}};
 /* height of the drawn mesh, so what you see is what you hit */
@@ -230,16 +232,16 @@ const RS=512,rockH=new Float32Array(RS*RS);let rockT,rockN,waveT;{
  const mk=d=>{const t=new THREE.DataTexture(d,RS,RS);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};rockT=mk(A);rockN=mk(B);const C=new Uint8Array(RS*RS*4),wh=(x,y)=>{const u=((x+RS)%RS)/RS,v=((y+RS)%RS)/RS;return tn(u*8,v*8,8)*.6+tn(u*24,v*24,24)*.28+tn(u*64,v*64,64)*.12};const wv=new Float32Array(RS*RS);for(let y=0,k=0;y<RS;y++)for(let x=0;x<RS;x++)wv[k++]=wh(x,y);const wa=(x,y)=>wv[((y+RS)%RS)*RS+(x+RS)%RS];for(let y=0,k=0;y<RS;y++)for(let x=0;x<RS;x++,k+=4)C.set([128+(wa(x-1,y)-wa(x+1,y))*2600,128+(wa(x,y-1)-wa(x,y+1))*2600,0,255].map(q=>clamp(q,0,255)),k);waveT=mk(C)}
 /* field: above 0 farmland, below 0 salt. shade: baked mountain shadow, baked ambient occlusion */
 const landM=new THREE.MeshLambertMaterial({vertexColors:true});
-landM.onBeforeCompile=s=>{s.uniforms.tR={value:rockT};s.vertexShader='attribute float field;attribute vec2 shade;varying float vF;varying vec2 vS;varying vec3 vW,vWN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=field;vS=shade;vW=position;vWN=normal;');
- s.fragmentShader='uniform sampler2D tR;varying float vF;varying vec2 vS;varying vec3 vW,vWN;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float far=length(vViewPosition),nr=exp(-far*.00045);vec3 wn=normalize(vWN),tw=pow(abs(wn),vec3(4.));tw/=tw.x+tw.y+tw.z;
+landM.onBeforeCompile=s=>{s.uniforms.tR={value:rockT};s.uniforms.tS=satU;s.uniforms.rl=realU;s.uniforms.gn=gainU;s.vertexShader='attribute float field;attribute vec2 shade,sat;varying vec2 vT;varying float vF;varying vec2 vS;varying vec3 vW,vWN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=field;vS=shade;vT=sat;vW=position;vWN=normal;');
+ s.fragmentShader='uniform sampler2D tR,tS;uniform float rl,gn;varying vec2 vT;varying float vF;varying vec2 vS;varying vec3 vW,vWN;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ diffuseColor.rgb*=texture2D(tS,vT).rgb;float far=length(vViewPosition),nr=exp(-far*.00045);vec3 wn=normalize(vWN),tw=pow(abs(wn),vec3(4.));tw/=tw.x+tw.y+tw.z;
  vec4 rA=texture2D(tR,vW.zy/74.),rB=texture2D(tR,vW.xy/74.),rC=texture2D(tR,vW.xz/96.);
  float rock=mix(.16,1.,smoothstep(.95,.8,wn.y));vec4 rk=rA*tw.x+rB*tw.z+rC*tw.y;
  float a=n1(vW.xz*.011)*.5+n1(vW.xz*.045)*.3*exp(-far*.0002)+n1(vW.xz*.19)*.3*exp(-far*.0009);
- diffuseColor.rgb*=.72+.55*a;float ck=smoothstep(.3,.62,n1(vW.xz*.013+vW.y*.017));/* cracks come in patches */
+ diffuseColor.rgb*=mix(.72+.55*a,gn*(.84+.32*a),rl);float ck=smoothstep(.3,.62,n1(vW.xz*.013+vW.y*.017));/* cracks come in patches */
  diffuseColor.rgb*=mix(1.,(1.-(1.-rk.b)*(.08+.34*ck))*(.7+.56*rk.a),rock*(.25+.75*nr));
  float salt=smoothstep(.15,.6,-vF);vec4 sl=texture2D(tR,vW.xz/210.);float edge=1.-sl.b;
- diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.78,.74),vec3(.92,.90,.87),edge),salt*.9);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.78,.74),vec3(.92,.90,.87),edge),salt*(.9-.5*rl));
  vec2 q=vW.xz+vec2(vW.z*.18,0.);vec2 g=q/vec2(210.,140.);float t=h1(floor(g));vec3 cr=t<.3?vec3(.36,.47,.18):t<.55?vec3(.55,.52,.24):t<.8?vec3(.45,.36,.2):vec3(.28,.4,.16);vec2 e=abs(fract(g)-.5);
  float f=smoothstep(.35,.65,vF)*(1.-.35*smoothstep(4000.,14000.,far));cr*=.9+.16*sin(q.x*.35+t*9.)*exp(-far*.0012);diffuseColor.rgb=mix(diffuseColor.rgb,cr*(step(max(e.x,e.y),.47)*.25+.7)*1.1,f*.8);`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -258,6 +260,13 @@ function bake(m){const N=G+1,o=new Float32Array(N*N*2),D=V(...m.time.dir).normal
  for(let j=0;j<N;j++)for(let i=0;i<N;i++,k++){const x=gx[i],z=gz[j],h=gh[k];let s=1;for(let d=can?45:110;d<5200&&s>0;d*=1.260){const y=h+8+d*up;if(y>2300)break;const c=(y-ground(x+dx*d,z+dz*d))/d;s=min(s,.5+c*9)}
   let a=0,w=0;for(const q of[1,3,7])for(const[u,v]of[[q,0],[-q,0],[0,q],[0,-q]]){const I=clamp(i+u,0,G),J=clamp(j+v,0,G),e=hypot(gx[I]-x,gz[J]-z)||1;a+=clamp((gh[J*N+I]-h)/e,-.3,1.2);w++}
   o[k*2]=sm(0,1,s);o[k*2+1]=clamp(1.04-a/w*.95,.38,1.08)}return o}
+/* Real places: heights and a satellite picture sampled on this very grid (see tools/land/).
+   If a file cannot be loaded the mission falls back to the generated land. */
+const REAL={},whiteT=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);whiteT.needsUpdate=true;const satU={value:whiteT},realU={value:0},gainU={value:1},GAIN={leb:.74,isr:.76,syr:1.300,irn:1.250,egy:1},hasReal=k=>k!=='can';
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+function loadLand(k){if(!hasReal(k))return Promise.resolve();const o=REAL[k]??={};return o.p??=(async()=>{try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000),get=async f=>{const q=await fetch(f,{signal:ac.signal});if(!q.ok)throw 0;return q},[j,b]=await Promise.all([get(`land/${k}.json`).then(q=>q.json()),get(`land/${k}.webp`).then(q=>q.blob())]);clearTimeout(tm);
+ const lo=b64(j.lo),hi=b64(j.hi),n=j.n,h=new Float32Array(n*n);if(n!==G+1)throw 0;for(let y=0,i=0;y<n;y++){let v=0;for(let x=0;x<n;x++,i++){const z=lo[i]|hi[i]<<8;v+=(z>>1)^-(z&1);h[i]=v*j.q}}
+ const t=new THREE.Texture(await createImageBitmap(b));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;o.h=h;o.mask=b64(j.mask);o.t=t}catch(e){o.fail=true}})()}
 const world=new THREE.Group();scene.add(world);let landMesh,water,towers=[];
 /* water: a mirrored picture of the scene on strong devices, the painted sky on weaker ones, bent by small waves */
 const waterM=new THREE.ShaderMaterial({uniforms:{tM:{value:null},tS:{value:cubeRT.texture},tR:{value:waveT},M:{value:new THREE.Matrix4()},on:{value:0},t:{value:0},s:skyU.s,sc:skyU.sc,fc:{value:scene.fog.color},fd:{value:scene.fog.density},lit:{value:1}},
@@ -278,33 +287,33 @@ function mirror(){const k=TIERS[tier].mir,on=k>0&&water?.parent;waterM.uniforms.
  const P=new THREE.Plane(V(0,1,0),.5).applyMatrix4(mirC.matrixWorldInverse),c=new THREE.Vector4(P.normal.x,P.normal.y,P.normal.z,P.constant),E=mirC.projectionMatrix.elements,z=new THREE.Vector4((Math.sign(c.x)+E[8])/E[0],(Math.sign(c.y)+E[9])/E[5],-1,(1+E[10])/E[14]);c.multiplyScalar(2/c.dot(z));E[2]=c.x;E[6]=c.y;E[10]=c.z+1;E[14]=c.w;mirC.projectionMatrixInverse.copy(mirC.projectionMatrix).invert();
  const hide=[water,pts,bulM,spkM,aoMesh,...rockMs].filter(Boolean);hide.forEach(o=>o.visible=false);renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirC);renderer.setRenderTarget(null);hide.forEach(o=>o.visible=true);renderer.shadowMap.autoUpdate=false/* already drawn for this frame */}
 const cityM=new THREE.MeshLambertMaterial();cityM.onBeforeCompile=s=>{s.vertexShader='varying vec3 vW;varying float vN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(instanceMatrix*vec4(position,1.)).xyz;vN=normal.y;');s.fragmentShader='varying vec3 vW;varying float vN;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vN<.5){float w=step(.42,fract(vW.y/4.))*step(.3,fract((vW.x+vW.z)/5.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.32,.42),w*.65*exp(-length(vViewPosition)*.0004));}')};
-function buildLand(m){const same=land===m.id;if(same)return;land=m.id;world.traverse(o=>{if(o.geometry&&!rockG.includes(o.geometry))o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});world.clear();towers=[];
- const f=LANDS[m.land],P=COL[m.land].map(c=>new THREE.Color(c)),can=m.land==='can',flat=[...m.t,...m.s2].filter(s=>s.k!=='jet'&&s.k!=='tower').map(s=>({x:s.x,z:s.z,r:s.k==='runway'?1050:s.k==='bunker'?150:210,h:max(8,f(s.x,s.z))}));if(m.land==='isr')flat.push({x:600,z:-3000,r:1100,h:60});if(m.land==='syr')flat.push({x:-2850,z:800,r:900,h:f(-2850,800)});
- const hh=(x,z)=>{let h=f(x,z);for(const s of flat){const d=hypot(x-s.x,z-s.z);if(d<s.r*2.4)h=lerp(s.h,h,sm(s.r,s.r*2.4,d))}return h};
- for(let i=0;i<=G;i++){const u=i/G*2-1;gx[i]=can?u*2900+u**3*11000:u*9500+u**5*13000;gz[i]=can?u*13500+u**5*4000:u*9500+u**5*13000}
- fillLut(gx,lx);fillLut(gz,lz);const n=(G+1)**2,pos=new Float32Array(n*3),col=new Float32Array(n*3),fld=new Float32Array(n),idx=new Uint32Array(G*G*6);let k=0;
- for(let j=0;j<=G;j++)for(let i=0;i<=G;i++,k++){gh[k]=hh(gx[i],gz[j]);pos.set([gx[i],gh[k],gz[j]],k*3)}
+function buildLand(m){const R=REAL[m.land]?.h?REAL[m.land]:null,key=m.id+(R?'r':'');if(land===key)return;land=key;satU.value=R?R.t:whiteT;realU.value=R?1:0;gainU.value=GAIN[m.land]||1;world.traverse(o=>{if(o.geometry&&!rockG.includes(o.geometry))o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});world.clear();towers=[];
+ for(let i=0;i<=G;i++){const u=i/G*2-1,can=m.land==='can';gx[i]=can?u*2900+u**3*11000:u*9500+u**5*13000;gz[i]=can?u*13500+u**5*4000:u*9500+u**5*13000}fillLut(gx,lx);fillLut(gz,lz);if(R)gh.set(R.h);
+ const f=R?ground:LANDS[m.land],P=COL[m.land].map(c=>new THREE.Color(c)),can=m.land==='can',flat=[...m.t,...m.s2].filter(s=>s.k!=='jet'&&s.k!=='tower').map(s=>({x:s.x,z:s.z,r:s.k==='runway'?1050:s.k==='bunker'?150:210,h:max(8,f(s.x,s.z))}));if(m.land==='isr'&&!R)flat.push({x:600,z:-3000,r:1100,h:60});for(const[x,z]of m.strip||[])flat.push({x,z,r:900,h:f(x,z)});
+ const hh=(x,z,k)=>{let h=R?R.h[k]:f(x,z);for(const s of flat){const d=hypot(x-s.x,z-s.z);if(d<s.r*2.4)h=lerp(s.h,h,sm(s.r,s.r*2.4,d))}return h};
+ const n=(G+1)**2,sat=new Float32Array(n*2),pos=new Float32Array(n*3),col=new Float32Array(n*3),fld=new Float32Array(n),idx=new Uint32Array(G*G*6);let k=0;
+ for(let j=0;j<=G;j++)for(let i=0;i<=G;i++,k++){gh[k]=hh(gx[i],gz[j],k);sat[k*2]=i/G;sat[k*2+1]=j/G;pos.set([gx[i],gh[k],gz[j]],k*3)}
  const c=new THREE.Color();k=0;for(let j=0;j<=G;j++)for(let i=0;i<=G;i++,k++){const x=gx[i],z=gz[j],h=gh[k],i0=max(i-1,0),i1=min(i+1,G),j0=max(j-1,0),j1=min(j+1,G),sl=hypot((gh[j*(G+1)+i1]-gh[j*(G+1)+i0])/(gx[i1]-gx[i0]),(gh[j1*(G+1)+i]-gh[j0*(G+1)+i])/(gz[j1]-gz[j0])),b=fbm(x/900+3,z/900);
-  c.copy(P[0]).lerp(P[1],sm(.35,.6,b));let F=0;
+  c.copy(P[0]).lerp(P[1],sm(.35,.6,b));let F=0;if(R){c.setRGB(1,1,1);F=R.mask[k]===3?-1:0}else
   if(can){const st=(sin(h/21+b*3)+1)/2;c.lerp(P[2],sm(.3,.9,sl)*.8).lerp(P[3],st*sm(.3,.9,sl)*.7);if(h<75)c.lerp(P[4],.6)}
   else{c.lerp(P[2],sm(.14,.42,sl)).lerp(P[3],sm(.45,.95,sl));if(m.land==='leb'){c.lerp(P[4],sm(1000,1180,h+b*160)*(1-sm(.7,1.3,sl)));F=x<-2300?sm(.12,.04,sl):0}
    if(m.land==='irn')F=-sm(350,300,h)*sm(.13,.05,sl);if(m.land==='irn')c.lerp(P[4],sm(1150,1350,h+b*200)*(1-sm(.8,1.5,sl)));if(m.land==='syr'){c.lerp(P[3],sm(.52,.62,fbm(x/1700+20,z/1700))*.75);F=sm(.55,.45,b)*sm(.12,.05,sl)*.8}
    if(m.land==='isr'){const so=sm(-500,-5200,z+(b-.5)*1500);c.lerp(P[2],so);F=sm(.1,.04,sl)*(1-so)*sm(400,1100,3600-x)}
    if(m.land==='egy')F=sm(1500,1150,abs(x-nileX(z))+300*b)*sm(150,230,abs(x-nileX(z)));
    if((m.land==='leb'||m.land==='isr')&&h<9)c.lerp(new THREE.Color(0xE2CFA0),sm(9,3,h))}
-  for(const s of flat){const d=hypot(x-s.x,z-s.z);if(d<s.r*1.3){c.lerp(P[2],.45*sm(s.r*1.3,s.r*.6,d));F*=sm(s.r*.8,s.r*1.3,d)}}
+  for(const s of flat){const d=hypot(x-s.x,z-s.z);if(d<s.r*1.3){c.lerp(P[2],(R?.18:.45)*sm(s.r*1.3,s.r*.6,d));F*=sm(s.r*.8,s.r*1.3,d)}}
   col.set([c.r,c.g,c.b],k*3);fld[k]=F}
  k=0;for(let j=0;j<G;j++)for(let i=0;i<G;i++){const a=j*(G+1)+i;idx.set([a,a+G+1,a+1,a+1,a+G+1,a+G+2],k);k+=6}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('field',new THREE.BufferAttribute(fld,1));g.setAttribute('shade',new THREE.BufferAttribute(bake(m),2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('field',new THREE.BufferAttribute(fld,1));g.setAttribute('sat',new THREE.BufferAttribute(sat,2));g.setAttribute('shade',new THREE.BufferAttribute(bake(m),2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
  landMesh=new THREE.Mesh(g,landM);world.add(landMesh);
  if(m.land==='leb'||m.land==='isr'||m.land==='egy'){water=new THREE.Mesh(new THREE.PlaneGeometry(110000,110000).rotateX(-PI/2),waterM);water.position.y=0;world.add(water)}
  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=V(0,1,0);
- if(m.land!=='can'){const N=m.land==='irn'?300:m.land==='syr'?900:2600,tg=mergeGeometries([new THREE.IcosahedronGeometry(1,0).scale(1,1.15,1)]),im=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({flatShading:true}),N);let a=0;for(let t=0;t<N*12&&a<N;t++){const x=rnd(-8500,8500),z=rnd(-8500,8500),h=ground(x,z);if(h<14||h>850||noise(x/420,z/420)<.52||(m.land==='egy'&&abs(x-nileX(z))>1300)||flat.some(s=>hypot(x-s.x,z-s.z)<s.r*1.2))continue;const s=rnd(5,11);M.compose(V(x,h+s*.5,z),q.setFromAxisAngle(Y,rnd(6)),V(s,s,s));im.setMatrixAt(a,M);im.setColorAt(a++,new THREE.Color().setHSL(rnd(.22,.3),rnd(.25,.4),rnd(.17,.26)))}im.count=a;world.add(im)}
+ if(m.land!=='can'){const N=m.land==='irn'?300:m.land==='syr'?900:2600,tg=mergeGeometries([new THREE.IcosahedronGeometry(1,0).scale(1,1.15,1)]),im=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({flatShading:true}),N);let a=0;for(let t=0;t<N*12&&a<N;t++){const x=rnd(-8500,8500),z=rnd(-8500,8500),h=ground(x,z);if(h<4||(R?R.mask[cell(gz,z)*(G+1)+cell(gx,x)]!==1:h<14||h>850||noise(x/420,z/420)<.52||(m.land==='egy'&&abs(x-nileX(z))>1300))||flat.some(s=>hypot(x-s.x,z-s.z)<s.r*1.2))continue;const s=rnd(5,11);M.compose(V(x,h+s*.5,z),q.setFromAxisAngle(Y,rnd(6)),V(s,s,s));im.setMatrixAt(a,M);im.setColorAt(a++,new THREE.Color().setHSL(rnd(.22,.3),rnd(.25,.4),R?rnd(.1,.17):rnd(.17,.26)))}im.count=a;world.add(im)}
  rocks(m,flat);
  if(m.land==='isr'){/* the coastal city, and the home base */
-  const N=1500,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),cityM,N);let a=0;for(let t=0;t<40000&&a<N;t++){const z=rnd(-1200,6200),x=3560+(fbm(z/2500+9,1)-.5)*900-rnd()**1.6*2100-60,gX=Math.round(x/64)*64,gZ=Math.round(z/64)*64;const h=ground(gX,gZ);if(h<3||hash(gX,gZ)<.25)continue;const c0=clamp(1-hypot(gX-2900,gZ-2300)/1500),tall=hash(gZ,gX)>.93&&c0>.15,H0=tall?rnd(110,230)*(.6+c0*.5):rnd(12,34),w=rnd(26,44);M.compose(V(gX,h-4,gZ),q.identity(),V(w,H0,tall?w:rnd(26,46)));im.setMatrixAt(a,M);im.setColorAt(a++,new THREE.Color().setHSL(rnd(.08,.13),rnd(.05,.2),rnd(.72,.88)));if(tall)towers.push([gX,gZ,w*.6,h+H0])}im.count=a;world.add(im);runway(600,-3000,60)}
- if(m.land==='egy')for(const[x,z,b,h]of[[3900,-1500,150,190],[4350,-1950,140,178],[4700,-2350,75,85]]){/* the pyramids, a landmark and not a target */const g=new THREE.ConeGeometry(b*1.414,h,4).rotateY(PI/4).toNonIndexed();g.computeVertexNormals();const y=ground(x,z)-6,o=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xD8B981}));o.position.set(x,y+h/2,z);world.add(o);for(let i=0;i<6;i++)towers.push([x,z,b*(1-(i+1)/6)+4,y+h*(i+1)/6])}
- if(m.land==='syr')runway(-2750,800,ground(-2850,800));
+  const N=1500,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),cityM,N);let a=0;for(let t=0;t<40000&&a<N;t++){const z=R?rnd(-1800,3800):rnd(-1200,6200),x=R?5200-rnd()**1.300*4200:3560+(fbm(z/2500+9,1)-.5)*900-rnd()**1.6*2100-60,gX=Math.round(x/64)*64,gZ=Math.round(z/64)*64;const h=ground(gX,gZ);if(h<3||hash(gX,gZ)<.25)continue;const c0=clamp(1-(R?hypot(gX-3700,gZ-700):hypot(gX-2900,gZ-2300))/1500),tall=hash(gZ,gX)>.93&&c0>.15,H0=tall?rnd(110,230)*(.6+c0*.5):rnd(12,34),w=rnd(26,44);M.compose(V(gX,h-4,gZ),q.identity(),V(w,H0,tall?w:rnd(26,46)));im.setMatrixAt(a,M);im.setColorAt(a++,new THREE.Color().setHSL(rnd(.08,.13),rnd(.05,.2),R?rnd(.5,.68):rnd(.72,.88)));if(tall)towers.push([gX,gZ,w*.6,h+H0])}im.count=a;world.add(im);if(!R)runway(600,-3000,60)}
+ if(m.land==='egy')for(const[x,z,b,h]of R?[[3090,6050,100,95],[2935,5026,94,98],[2590,9534,62,60],[6566,15540,115,140],[6750,15080,108,136]]:[[3900,-1500,150,190],[4350,-1950,140,178],[4700,-2350,75,85]]){/* the pyramids, a landmark and not a target */const g=new THREE.ConeGeometry(b*1.414,h,4).rotateY(PI/4).toNonIndexed();g.computeVertexNormals();const y=ground(x,z)-6,o=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xD8B981}));o.position.set(x,y+h/2,z);world.add(o);for(let i=0;i<6;i++)towers.push([x,z,b*(1-(i+1)/6)+4,y+h*(i+1)/6])}
+ for(const[x,z]of m.strip||[])runway(x+100,z,ground(x,z));
  clouds(m)}
 /* boulders, each sitting on a soft dark patch */
 const rockG=[0,1,2].map(q=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.72+.5*fbm(x*1.500+q*9+5,y*1.500+z*1.300+5,3)-.16*(1-min(1,abs(noise(x*2.200+q*5+9,z*2.200+y+9)-.5)*7));p.setXYZ(i,x*k,y*k*.8,z*k)}const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i));return toCreasedNormals(g,.5)});
@@ -686,7 +695,8 @@ for(const[e,f]of[['bWpn',()=>wOpen($('wL').hidden)],['wL',e=>{const b=e.target.c
 const rankOf=v=>RANKS.filter(r=>v>=r[0]).pop()[1];
 const show=id=>{for(const s of['menu','pause','end'])$(s).hidden=s!==id;$('hud').hidden=id==='menu'||id==='end';$('touch').hidden=!!id||!TOUCH;$('bPause').hidden=$('wp').hidden=!!id;wOpen(false);document.body.classList.toggle('touching',TOUCH);document.body.classList.toggle('menu',!!id);if(id)ox.clearRect(0,0,W,H);if(!$('hud').hidden)size()};
 function hero(){setup();for(const p of planes)if(!p.me)p.g.visible=false;me.p.set(M.id==='esc'?0:me.p.x*.55,M.id==='esc'?620:me.p.y+400,M.id==='esc'?-9500:me.p.z);if(M.id!=='esc')me.p.y=max(me.p.y,ground(me.p.x,me.p.z)+500);me.g.position.copy(me.p);me.g.rotation.set(0,me.w,.12);for(const f of me.g.fl)f.scale.z=2}
-function toMenu(){state='menu';release();hurtA=0;$('hurt').style.opacity=0;hero();marks();show('menu')}
+function toMenu(){state='menu';release();hurtA=0;$('hurt').style.opacity=0;hero();marks();show('menu');const k=M.land,o=REAL[k],g=$('go'),wait=hasReal(k)&&!o?.h&&!o?.fail;g.disabled=wait;g.textContent=wait?'טוען שטח…':'ממריאים';
+ if(wait)loadLand(k).then(()=>{if(state==='menu'&&M.land===k)toMenu()})}
 function start(){audio();release();$('feed').replaceChildren();$('toast').textContent='';hurtA=0;xp0=xp;setup();state='play';show(null);if(M.t.length)feed('כידון 2, 3, 4: מלווים אותך, התקיפה שלך');toast(M.id==='air'?'מיגים לפנים!':M.id==='esc'?'הישארו נמוך בתוך הקניון':'המטרות מסומנות בזהב');
  if(!store.get('seen',0)){store.set('seen',1);const t=TOUCH?['אגודל שמאל מטיס','מחזיקים מטרה מול האף עד שהיא נעולה, ואז טיל או פצצה','טיל בדרך? לוחצים על נורים','כפתור נשק מחליף סוג טיל. אחרי נעילה מלאה הוא תמיד פוגע']:['חצים מטיסים, רווח יורה','E משגר טיל או פצצה כשהמטרה נעולה','טיל בדרך? Q משחרר נורים','R מחליף סוג טיל. אחרי נעילה מלאה הוא תמיד פוגע'];t.forEach((s,i)=>queue.push({t:3+i*5,f:()=>feed(s)}))}}
 function pause(){if(state!=='play')return;state='pause';release();show('pause')}
@@ -706,9 +716,9 @@ let manual=false,lost=false,lastT=0;
 function tick(dt){if(state!=='play')return;for(let t=dt;t>1e-5&&state==='play';t-=1/60)step(min(t,1/60))}
 function loop(n){requestAnimationFrame(loop);const raw=(n-lastT)/1000;lastT=n;const dt=clamp(raw,0,.2);if(manual||lost)return;engine();if(state==='pause')return;tick(dt);draw(dt);if(raw<1)pace(raw)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()});canvas.addEventListener('webglcontextrestored',()=>location.reload());
-size();toMenu();$('go').disabled=false;$('go').textContent='ממריאים';requestAnimationFrame(loop);
+size();toMenu();requestAnimationFrame(loop);
 /* handle for automated checks */
-window.__sky={get s(){return{state,time,me,planes,sites,misl,score,lives,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},present,setTier,weapon,WP,get wsel(){return wsel},ready,get esc(){return planes.filter(p=>p.esc&&p.alive).map(p=>({n:p.n,k:p.k,d:p.p.distanceTo(me.p),t:p.tgt?.n,ot:p.tgt?.tgt===me}))},get pcLock(){return pcLock},get salt(){let n=0,a=landMesh.geometry.attributes.field.array,q=null,p=landMesh.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(a[i]<-.8){n++;if(abs(p[i*3])<5000&&abs(p[i*3+2])<5000)q=[p[i*3],p[i*3+2]]}return[n/a.length,q]},get tier(){return tier},pace,setState(v){state=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
+window.__sky={get s(){return{state,time,me,planes,sites,misl,score,lives,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},present,setTier,weapon,WP,get wsel(){return wsel},ready,get esc(){return planes.filter(p=>p.esc&&p.alive).map(p=>({n:p.n,k:p.k,d:p.p.distanceTo(me.p),t:p.tgt?.n,ot:p.tgt?.tgt===me}))},REAL,loadLand,missions:MISSIONS,get pcLock(){return pcLock},get salt(){let n=0,a=landMesh.geometry.attributes.field.array,q=null,p=landMesh.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(a[i]<-.8){n++;if(abs(p[i*3])<5000&&abs(p[i*3+2])<5000)q=[p[i*3],p[i*3+2]]}return[n/a.length,q]},get tier(){return tier},pace,setState(v){state=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
 </script>
 </body>
 </html>
