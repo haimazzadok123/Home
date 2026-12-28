@@ -40,6 +40,8 @@
    Do instead: stub `renderer.render`, log camera and body movement per frame over whole battles, and list the largest steps and slow ticks. Usual causes: camera snapping at walls, shadows redrawn every second frame, several path searches in one frame, first use of a material, and obstacles left over from the previous round (rebuild the map after every battle).
 8. **[2026-12-27] Shooters: the user wants to see where shots go and who is coming**
    Do instead: constant tracers and a line of fire, homing weapons that hit once locked, arrows for nearby and aiming enemies, a pause before an enemy's first shot, and a choice of vehicle on the first screen.
+9. **[2026-12-28] Submarine battle (`public/submarines`): two camera views of one 3D world, split exactly at the iPhone Duo fold**
+   Do instead: test at 669x951 and 951x669 (Duo open), about 475x669 (Duo closed, estimated) and 390x760; grid, cell marks, sonar and foam are drawn inside the water shader. Drive it with `window.__sea` (`setManual`, `step`, `draw`, `think`, `applyFast`) and check how long the player waits during the enemy's turn. User's rules: missiles unlimited, jets (4 cells in a row) and sonar (6x6) three times per battle.
 
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
