@@ -165,7 +165,7 @@ let wsel=store.get('wpn','auto');const wFor=q=>{const a=isH()?'st':'py',g=isH()?
 /* Helicopter missions. Fields besides the usual ones: st start [x, z, heading]; mv ground speed of moving targets; leak how many may get through */
 const ring=(x,z,n,R,q)=>Array.from({length:n},(_,i)=>{const a=i/n*2*PI+q;return T('house',x+cos(a)*(R+(i%3)*26),z+sin(a)*(R+(i%2)*34))});
 const HMISS=[
- {id:'def',n:'הגנה על תל אביב',s:'נחיל כטב״מים מהים',c:'#0369A1',land:'isr',time:GOLD_H,st:[5600,300,PI/2],allies:2,foes:0,leak:[5,4,3],waves:[6,8,11,14],t:[],s2:[],
+ {id:'def',n:'הגנה על תל אביב',s:'נחיל כטב״מים מהים',c:'#0369A1',land:'isr',time:GOLD_H,st:[5600,300,PI/2],allies:2,foes:0,leak:[4,4,3],waves:[6,8,11,14],t:[],s2:[],
   brief:'נחיל כטב״מים מתקרב מהים אל בנייני תל אביב. ממריאים ומיירטים אותם לפני שהם פוגעים בבתים. סטינגר ותותח.'},
  {id:'tank',n:'ציד טנקים',s:'שלוש שיירות שריון',c:'#8A5A2B',land:'syr',time:DAWN,st:[3300,2300,-PI/2],allies:2,foes:1,mv:17,run:3400,leak:[3,2,1],
   brief:'שלוש שיירות טנקים מתקדמות אל הגבול, עם תותחי נ״מ ביניהן. משמידים אותן לפני שהן חוצות את הקו.',
@@ -185,7 +185,7 @@ const LIST=()=>isH()?HMISS:MISSIONS;
 const H0=()=>isH()?M:null,goalScore=()=>H0()?.score||M.score,startAt=()=>{const h=H0();if(!h)return M.start;const x=M.id==='esc'?canX(h.st[1]):h.st[0];return[x,ground(x,h.st[1])+(M.id==='esc'?70:85),h.st[1],h.st[2]]};
 const LV=[{n:'קל',dmg:.5,aim:.5,mis:16,hp:.7},{n:'בינוני',dmg:1,aim:.8,mis:11,hp:1},{n:'קשה',dmg:1.6,aim:1,mis:7,hp:1.3}];
 const JETS=[{k:'f35',n:'F-35 אדיר',stealth:.6,v:250,turn:1,hp:100},{k:'f16',n:'F-16 סופה',stealth:1,v:260,turn:1.14,hp:115},
- {k:'ah64',n:'אפאצ׳י שרף',heli:1,stealth:.62,v:175,turn:1.150,hp:150},{k:'ah1',n:'קוברה צפע',heli:1,stealth:.52,v:215,turn:1.450,hp:115}];
+ {k:'ah64',n:'אפאצ׳י שרף',heli:1,stealth:.62,v:205,turn:1.150,hp:150},{k:'ah1',n:'קוברה צפע',heli:1,stealth:.52,v:250,turn:1.450,hp:115}];
 const isH=()=>!!JETS[jet].heli,craft=()=>isH()?'מסוק':'מטוס',crafts=()=>isH()?'מסוקים':'מטוסים';
 let mi=clamp(store.get('mission',0),0,MISSIONS.length-1),jet=clamp(store.get('jet',0),0,3),level=clamp(store.get('level',0),0,2),invert=store.get('invert',false);if(isH())mi=clamp(store.get('missionH',0),0,HMISS.length-1);
 
@@ -570,7 +570,7 @@ function escort(p,dt){p.vset=0;if(!me.alive)return false;const dm=p.p.distanceTo
 /* helicopter pilots, friend and foe: face the target, close in, hover and shoot */
 function thinkH(p,dt){const foeT=p.team===1,L=LV[level];p.fire=false;p.ix=p.iy=p.up=0;p.ev-=dt;let wy=p.p.y;
  for(const m of misl)if(m.tgt===p&&!m.seen&&m.p.distanceTo(p.p)<900){m.seen=true;if(p.fl>0&&random()<.35+(foeT?0:.3)){p.fl--;dropFlares(p)}p.ev=1.500;p.evx=random()<.5?-1:1}
- if((p.think-=dt)<=0||!p.tgt?.alive){p.think=rnd(1,2);let b=null,bs=1e9;for(const q of planes){if(q.team===p.team||!q.alive||q.inv>0)continue;let d=q.p.distanceTo(foeT?p.p:me.p);if(!foeT&&M.id!=='air'&&d>(M.id==='def'?1500:2600))continue;d+=planes.filter(o=>o!==p&&o.team===p.team&&o.tgt===q).length*900;if(d<bs){bs=d;b=q}}p.tgt=b}
+ if((p.think-=dt)<=0||!p.tgt?.alive){p.think=rnd(1,2);let b=null,bs=1e9;for(const q of planes){if(q.team===p.team||!q.alive||q.inv>0)continue;let d=q.p.distanceTo(foeT?p.p:me.p);if(!foeT&&M.id!=='air'&&d>(M.id==='def'?900:2600))continue;d+=planes.filter(o=>o!==p&&o.team===p.team&&o.tgt===q).length*900;if(d<bs){bs=d;b=q}}p.tgt=b}
  const t=p.tgt;if(t){const d=p.p.distanceTo(t.p),a=dirTo(p,lead(p,t,1300,TN),3);p.iy=p.ev>0?.9:a>1?.2:d>950?1:d<420?-.7:.12;if(p.ev>0)p.ix=p.evx;wy=t.p.y+(foeT?12:18);if(abs(p.ix)<.5&&a<.3&&d<1150&&sin(time*1.700+p.sd0)>(foeT?.45-.25*level:.35))p.fire=true;p.spread=foeT?.021-.005*level:.02;
   if((p.misT-=dt)<=0&&a<.3&&d>450&&d<2300&&(!t.me||misl.filter(m=>m.tgt===me).length<1)){p.misT=(foeT?L.mis*1.200:10)*rnd(.8,1.400);shoot(p,t,'m')}}
  else if(p.team===0&&me.alive){const i=p.n.endsWith('2')?1:-1,c=cos(me.w),n=sin(me.w);TN.set(me.p.x+c*30*i+n*26,me.p.y+3,me.p.z-n*30*i+c*26);wy=TN.y;const d=hypot(TN.x-p.p.x,TN.z-p.p.z);if(d>90){dirTo(p,TN,3);p.iy=clamp(d/150,.3,1.150)}else{p.ix=clamp(-wrap(me.w-p.w)*3,-1,1);const f=(TN.x-p.p.x)*p.f.x+(TN.z-p.p.z)*p.f.z;p.iy=clamp(me.v/JETS[jet].v+f*.012,-1,1.150)}}
@@ -590,7 +590,7 @@ function thinkD(p,dt){const b=p.aim,d=hypot(b[0]-p.p.x,b[1]-p.p.z);p.iw=(p.iw||0
  if(d<b[2]+14){p.alive=false;p.g.visible=false;boom(p.p,1.500);fires.push({p:p.p.clone(),sm:0});kill0(p);leaked('בניין נפגע!')}}
 const drones=()=>planes.filter(p=>p.k==='shahed'&&p.alive),maxLeak=()=>M.leak[level];
 function leaked(t){if(over_)return;leak++;buzz(120);const n=maxLeak()-leak;feed(t);if(n<0)finish(false,M.id==='def'?'יותר מדי פגיעות בעיר':M.id==='bld'?'פגעת ביותר מדי בתים מוגנים':'יותר מדי כוחות עברו את הקו');else toast(`${t} ${n?`אסור עוד יותר מ־${n}`:'עוד אחת והמשימה נכשלת'}`)}
-function spawnWave(){const n=M.waves[wave++],fast=wave>2,T0=towers.length?towers.filter(t=>t[0]>2300):[[3500,500,20,60]];toast(`גל ${wave} מתוך ${M.waves.length}: ${n} כטב״מים`);snd.alarm();for(let i=0;i<n;i++){const b=T0[random()*T0.length|0],sd=wave%2?1:-1,z=wave>1?(i%2?sd:-sd)*rnd(900,2400)+500:rnd(-900,1600),x=9300+rnd(1500)+i*110,y=rnd(130,300);plane('shahed',1,x,y,z,-PI/2,{n:foeName.shahed,mx:45*LV[level].hp,aim:b,y0:y,sp:(fast&&i%3===0?135:88)+level*9,fl:0,dr:true})}}
+function spawnWave(){const n=M.waves[wave++],fast=wave>2,T0=towers.length?towers.filter(t=>t[0]>2300):[[3500,500,20,60]];toast(`גל ${wave} מתוך ${M.waves.length}: ${n} כטב״מים`);snd.alarm();for(let i=0;i<n;i++){const b=T0[random()*T0.length|0],sd=wave%2?1:-1,z=wave>1?(i%2?sd:-sd)*rnd(900,2400)+500:rnd(-900,1600),x=8300+rnd(1100)+i*90,y=rnd(130,300);plane('shahed',1,x,y,z,-PI/2,{n:foeName.shahed,mx:45*LV[level].hp,aim:b,y0:y,sp:(fast&&i%3===0?88:58)+level*7,fl:0,dr:true})}}
 /* tanks and boats keep moving; flak and boats shoot back at a helicopter they can see */
 const Nn=V(),Qa=new THREE.Quaternion(),Qb=new THREE.Quaternion(),YU=V(0,1,0);
 function units(dt){for(const s of sites){if(!s.alive)continue;
@@ -674,7 +674,7 @@ function player(dt){if(!me.alive){me.fire=false;return}
  let x=inp.x,y=inp.y;me.boost=inp.boost;me.fire=inp.fire;pickLock(dt);me.pull=max(0,(me.pull||0)-dt);
  /* gentle pull towards the target when the stick is nearly free */
  if(!me.heli&&lock&&!lock.site&&hypot(x,y)<.25){const v=lead(me,lock,1500,TN).sub(me.p),w=wrap(Math.atan2(v.x,v.z)-me.w),t=Math.atan2(v.y,hypot(v.x,v.z))-me.th;if(hypot(w,t)<.16){x+=clamp(-w*3.500,-.35,.35);y+=clamp(t*3.500,-.35,.35)}}
-if(me.heli){me.ix=x;me.iy=y;me.up=(inp.boost?1:0)-(inp.down?1:0)}else{me.ix=x;me.iy=y;gcas(me)}
+if(me.heli){/* turning must not cost speed: how far the stick is pushed sets the speed, its angle only the turn */const m=min(1,hypot(x,y));me.ix=x;me.iy=y>0?m**.6*sm(.08,.5,y/(m||1)):y;me.up=(inp.boost?1:0)-(inp.down?1:0)}else{me.ix=x;me.iy=y;gcas(me)}
  const R=11800,Z=M.id==='esc'?13000:R;if(abs(me.p.x)>R||abs(me.p.z)>Z){dirTo(me,TN.set(0,1200,M.id==='esc'?me.p.z+1500:0),3);if(me.heli)me.iy=.8;me.back=.3}else me.back=0;if(!me.heli&&me.p.y>4200)me.iy=min(me.iy,-.4);
  me.heal+=dt;if(me.heal>7)me.hp=min(me.mx,me.hp+dt*5);
  for(const k in WP)if(me.am[k]<cap(k)&&(me.rl[k]=(me.rl[k]||0)+dt)>WP[k].re*(k==='st'&&M.id==='def'?.4:1)){me.rl[k]=0;me.am[k]++}if(me.fl<3&&(me.flR+=dt)>9){me.flR=0;me.fl++}
@@ -722,7 +722,7 @@ function pass(m,t){FQ.material=m;renderer.setRenderTarget(t);renderer.render(FS,
 function present(dt){waterM.uniforms.t.value=(waterM.uniforms.t.value+dt)%1000;mirror();renderer.setRenderTarget(RT);renderer.render(scene,cam);renderer.shadowMap.autoUpdate=true;
  VP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const Q0=TIERS[tier],moved=lastCam.distanceTo(cam.position);
  /* stronger the faster you fly; off in menus and when the camera jumps */
- lastU.blur.value=Q0.blur&&state==='play'&&me.alive&&moved<120&&dt>0?(me.heli?clamp(me.v/215)*.3:clamp((me.v-170)/200,.2,1)*.4)*min(1.500,1/60/dt):0;lastU.M.value.copy(VP).invert().premultiply(VP0);VP0.copy(VP);lastCam.copy(cam.position);
+ lastU.blur.value=Q0.blur&&state==='play'&&me.alive&&moved<120&&dt>0?(me.heli?clamp(me.v/250)*.3:clamp((me.v-170)/200,.2,1)*.4)*min(1.500,1/60/dt):0;lastU.M.value.copy(VP).invert().premultiply(VP0);VP0.copy(VP);lastCam.copy(cam.position);
  const p=TM.copy(cam.position).addScaledVector(skyU.s.value,30000).project(cam),f=skyU.s.value.dot(cam.getWorldDirection(TN)),off=max(abs(p.x),abs(p.y)),k=Q0.ray?sm(0,.25,f)*(1-sm(1.100,1.900,off))*raysU.k.value:0;lastU.ray.value=k;if(k>0){raysU.s.value.set(p.x*.5+.5,p.y*.5+.5);pass(raysM,rayT)}
  pass(lastM,null)}
 const camF=V(0,0,1),camU=V(),Q=V();let fov=60,menuA=2.500;
@@ -730,7 +730,7 @@ function draw(dt){
  if(state!=='pause')for(const p of planes)if(p.g.rot.length&&p.g.visible)for(const o of p.g.rot)o.children[0].rotation[o.ax]+=dt*o.sp;
  if(state==='menu'){menuA+=dt*.16;const wide=W/H>1,p=me.p,d=wide?24:31;cam.position.set(p.x+cos(menuA)*d,p.y+5.500+2.500*sin(menuA*.7),p.z+sin(menuA)*d);cam.fov=48;cam.up.set(0,1,0);cam.lookAt(p.x,p.y,p.z);cam.setViewOffset(W,H,wide?W*(H<460?.32:.26):0,wide?0:H*.27,W,H)}
  else{const tall=W<H;cam.setViewOffset(W,H,0,H*(tall?.13:H<460?.085:.03),W,H);if(me.alive){camF.lerp(me.f,1-Math.exp(-dt*5)).normalize();const R=me.r*.22;camU.set(cos(me.w)*-sin(R)*-1,cos(R),0);Q.copy(me.p).addScaledVector(camF,(W<H?-36:-27)*(me.heli?.92:1));Q.y+=me.heli?8:7;Q.y=max(Q.y,ground(Q.x,Q.z)+4);cam.position.copy(Q);if(shake>0){cam.position.x+=sin(time*61)*shake*.5;cam.position.y+=sin(time*53)*shake*.5}cam.up.set(sin(R)*-cos(me.w)*-1,cos(R),sin(R)*-sin(me.w));cam.lookAt(TM.copy(me.p).addScaledVector(camF,70).add(TN.set(0,4,0)))}
-  const wf=(W/H>1?58:68)+(me.alive&&me.heli?11*clamp(me.v/200):me.boost&&me.alive?9:0);fov+=(wf-fov)*(1-Math.exp(-dt*3));cam.fov=fov}
+  const wf=(W/H>1?58:68)+(me.alive&&me.heli?11*clamp(me.v/235):me.boost&&me.alive?9:0);fov+=(wf-fov)*(1-Math.exp(-dt*3));cam.fov=fov}
  cam.updateProjectionMatrix();cam.updateMatrixWorld();const D=skyU.s.value;sun.target.position.copy(me.p);sun.position.copy(me.p).addScaledVector(D,60);
  for(let i=0;i<BN;i++){const b=buls[i];if(b){MM.lookAt(b.f,ZERO,UP);MM.setPosition(b.p)}else MM.makeScale(0,0,0);bulM.setMatrixAt(i,MM)}bulM.instanceMatrix.needsUpdate=true;
  const hard=clamp((abs(me.wy)+abs(me.wt)-.55)*2.200)*(state==='menu'||!me.alive?0:.4);ribs.forEach((r,i)=>{r.visible=!me.heli;if(me.heli)return;const s=i?1:-1,t=me.g.tips;Q.set(t[0]*s,.05,t[1]);me.g.updateMatrixWorld();me.g.localToWorld(Q);if(!r.h.length||r.h[0].p.distanceTo(Q)>3.500)r.h.unshift({p:Q.clone(),a:hard});else r.h[0].p.copy(Q);if(r.h.length>RB)r.h.length=RB;const P=r.geometry.attributes.position,A=r.geometry.attributes.al;for(let j=0;j<RB;j++){const h=r.h[min(j,r.h.length-1)],w=.12+j*.012;P.setXYZ(j*2,h.p.x+w*cos(me.w),h.p.y,h.p.z-w*sin(me.w));P.setXYZ(j*2+1,h.p.x-w*cos(me.w),h.p.y+w,h.p.z+w*sin(me.w));const a=h.a*(1-j/RB)*(j<r.h.length?1:0);A.setX(j*2,a);A.setX(j*2+1,a)}P.needsUpdate=A.needsUpdate=true});
