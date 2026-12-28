@@ -4,12 +4,12 @@ from PIL import Image
 from scipy import ndimage as nd
 OUT='../../public/sky-force/land/';os.makedirs(OUT,exist_ok=True);G=360
 CFG={ # base elevation taken off, vertical factor, gain, gamma
- 'leb':(0,.62,1.32,.86),'syr':(None,.85,1.0,1.0),'irn':(None,.62,1.0,1.0),'egy':(None,1.0,1.0,1.0),'isr':(0,.8,1.2,.88)}
+ 'leb':(0,.62,1.32,.86),'syr':(None,.85,1.0,1.0),'irn':(None,.62,1.0,1.0),'egy':(None,1.0,1.0,1.0),'isr':(0,.8,1.2,.88),'tur':(0,.55,1.12,.92)}
 Q=.5
 def ss(a,b,v): v=np.clip((v-a)/(b-a),0,1);return v*v*(3-2*v)
 def run(k):
     z=np.load(f'{k}.npz');e,g=z['e'],z['g'];T=np.array(Image.open(f'{k}_raw.png')).astype(np.float32)
-    base,vf,gain,gam=CFG[k];sea=k in('leb','isr')
+    base,vf,gain,gam=CFG[k];sea=k in('leb','isr','tur')
     if base is None: base={'irn':e.min()-10,'syr':np.percentile(e[40:321,40:321],1)-25,'egy':12}[k]
     L=T@np.array([.3,.59,.11],np.float32);t2=nd.zoom(T,((G+1)/2048,(G+1)/2048,1),order=1);l2=t2@np.array([.3,.59,.11])
     h=(e-base)*vf
