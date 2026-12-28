@@ -30,6 +30,8 @@
 
 5. **[2026-12-27] 3D flight game (`public/sky-force`): the sandbox cannot reach the CDN, and terrain crashes hide in screenshots**
    Do instead: `npm pack three@0.185.1` and serve it through a Playwright route; use `window.__sky` (`setManual`, `setAuto`, `go`, `tick`) to run whole missions with the bot at every difficulty, and read crashes as low damage with lost lives.
+6. **[2026-12-28] Sky Force land files (`public/sky-force/land`) are baked on the game's own grid**
+   Do instead: after changing `G` or the grid warp, rebuild them with `tools/land/` (see its README), and publish the `land/` files to the artifact too.
 
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
