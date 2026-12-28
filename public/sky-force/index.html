@@ -172,7 +172,7 @@ const HM={leb:{st:[-2900,300,-PI/2],g:s=>s.x<-5000,foes:3,brief:'מתגנבים 
 const H0=()=>isH()?HM[M.id]:null,goalScore=()=>H0()?.score||M.score,startAt=()=>{const h=H0();if(!h)return M.start;const x=M.id==='esc'?canX(h.st[1]):h.st[0];return[x,ground(x,h.st[1])+(M.id==='esc'?70:85),h.st[1],h.st[2]]};
 const LV=[{n:'קל',dmg:.5,aim:.5,mis:16,hp:.7},{n:'בינוני',dmg:1,aim:.8,mis:11,hp:1},{n:'קשה',dmg:1.6,aim:1,mis:7,hp:1.3}];
 const JETS=[{k:'f35',n:'F-35 אדיר',stealth:.6,v:250,turn:1,hp:100},{k:'f16',n:'F-16 סופה',stealth:1,v:260,turn:1.14,hp:115},
- {k:'ah64',n:'אפאצ׳י שרף',heli:1,stealth:.62,v:100,turn:1,hp:150},{k:'ah1',n:'קוברה צפע',heli:1,stealth:.52,v:112,turn:1.250,hp:115}];
+ {k:'ah64',n:'אפאצ׳י שרף',heli:1,stealth:.62,v:175,turn:1.150,hp:150},{k:'ah1',n:'קוברה צפע',heli:1,stealth:.52,v:215,turn:1.450,hp:115}];
 const isH=()=>!!JETS[jet].heli,craft=()=>isH()?'מסוק':'מטוס',crafts=()=>isH()?'מסוקים':'מטוסים';
 let mi=clamp(store.get('mission',0),0,MISSIONS.length-1),jet=clamp(store.get('jet',0),0,3),level=clamp(store.get('level',0),0,2),invert=store.get('invert',false);
 
@@ -523,7 +523,7 @@ const inp={x:0,y:0,fire:false,mis:false,flare:false,boost:false,down:false},keys
 const TM=V(),TN=V(),TO=V();
 const fwd=(p,o=p.f)=>o.set(sin(p.w)*cos(p.th),sin(p.th),cos(p.w)*cos(p.th));
 const foeName={mig:'מיג־29',uav:'מל״ט',hind:'מי־24'},HEL=new Set(['ah64','ah1','hind']);
-function plane(k,team,x,y,z,w,o={}){const g=makeJet(k);scene.add(g);const p={k,team,g,sd0:rnd(9),p:V(x,y,z),f:V(),w,th:0,r:0,wy:0,wt:0,v:k==='uav'?95:230,hp:100,mx:100,alive:true,heli:HEL.has(k),up:0,vy:0,fireT:0,misT:rnd(5,10),think:0,tgt:null,ev:0,evx:1,evy:0,fl:2,flT:0,inv:0,boost:false,kills:0,heal:0,sm:0,bay:0,...o};p.hp=p.mx;fwd(p);planes.push(p);return p}
+function plane(k,team,x,y,z,w,o={}){const g=makeJet(k);scene.add(g);const p={k,team,g,sd0:rnd(9),p:V(x,y,z),f:V(),w,th:0,r:0,wy:0,wt:0,v:k==='uav'?95:HEL.has(k)?60:230,hp:100,mx:100,alive:true,heli:HEL.has(k),up:0,vy:0,fireT:0,misT:rnd(5,10),think:0,tgt:null,ev:0,evx:1,evy:0,fl:2,flT:0,inv:0,boost:false,kills:0,heal:0,sm:0,bay:0,...o};p.hp=p.mx;fwd(p);planes.push(p);return p}
 const fullAmmo=()=>Object.fromEntries(Object.entries(WP).map(([k,w])=>[k,w.m]));
 const kill0=o=>{o.g.removeFromParent()};
 function clearAll(){planes.forEach(kill0);misl.forEach(kill0);sites.forEach(kill0);flares=[];planes=[];misl=[];sites=[];buls=[];queue=[];for(const p of PS)p.l=0;for(const o of SP)o.l=0;ribs.forEach(r=>r.h=[])}
@@ -552,14 +552,14 @@ function thinkH(p,dt){const foeT=p.team===1,L=LV[level];p.fire=false;p.ix=p.iy=p
  if((p.think-=dt)<=0||!p.tgt?.alive){p.think=rnd(1,2);let b=null,bs=1e9;for(const q of planes){if(q.team===p.team||!q.alive||q.inv>0)continue;let d=q.p.distanceTo(foeT?p.p:me.p);if(!foeT&&M.id!=='air'&&d>2600)continue;d+=planes.filter(o=>o!==p&&o.team===p.team&&o.tgt===q).length*900;if(d<bs){bs=d;b=q}}p.tgt=b}
  const t=p.tgt;if(t){const d=p.p.distanceTo(t.p),a=dirTo(p,lead(p,t,1300,TN),3);p.iy=p.ev>0?.9:a>1?.2:d>950?1:d<420?-.7:.12;if(p.ev>0)p.ix=p.evx;wy=t.p.y+(foeT?12:18);if(abs(p.ix)<.5&&a<.3&&d<1150&&sin(time*1.700+p.sd0)>(foeT?.45-.25*level:.35))p.fire=true;p.spread=foeT?.021-.005*level:.02;
   if((p.misT-=dt)<=0&&a<.3&&d>450&&d<2300&&(!t.me||misl.filter(m=>m.tgt===me).length<1)){p.misT=(foeT?L.mis*1.200:10)*rnd(.8,1.400);shoot(p,t,'m')}}
- else if(p.team===0&&me.alive){const i=p.n.endsWith('2')?1:-1,c=cos(me.w),n=sin(me.w);TN.set(me.p.x+c*30*i+n*26,me.p.y+3,me.p.z-n*30*i+c*26);wy=TN.y;const d=hypot(TN.x-p.p.x,TN.z-p.p.z);if(d>90){dirTo(p,TN,3);p.iy=clamp(d/150,.3,1.150)}else{p.ix=clamp(-wrap(me.w-p.w)*3,-1,1);const f=(TN.x-p.p.x)*p.f.x+(TN.z-p.p.z)*p.f.z;p.iy=clamp(me.v/100+f*.012,-1,1.150)}}
+ else if(p.team===0&&me.alive){const i=p.n.endsWith('2')?1:-1,c=cos(me.w),n=sin(me.w);TN.set(me.p.x+c*30*i+n*26,me.p.y+3,me.p.z-n*30*i+c*26);wy=TN.y;const d=hypot(TN.x-p.p.x,TN.z-p.p.z);if(d>90){dirTo(p,TN,3);p.iy=clamp(d/150,.3,1.150)}else{p.ix=clamp(-wrap(me.w-p.w)*3,-1,1);const f=(TN.x-p.p.x)*p.f.x+(TN.z-p.p.z)*p.f.z;p.iy=clamp(me.v/JETS[jet].v+f*.012,-1,1.150)}}
  else{const g=sites.find(q=>q.goal&&q.alive);if(g){dirTo(p,TN.copy(g.p),2);p.iy=.3}wy=ground(p.p.x,p.p.z)+110}
  p.up=clamp((max(wy,ground(p.p.x,p.p.z)+45)-p.p.y)/20,-1,1)}
-function flyH(p,dt){const J=p.me?JETS[jet]:null,vm=J?J.v:p.k==='hind'?78:JETS[jet].v*1.080;p.inv-=dt;p.bay=max(0,p.bay-dt);
- p.wy+=(-(p.ix||0)*1.050*(J?J.turn:.8)-p.wy)*(1-Math.exp(-dt*4));p.w=wrap(p.w+p.wy*dt);p.th=0;fwd(p);const y=p.iy||0,vt=(y>0?y:y*.38)*vm;p.v+=(vt-p.v)*(1-Math.exp(-dt*(abs(y)<.05?.9:.75)));
+function flyH(p,dt){const J=p.me?JETS[jet]:null,vm=J?J.v:p.k==='hind'?120:JETS[jet].v*1.100;p.inv-=dt;p.bay=max(0,p.bay-dt);
+ p.wy+=(-(p.ix||0)*1.050*(J?J.turn:.8)-p.wy)*(1-Math.exp(-dt*4));p.w=wrap(p.w+p.wy*dt);p.th=0;fwd(p);const y=p.iy||0,vt=(y>0?y:y*.38)*vm;p.v+=(vt-p.v)*(1-Math.exp(-dt*(abs(y)<.05?1.300:p.me?1.700:1.400)));
  /* the terrain is felt ahead and to the sides, and the machine climbs over it by itself */
- let need=-99;for(const t of[0,.7,1.500,2.500])need=max(need,(ground(p.p.x+p.f.x*p.v*t,p.p.z+p.f.z*p.v*t)+(p.me?13:26)-p.p.y)/(t*.75+.35));let vy=(p.up||0)*30;if(need>vy)vy=min(need,60);if(p.me)p.pull=need>14?.3:max(0,(p.pull||0)-dt);const top=ground(p.p.x,p.p.z)+900;if(p.p.y>top)vy=min(vy,-8);
- p.vy+=(vy-p.vy)*(1-Math.exp(-dt*2.800));p.p.addScaledVector(p.f,p.v*dt);p.p.y=max(p.p.y+p.vy*dt,ground(p.p.x,p.p.z)+6);
+ let need=-99;for(const t of[0,.4,.8,1.300,1.900,2.600])need=max(need,(ground(p.p.x+p.f.x*p.v*t,p.p.z+p.f.z*p.v*t)+(p.me?13:26)-p.p.y)/(t*.75+.35));let vy=(p.up||0)*46;if(need>vy)vy=min(need,115);if(p.me)p.pull=need>14?.3:max(0,(p.pull||0)-dt);const top=ground(p.p.x,p.p.z)+900;if(p.p.y>top)vy=min(vy,-8);
+ p.vy+=(vy-p.vy)*(1-Math.exp(-dt*4));p.p.addScaledVector(p.f,p.v*dt);p.p.y=max(p.p.y+p.vy*dt,ground(p.p.x,p.p.z)+6);
  const tl=clamp(p.v/vm,-.5,1)*.24+(vt-p.v)/vm*.16;p.tilt=(p.tilt||0)+(tl-(p.tilt||0))*min(1,dt*3);p.r+=(clamp(-p.wy*(.2+abs(p.v)/vm*.4),-.6,.6)-p.r)*(1-Math.exp(-dt*4));p.g.position.copy(p.p);p.g.position.y+=sin(time*1.700+p.sd0)*.35;p.g.rotation.set(p.tilt,p.w,p.r);p.g.visible=p.alive;
  if(p.hp<p.mx*.45&&(p.sm-=dt)<0){p.sm=.07;puff(p.p.x-p.f.x*3,p.p.y+1.500,p.p.z-p.f.z*3,0,7,0,1.700,3,12,GREY,SMOKE,.5)}
  const ag=p.p.y-ground(p.p.x,p.p.z);if(ag<26&&(p.dst=(p.dst||0)-dt)<0){p.dst=.05;const a=rnd(6.300),q=rnd(5,11);puff(p.p.x+cos(a)*q,p.p.y-ag+1.500,p.p.z+sin(a)*q,cos(a)*16,3,sin(a)*16,1.200,3,13,DUST,DUST,.28*(1-ag/28))}
@@ -655,7 +655,7 @@ function step(dt){time+=dt;player(dt);for(const p of[...planes]){if(!p.alive)con
  for(const s of sites)if(!s.alive&&(s.sm-=dt)<0){s.sm=s.k==='jet'?.7:.22;puff(s.p.x+rnd(-9,9),s.p.y,s.p.z+rnd(-9,9),rnd(5,10),rnd(20,32),rnd(-3,3),rnd(4,6),s.k==='jet'?8:16,s.k==='jet'?34:75,SMOKE,SMOKE,.5);puff(s.p.x+rnd(-8,8),s.p.y-6,s.p.z+rnd(-8,8),rnd(2,6),rnd(12,20),0,rnd(.7,1.300),s.k==='jet'?7:15,s.k==='jet'?3:7,FIRE,FIRE,.8);if(random()<.25)sparks(s.p,2,38)}
  rules(dt);stepFx(dt);hitT-=dt;hurtA=max(0,hurtA-dt*.9);shake=max(0,shake-dt*2.200);if(over_&&(over_-=dt)<=0){over_=0;results()}}
 /* simple pilot for automated checks */
-let auto=false;function botH(){let g=M.id==='esc'?null:goals().sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0]||planes.filter(p=>p.team===1&&p.alive).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];const agl=me.p.y-ground(me.p.x,me.p.z);if(M.id==='esc'){const z=me.p.z+240;TN.set(canX(z),0,z);dirTo(me,TN,3);me.iy=.9;me.up=agl<45?1:agl>75?-1:0}else if(g){const d=me.p.distanceTo(g.p);dirTo(me,TN.copy(g.p),3);me.iy=d>1500?1:d<700?-.4:.15;me.up=clamp(((g.site?70:g.p.y-me.p.y+agl)-agl)/20,-1,1);me.fire=d<1200&&abs(me.ix)<.4}if(lock&&ready()&&random()<.05)inp.mis=true;const m=misl.find(m=>m.tgt===me);if(m&&m.p.distanceTo(me.p)<700&&me.flT<=0)inp.flare=true}
+let auto=false;function botH(){let g=M.id==='esc'?null:goals().sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0]||planes.filter(p=>p.team===1&&p.alive).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];const agl=me.p.y-ground(me.p.x,me.p.z);if(M.id==='esc'){const z=me.p.z+240;TN.set(canX(z),0,z);dirTo(me,TN,3);me.iy=.9;me.up=agl<45?1:agl>75?-1:0}else if(g){const d=me.p.distanceTo(g.p);dirTo(me,TN.copy(g.p),3);me.iy=d>1500?1:d<700?-.4:.15;me.up=clamp(((g.site?70:g.p.y-me.p.y+agl)-agl)/20,-1,1);me.fire=d<1200&&abs(me.ix)<.4;if(g.site&&d<2200&&!lock&&agl<420)me.up=1/* hidden behind a ridge: climb until it shows */}if(lock&&ready()&&random()<.05)inp.mis=true;const m=misl.find(m=>m.tgt===me);if(m&&m.p.distanceTo(me.p)<700&&me.flT<=0)inp.flare=true}
 function bot(){const a=inp;let g=goals()[0];if(M.id==='esc'){const z=me.p.z+420;dirTo(me,TN.set(canX(z),ground(canX(z),z)+150,z),4)}else{const t=g?g:planes.filter(p=>p.team===1&&p.alive).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0];if(t){const d=me.p.distanceTo(t.p);if(g&&d<900)me.turn=2.500;TN.copy(t.p);if(me.turn>0){me.turn-=1/60;TN.copy(me.p).addScaledVector(me.f,1000);TN.y+=250}else if(g&&d>2500)TN.y=max(TN.y+600,ground(me.p.x+me.f.x*1200,me.p.z+me.f.z*1200)+350);const e=dirTo(me,TN,4);me.fire=e<.08&&d<1100}}gcas(me);if(lock&&ready()&&random()<.05)a.mis=true;const m=misl.find(m=>m.tgt===me);if(m&&m.p.distanceTo(me.p)<900&&me.flT<=0)a.flare=true}
 
 /* ================= picture ================= */
@@ -680,7 +680,7 @@ function pass(m,t){FQ.material=m;renderer.setRenderTarget(t);renderer.render(FS,
 function present(dt){waterM.uniforms.t.value=(waterM.uniforms.t.value+dt)%1000;mirror();renderer.setRenderTarget(RT);renderer.render(scene,cam);renderer.shadowMap.autoUpdate=true;
  VP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const Q0=TIERS[tier],moved=lastCam.distanceTo(cam.position);
  /* stronger the faster you fly; off in menus and when the camera jumps */
- lastU.blur.value=Q0.blur&&state==='play'&&me.alive&&!me.heli&&moved<120&&dt>0?clamp((me.v-170)/200,.2,1)*.4*min(1.500,1/60/dt):0;lastU.M.value.copy(VP).invert().premultiply(VP0);VP0.copy(VP);lastCam.copy(cam.position);
+ lastU.blur.value=Q0.blur&&state==='play'&&me.alive&&moved<120&&dt>0?(me.heli?clamp(me.v/215)*.3:clamp((me.v-170)/200,.2,1)*.4)*min(1.500,1/60/dt):0;lastU.M.value.copy(VP).invert().premultiply(VP0);VP0.copy(VP);lastCam.copy(cam.position);
  const p=TM.copy(cam.position).addScaledVector(skyU.s.value,30000).project(cam),f=skyU.s.value.dot(cam.getWorldDirection(TN)),off=max(abs(p.x),abs(p.y)),k=Q0.ray?sm(0,.25,f)*(1-sm(1.100,1.900,off))*raysU.k.value:0;lastU.ray.value=k;if(k>0){raysU.s.value.set(p.x*.5+.5,p.y*.5+.5);pass(raysM,rayT)}
  pass(lastM,null)}
 const camF=V(0,0,1),camU=V(),Q=V();let fov=60,menuA=2.500;
@@ -688,7 +688,7 @@ function draw(dt){
  if(state!=='pause')for(const p of planes)if(p.g.rot.length&&p.g.visible)for(const o of p.g.rot)o.children[0].rotation[o.ax]+=dt*o.sp;
  if(state==='menu'){menuA+=dt*.16;const wide=W/H>1,p=me.p,d=wide?24:31;cam.position.set(p.x+cos(menuA)*d,p.y+5.500+2.500*sin(menuA*.7),p.z+sin(menuA)*d);cam.fov=48;cam.up.set(0,1,0);cam.lookAt(p.x,p.y,p.z);cam.setViewOffset(W,H,wide?W*(H<460?.32:.26):0,wide?0:H*.27,W,H)}
  else{const tall=W<H;cam.setViewOffset(W,H,0,H*(tall?.13:H<460?.085:.03),W,H);if(me.alive){camF.lerp(me.f,1-Math.exp(-dt*5)).normalize();const R=me.r*.22;camU.set(cos(me.w)*-sin(R)*-1,cos(R),0);Q.copy(me.p).addScaledVector(camF,(W<H?-36:-27)*(me.heli?.92:1));Q.y+=me.heli?8:7;Q.y=max(Q.y,ground(Q.x,Q.z)+4);cam.position.copy(Q);if(shake>0){cam.position.x+=sin(time*61)*shake*.5;cam.position.y+=sin(time*53)*shake*.5}cam.up.set(sin(R)*-cos(me.w)*-1,cos(R),sin(R)*-sin(me.w));cam.lookAt(TM.copy(me.p).addScaledVector(camF,70).add(TN.set(0,4,0)))}
-  const wf=(W/H>1?58:68)+(me.boost&&me.alive&&!me.heli?9:0);fov+=(wf-fov)*(1-Math.exp(-dt*3));cam.fov=fov}
+  const wf=(W/H>1?58:68)+(me.alive&&me.heli?11*clamp(me.v/200):me.boost&&me.alive?9:0);fov+=(wf-fov)*(1-Math.exp(-dt*3));cam.fov=fov}
  cam.updateProjectionMatrix();cam.updateMatrixWorld();const D=skyU.s.value;sun.target.position.copy(me.p);sun.position.copy(me.p).addScaledVector(D,60);
  for(let i=0;i<BN;i++){const b=buls[i];if(b){MM.lookAt(b.f,ZERO,UP);MM.setPosition(b.p)}else MM.makeScale(0,0,0);bulM.setMatrixAt(i,MM)}bulM.instanceMatrix.needsUpdate=true;
  const hard=clamp((abs(me.wy)+abs(me.wt)-.55)*2.200)*(state==='menu'||!me.alive?0:.4);ribs.forEach((r,i)=>{r.visible=!me.heli;if(me.heli)return;const s=i?1:-1,t=me.g.tips;Q.set(t[0]*s,.05,t[1]);me.g.updateMatrixWorld();me.g.localToWorld(Q);if(!r.h.length||r.h[0].p.distanceTo(Q)>3.500)r.h.unshift({p:Q.clone(),a:hard});else r.h[0].p.copy(Q);if(r.h.length>RB)r.h.length=RB;const P=r.geometry.attributes.position,A=r.geometry.attributes.al;for(let j=0;j<RB;j++){const h=r.h[min(j,r.h.length-1)],w=.12+j*.012;P.setXYZ(j*2,h.p.x+w*cos(me.w),h.p.y,h.p.z-w*sin(me.w));P.setXYZ(j*2+1,h.p.x-w*cos(me.w),h.p.y+w,h.p.z+w*sin(me.w));const a=h.a*(1-j/RB)*(j<r.h.length?1:0);A.setX(j*2,a);A.setX(j*2+1,a)}P.needsUpdate=A.needsUpdate=true});
@@ -709,7 +709,7 @@ function hud(dt){ox.clearRect(0,0,W,H);if(state!=='play')return;const RED='#FF6B
   if(lock){const s=proj(lock.p),k=clamp(lockT/WP[wFor(lock)].t);if(!s.b){const r=lerp(58,31,k);ox.strokeStyle=k<1?GOLD:RED;ox.lineWidth=3;ox.beginPath();ox.arc(s.x,s.y,r,-PI/2,-PI/2+2*PI*k);ox.stroke();if(k===1)label('נעול',s.x,s.y+r+17,14,RED)}
    if(!lock.site&&me.p.distanceTo(lock.p)<1500){const l=proj(lead(me,lock,1300+me.v,TN).clone());if(!l.b){ox.strokeStyle='#fff';ox.lineWidth=2;ox.beginPath();ox.arc(l.x,l.y,6,0,7);ox.stroke()}}}
   for(const m of misl)if(m.tgt===me)mark({p:m.p},'#FF4A33','טיל',1)}
- if((hudT-=dt)>0)return;hudT=.08;put('kmh',Math.round(me.v*(isH()?2.700:3.600)/10)*10);const agl=Math.round(max(0,me.p.y-ground(me.p.x,me.p.z)));put('alt',agl);
+ if((hudT-=dt)>0)return;hudT=.08;put('kmh',Math.round(me.v*(isH()?2:3.600)/10)*10);const agl=Math.round(max(0,me.p.y-ground(me.p.x,me.p.z)));put('alt',agl);
  const hp=clamp(me.hp/me.mx);$('hp').firstElementChild.style.transform=`scaleX(${hp})`;$('hp').classList.toggle('low',hp<.35);
  const hasR=sites.some(s=>s.alive&&(s.k==='sam'||s.k==='radar'));$('det').hidden=!hasR;if(hasR){$('det').firstElementChild.style.transform=`scaleX(${det})`;$('det').classList.toggle('full',detOn);const t=detOn?'המכ״ם נעול עליך':seen?'המכ״ם מזהה אותך':agl<95?'מתחת למכ״ם':'לא התגלית';if(last.det!==t)$('det').lastElementChild.textContent=last.det=t}
  const im=misl.filter(m=>m.tgt===me).sort((a,b)=>a.p.distanceTo(me.p)-b.p.distanceTo(me.p))[0],w=!me.alive?'':im?`טיל בדרך! ${Math.round(im.p.distanceTo(me.p)/50)*50} מ׳`:me.back?'חוזרים לאזור המשימה':me.pull>0?'משוך למעלה!':'';$('warn').hidden=!w;put('warn',w);if(im&&time-lastWarn>.55){lastWarn=time;snd.warn()}
