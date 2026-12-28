@@ -4,13 +4,13 @@ from PIL import Image
 from scipy import ndimage as nd
 OUT='../../public/sky-force/land/';os.makedirs(OUT,exist_ok=True);G=360
 CFG={ # base elevation taken off, vertical factor, gain, gamma
- 'leb':(0,.62,1.32,.86),'syr':(None,.85,1.0,1.0),'irn':(None,.62,1.0,1.0),'egy':(None,1.0,1.0,1.0),'isr':(0,.8,1.2,.88),'tur':(0,.55,1.12,.92)}
+ 'leb':(0,.62,1.32,.86),'syr':(None,.85,1.0,1.0),'irn':(None,.62,1.0,1.0),'egy':(None,1.0,1.0,1.0),'isr':(0,.8,1.2,.88),'tur':(0,.55,1.12,.92),'irq':(None,1.6,1.0,1.0),'eup':(None,1.2,1.0,1.0),'nkr':(None,.95,1.1,.95)}
 Q=.5
 def ss(a,b,v): v=np.clip((v-a)/(b-a),0,1);return v*v*(3-2*v)
 def run(k):
     z=np.load(f'{k}.npz');e,g=z['e'],z['g'];T=np.array(Image.open(f'{k}_raw.png')).astype(np.float32)
     base,vf,gain,gam=CFG[k];sea=k in('leb','isr','tur')
-    if base is None: base={'irn':e.min()-10,'syr':np.percentile(e[40:321,40:321],1)-25,'egy':12}[k]
+    if base is None: base={'irn':e.min()-10,'syr':np.percentile(e[40:321,40:321],1)-25,'egy':12}.get(k,np.percentile(e[40:321,40:321],1)-20)
     L=T@np.array([.3,.59,.11],np.float32);t2=nd.zoom(T,((G+1)/2048,(G+1)/2048,1),order=1);l2=t2@np.array([.3,.59,.11])
     h=(e-base)*vf
     if sea:
@@ -28,7 +28,8 @@ def run(k):
     T=T*(1-w)+sand*w
     T=255*np.clip(T/255*gain,0,1)**gam
     # calm the orange cast of dry land
-    lk=ss(6,22,T[...,2]-T[...,0])*ss(6,22,T[...,1]-T[...,0])*(1-ss(110,140,L));T=T*(1-lk[...,None]*.8)+np.array([22,58,66],np.float32)*lk[...,None]*.8
+    lk=ss(6,22,T[...,2]-T[...,0])*ss(6,22,T[...,1]-T[...,0])*(1-ss(110,140,L))*(k!='nkr');T=T*(1-lk[...,None]*.8)+np.array([22,58,66],np.float32)*lk[...,None]*.8
+    if k=='nkr': T=T*np.array([1.32,1.1,.86],np.float32)+8
     m=(T@np.array([.3,.59,.11],np.float32))[...,None];T=m+(T-m)*{'syr':.6,'egy':.95}.get(k,.86)
     Image.fromarray(np.clip(T,0,255).astype(np.uint8)).save(OUT+k+'.webp',quality=74,method=5)
     sl=np.hypot(*np.gradient(h,g,g));veg=(t2[...,1]>t2[...,0]*.985)&(t2[...,1]>t2[...,2]*1.05)&(l2<105)&(h>4)
