@@ -2,7 +2,7 @@
 import sys,json,base64,os,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-OUT='../../public/sky-force/land/';os.makedirs(OUT,exist_ok=True);G=360
+OUT='../sky-force-site/game/land/';os.makedirs(OUT,exist_ok=True);G=360
 CFG={ # base elevation taken off, vertical factor, gain, gamma
  'leb':(0,.62,1.32,.86),'syr':(None,.85,1.0,1.0),'irn':(None,.62,1.0,1.0),'egy':(None,1.0,1.0,1.0),'isr':(0,.8,1.2,.88),'tur':(0,.55,1.12,.92),'irq':(None,1.6,1.0,1.0),'eup':(None,1.2,1.0,1.0),'nkr':(None,.95,1.1,.95)}
 Q=.5

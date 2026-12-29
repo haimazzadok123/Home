@@ -1,6 +1,6 @@
 # Real terrain for Sky Force
 
-Builds `public/sky-force/land/<region>.json` (heights, land mask) and `.webp` (satellite picture),
+Builds `tools/sky-force-site/game/land/<region>.json` (heights, land mask) and `.webp` (satellite picture),
 sampled on the same grid the game draws. Needs numpy, scipy and Pillow. Run in this folder:
 
     mkdir -p t && python3 dl.py leb && python3 bake.py leb && python3 pack.py leb

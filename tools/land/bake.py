@@ -2,7 +2,7 @@ import sys,json,base64,zlib,math,os,numpy as np
 from PIL import Image,ImageFilter
 from dl import A,box,EXT
 from scipy import ndimage as nd
-G=360;OUT='../../public/sky-force/land/'
+G=360;OUT='../sky-force-site/game/land/'
 BASE={'leb':(0,.62),'syr':(0,.75),'irn':(0,.72),'egy':(0,1.0),'isr':(0,.8)}  # base set below, vertical factor
 def mosaic(k,kind,z,r):
     x0,y0,x1,y1=box(k,r,z);W=np.zeros(((y1-y0+1)*256,(x1-x0+1)*256,3),np.uint8)

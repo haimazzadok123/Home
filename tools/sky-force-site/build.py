@@ -2,7 +2,7 @@
 Usage: python3 tools/sky-force-site/build.py <out folder> (deploy.py calls it)"""
 import pathlib, shutil, sys
 R = pathlib.Path(__file__).resolve().parents[2]
-out = pathlib.Path(sys.argv[1]); shutil.copytree(R / 'public/sky-force', out, dirs_exist_ok=True)
+out = pathlib.Path(sys.argv[1]); shutil.copytree(R / 'tools/sky-force-site/game', out, dirs_exist_ok=True)
 URL = 'https://sholtim-bashamaim.pages.dev/'
 s = (out / 'index.html').read_text()
 link = '<a class="btn" href="../games/">כל המשחקים</a>'
