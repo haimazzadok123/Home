@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>המשחקים שלי</title>
-<meta name="claude:search" content="A game launcher page with eight games to choose from: a 3D naval battle of hidden fleets with sonar, missiles and jets, a 3D tank battle for the last tank standing, a 3D fighter jet combat game, air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track, an Italian town track and a Dead Sea desert track, a 10 km spaceship combat race, and a heavy-metal neon pinball machine. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
+<meta name="claude:search" content="A game launcher page with nine games to choose from: a 3D warship raid with commando landings, a 3D naval battle of hidden fleets with sonar, missiles and jets, a 3D tank battle for the last tank standing, a 3D fighter jet combat game, air hockey, King of the Hoops basketball shooting, a 3D rally race with a snowy forest track, an Italian town track and a Dead Sea desert track, a 10 km spaceship combat race, and a heavy-metal neon pinball machine. Each game has a big card with its logo; tapping one plays a short animation where the logo flies to the centre and the game's colour fills the screen before the game opens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F8FAFC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +48,7 @@ header p{color:var(--muted);margin:8px 0 0}
 .play b{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--deep);border-radius:999px;padding:10px 26px;font-size:19px;box-shadow:0 6px 16px #0003}
 .play svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
 .jets{--art:radial-gradient(120% 90% at 50% 0%,#5DB4E8,#0B66A6 55%,#0B3B66);--glow:#0B66A6aa;--deep:#0B3B66}
+.raid{--art:radial-gradient(120% 90% at 50% 0%,#F0B184,#2F7F9E 46%,#0B2C44);--glow:#0A5F8Caa;--deep:#0B2C44}
 .subs{--art:radial-gradient(120% 90% at 50% 0%,#4FB3D3,#0A5F8C 52%,#0B2C44);--glow:#0A5F8Caa;--deep:#0B2C44}
 .tanks{--art:radial-gradient(120% 90% at 50% 0%,#A39B72,#66694A 55%,#3B4230);--glow:#66694Aaa;--deep:#3B4230}
 .hockey{--art:radial-gradient(120% 90% at 50% 0%,#38BDF8,#0284C7 60%,#075985);--glow:#0284C7aa;--deep:#0369A1}
@@ -87,6 +88,24 @@ header p{color:var(--muted);margin:8px 0 0}
     <p>בחרו משחק ויוצאים לדרך</p>
   </header>
   <div class="grid">
+    <a class="game raid" href="../naval-raid/" data-c="#0B2C44" data-name="פשיטה מהים">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><clipPath id="nc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle cx="60" cy="60" r="56" fill="#F7C59A" stroke="#F0F9FF" stroke-width="4"/>
+        <g clip-path="url(#nc)">
+          <circle cx="86" cy="36" r="12" fill="#FFF0D6"/><path d="M0 62l22-16 16 10 20-18 26 20 14-8 22 14v20H0z" fill="#B98A5E"/>
+          <path d="M34 30q14-20 34-16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/><path d="M66 9l11 5-10 7z" fill="#C9432C"/>
+          <path d="M55 60l4-26h6l5 26z" fill="#8F9BA4"/><path d="M52 41h20v3H52zM61 22h2v14h-2z" fill="#5B666D"/><path d="M63 23h13v8H63z" fill="#fff"/><path d="M63 25h13M63 29h13" stroke="#0B4DA2" stroke-width="1.500"/>
+          <path d="M36 72l4-13h44l5 13z" fill="#A9B4BB"/><path d="M42 62h32v4H42z" fill="#17232E"/><path d="M88 72v-6h7l3-3h13v3H99l1 6z" fill="#5B666D"/>
+          <path d="M10 71h103l-12 22H20z" fill="#7D8992"/><path d="M16 85h88l-3 8H20z" fill="#8E3B2C"/>
+          <path d="M0 88q15-7 30 0t30 0 30 0 30 0v34H0z" fill="#1B86A8"/><path d="M0 100q15-6 30 0t30 0 30 0 30 0v24H0z" fill="#0A5F8C"/>
+        </g>
+      </svg>
+      <h2>פשיטה מהים</h2>
+      <p>ספינות מלחמה, כיפת ברזל ימית וקומנדו שיורד לחוף האויב</p>
+      <div class="tags"><span>9 משימות</span><span>6 ספינות</span><span>סופה ולילה</span><span>תלת־ממד</span></div>
+      <div class="play"><b>שחקו <svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></b></div>
+    </a>
     <a class="game subs" href="../submarines/" data-c="#0B2C44" data-name="קרב צוללות">
       <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
         <defs><clipPath id="uc"><circle cx="60" cy="60" r="54"/></clipPath></defs>
