@@ -219,10 +219,11 @@ let foeQ=[];const nextFoe=()=>{if(!M.kinds)return M.foe;if(!foeQ.length)foeQ=[..
 /* Difficulty. dmg, aim, mis (seconds between missiles), hp: the enemy. The rest is for fighters:
    adm, ams damage and missile gap in an air battle, ahp aircraft strength, hunt how many come after you at once, pull how much they prefer you, salvo missiles in the air at you,
    more extra enemies in an air battle, back seconds until a new one arrives, turn agility, dodge how hard the hunted jet weaves,
+   gap least seconds between two missiles fired at you, calm seconds without fire at you when a battle starts (half after a respawn),
    load your reload time, heal your repair per second */
-const LV=[{n:'קל',dmg:.6,mis:14,adm:.95,ams:9.500,aim:.6,hp:.75,ahp:1.150,hunt:2,pull:.9,salvo:1,more:1,back:5,turn:.86,dodge:.42,load:1.400,heal:5},
- {n:'בינוני',dmg:1.200,mis:9.500,adm:1.900,ams:4.800,aim:.85,hp:1.100,ahp:1.750,hunt:3,pull:.6,salvo:2,more:2,back:4,turn:1.050,dodge:.6,load:2.100,heal:3.500},
- {n:'קשה',dmg:1.700,mis:6.500,adm:2.700,ams:3.400,aim:1,hp:1.400,ahp:2.150,hunt:4,pull:.4,salvo:3,more:3,back:2,turn:1.250,dodge:.78,load:2.400,heal:2}];
+const LV=[{n:'קל',dmg:.6,mis:14,adm:.8,ams:10,gap:7,calm:14,aim:.6,hp:.75,ahp:1.150,hunt:2,pull:.9,salvo:1,more:1,back:5,turn:.86,dodge:.42,load:1.400,heal:5},
+ {n:'בינוני',dmg:1.200,mis:9.500,adm:1.150,ams:6.500,gap:5,calm:12,aim:.85,hp:1.100,ahp:1.750,hunt:3,pull:.6,salvo:2,more:2,back:4,turn:1.050,dodge:.6,load:2.100,heal:3.500},
+ {n:'קשה',dmg:1.700,mis:6.500,adm:1.450,ams:5,gap:3.500,calm:10,aim:1,hp:1.400,ahp:2.150,hunt:3,pull:.5,salvo:2,more:3,back:2,turn:1.250,dodge:.78,load:2.400,heal:3}];
 /* an air battle has its own, stronger numbers: there you have the chase and self-locking missiles */
 const dog=()=>AIR()&&!isH(),DMG=()=>dog()?LV[level].adm:LV[level].dmg,MIS=()=>dog()?LV[level].ams:LV[level].mis;
 const JETS=[{k:'f35',n:'F-35 אדיר',stealth:.6,v:250,turn:1,hp:100},{k:'f16',n:'F-16 סופה',stealth:1,v:260,turn:1.14,hp:115},
@@ -637,7 +638,7 @@ const cap=k=>k==='st'&&M.id==='def'?6:WP[k].m,fullAmmo=()=>Object.fromEntries(Ob
 const kill0=o=>{o.g.removeFromParent()};
 function clearAll(){planes.forEach(kill0);misl.forEach(kill0);sites.forEach(kill0);flares=[];fires=[];planes=[];misl=[];sites=[];buls=[];queue=[];for(const p of PS)p.l=0;for(const o of SP)o.l=0;ribs.forEach(r=>r.h=[])}
 function setup(){clearAll();M=LIST()[mi];foeQ=[];if(!isH())for(const k of M.kinds||[])proto(k);Object.assign(CH,{t:null,on:false,last:-9,cool:0,a:0});wave=leak=hoverT=0;aboard=false;Object.assign(SG,{x:0,y:-.1,t:0,zoom:false,want:null});buildLand(M);setTime(M.time);time=0;score=[0,0];lives=M.lives||3;det=0;detOn=false;over_=0;lock=null;lockT=0;cp=0;scr=false;shake=0;stats={hit:0,shots:0,kills:0,ground:0,dodged:0,lost:0};
- const[x,y,z,w]=startAt();me=plane(JETS[jet].k,0,x,y,z,w,{me:true,mx:JETS[jet].hp,am:fullAmmo(),rl:{},fl:3,flR:0,mxf:0});
+ const[x,y,z,w]=startAt();me=plane(JETS[jet].k,0,x,y,z,w,{me:true,calm:dog()?LV[level].calm:isB()?0:5,gap:0,mx:JETS[jet].hp,am:fullAmmo(),rl:{},fl:3,flR:0,mxf:0});
  for(let i=0;i<(isH()?min(M.allies,2):M.allies);i++)/* a strike flies as one formation of the same type: you attack, the others cover you */plane(isB()?i%2?'f16':'f35':M.t.length||i%2||isH()?JETS[jet].k:JETS[1-jet].k,0,...ally(i),w,{n:['כידון 2','כידון 3','כידון 4','כידון 5'][i],esc:M.t.length?i+1:0,dec:rnd(4,8)});
  for(const s of[...M.t.map(t=>({...t,goal:true})),...M.s2]){const J=s.k==='jet',U=s.w!==undefined||s.k==='aaa',g=J?parkedJet():new THREE.Mesh(siteGeo(s.k),siteM);g.position.set(s.x,ground(s.x,s.z)-.5,s.z);g.rotation.y=s.k==='runway'?0:s.k==='bunker'?PI/2:s.k==='hangar'?PI/2:hash(s.x,s.z)*6;if(J){g.position.y+=M.id==='egy'?11:8;g.rotation.y=PI/2;g.scale.setScalar(2)}else if(U){g.rotation.y=s.w??hash(s.x,s.z)*6}else if(s.k==='tower'){g.rotation.y=0;if(M.id==='egy')g.position.y+=3}
   if(!J)g.scale.setScalar(U?SCL[s.k]:s.k==='house'||s.k==='hq'||s.k==='store'||s.k==='plant'||s.k==='reactor'?1:s.k==='bunker'||s.k==='runway'?1:1.150);scene.add(g);sites.push({...s,site:true,g,p:g.position.clone().add(V(0,J?0:U?SCL[s.k]*1.500:s.k==='house'?6:s.k==='tower'?55:s.k==='runway'?6:s.k==='bunker'||s.k==='reactor'?26:14,s.k==='runway'?-480:0)),f:V(),alive:true,hp:HP0(s.k),cd:rnd(2,5),sm:0,v:0,n:s.n||NAME[s.k]})}
@@ -712,8 +713,8 @@ function think(p,dt){if(p.dr)return thinkD(p,dt);if(p.heli)return thinkH(p,dt);c
  for(const m of misl)if(m.tgt===p&&!m.seen&&m.p.distanceTo(p.p)<1000){m.seen=true;if(p.fl>0&&random()<(foeT?.22+.16*level:.5)){p.fl--;dropFlares(p)}p.ev=1.600;p.evx=random()<.5?-1:1;p.evy=rnd(-.4,.8)}
  const t=p.tgt;if(p.ev>0){p.ix=p.evx;p.iy=p.evy;p.boost=true}
  else if(t){const d=p.p.distanceTo(t.p);const a=dirTo(p,lead(p,t,1300,TN),4);if(d<260&&a<1){p.ev=1.800;p.evx=random()<.5?-1:1;p.evy=rnd(.2,.8)}
-  p.boost=d>1700;const acc=foeT?L.aim:.55;if(a<.13&&d<1000&&sin(time*2.300+p.w*3)>.1)p.fire=true;p.spread=.028-.017*acc;
-  p.misT-=dt;if(p.misT<=0&&a<.35&&d>550&&d<(p.fo?.r||2600)&&(!t.me||misl.filter(m=>m.tgt===me).length<(dog()?L.salvo:1+(level>1)))){p.misT=(foeT?MIS():p.esc?9:15)*rnd(.8,1.400);shoot(p,t,'m')}}
+  p.boost=d>1700;const acc=foeT?L.aim:.55;if(a<.13&&d<1000&&sin(time*2.300+p.w*3)>.1)p.fire=!(t.me&&me.calm>0);p.spread=.028-.017*acc;
+  p.misT-=dt;if(p.misT<=0&&a<.35&&(!t.me||me.calm<=0&&me.gap<=0)&&d>550&&d<(p.fo?.r||2600)&&(!t.me||misl.filter(m=>m.tgt===me).length<(dog()?L.salvo:1+(level>1)))){p.misT=(foeT?MIS():p.esc?9:15)*rnd(.8,1.400);if(t.me&&dog())me.gap=L.gap*rnd(.9,1.300);shoot(p,t,'m')}}
  else if(p.team===0&&me.alive){const i=planes.indexOf(p);TN.copy(me.p).addScaledVector(me.f,260).add(TM.set(cos(me.w)*(i%2?90:-90),25,-sin(me.w)*(i%2?90:-90)));dirTo(p,TN,2.200);p.boost=p.p.distanceTo(TN)>500}
  else{const s=sites.find(s=>s.goal)??me;dirTo(p,TN.copy(s.p).add(TM.set(cos(time*.15+p.w)*1500,900,sin(time*.15)*1500)),2)}
  if(p===CH.t||p===lock&&!M.t.length&&p.p.distanceTo(me.p)<1500){if(CH.d<1100||p!==CH.t){p.wv=(p.wv||0)-dt;if(p.wv<0){p.wv=rnd(1.600,3);p.wx=(p.wx>0?-1:1)*rnd(.6,1)*L.dodge;p.wz=rnd(-.5,.65)*L.dodge}p.ix=p.wx;p.iy=p.wz}p.ix=clamp(p.ix,-.78,.78);p.iy=clamp(p.iy,-.5,.5);p.boost=false;if(p.think<.5)p.think=.5}
@@ -752,7 +753,7 @@ function stepWeapons(dt){
   m.g.position.copy(m.p);m.g.lookAt(TM.copy(m.p).add(m.f));if(!bomb&&(m.sm-=dt)<0){m.sm=.022;puff(m.p.x-m.f.x*5,m.p.y-m.f.y*5,m.p.z-m.f.z*5,rnd(-2,2),rnd(-2,2),rnd(-2,2),rnd(1.300,2),2.500,9,WHITE,WHITE,.5)}}
  for(const m of misl)if(m.l<=0){if(m.w&&!m.tgt)puff(m.p.x,m.p.y,m.p.z,0,4,0,1.500,4,16,GREY,SMOKE,.6);kill0(m)}misl=misl.filter(m=>m.l>0)}
 let hitT=0;
-function hurt(q,d,by,big){if(!q.alive||q.inv>0||over_)return;q.hp-=d;q.heal=0;if(q.me){stats.lost+=d;hurtA=min(.75,hurtA+d*.02);shake=min(1,shake+d*.018);snd.hit();if(big)buzz(90)}if(q.k==='runway')for(let i=0;i<Math.round(d/100);i++)crater(q);if(q.hp<=0)q.site?wreck(q,by):die(q,by)}
+function hurt(q,d,by,big){if(!q.alive||q.inv>0||over_||q.me&&q.calm>0&&dog())return;q.hp-=d;q.heal=0;if(q.me){stats.lost+=d;hurtA=min(.75,hurtA+d*.02);shake=min(1,shake+d*.018);snd.hit();if(big)buzz(90)}if(q.k==='runway')for(let i=0;i<Math.round(d/100);i++)crater(q);if(q.hp<=0)q.site?wreck(q,by):die(q,by)}
 let hurtA=0;const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 const craterG=mergeGeometries([cyl(40,34,3,0,5,0,0x7A6A55,0,18),cyl(27,27,1,0,6.600,0,0x1E1B19,0,16)]);
 /* each bomb breaks the runway in one place, and the aiming point moves on to the next */
@@ -765,7 +766,7 @@ function die(p,by,why){if(!p.alive)return;p.alive=false;p.g.visible=false;if(M.i
  if(by?.me){stats.kills++;xp+=p.k==='uav'||p.dr?15:30;toast(p.dr?'כטב״ם יורט!':`${M.id==='flag'?'פגיעה מאושרת:':'הפלת'} ${p.n}${M.id==='flag'?'':'!'}`);snd.kill()}if(!(p.dr&&by?.me))feed(p.team?`${p.n} ${M.id==='flag'?'יצא מהתרגיל':'הופל'}${by&&!by.me?' על ידי '+(by.n||''):''}`:`${p.n} נפגע ונטש`);
  const i=planes.indexOf(p);queue.push({t:p.dr?.1:p.team?(AIR()?LV[level].back:24-level*4):8,f:()=>{if(p.dr||p.team&&(M.id==='esc'||M.id==='csar')){kill0(p);planes=planes.filter(q=>q!==p);return}kill0(p);planes=planes.filter(q=>q!==p);if(p.team){foe(i)}else{const a=TN.copy(me.p).addScaledVector(me.f,-900);plane(p.k,0,a.x,max(a.y,ground(a.x,a.z)+(isH()?90:350)),a.z,me.w,{n:p.n,inv:2,esc:p.esc,dec:8});if(p.esc)feed(`${p.n} חזר למבנה`)}}})}
 function respawn(){let[x,y,z,w]=startAt();if(M.id==='esc'){z=max(z,cp);x=canX(z);w=Math.atan2(canX(z+300)-x,300);y=ground(x,z)+(isH()?70:190)}else if(AIR()){z=me.p.z>0?-4500:4500;w=z<0?0:PI;if(isH())y=ground(x,z)+120}
- Object.assign(me,{w,th:0,r:0,wy:0,wt:0,v:isH()?0:240,vy:0,hp:me.mx,alive:true,inv:4,am:fullAmmo(),rl:{},fl:3});me.p.set(x,y,z);fwd(me);camF.copy(me.f);cam.position.copy(me.p).addScaledVector(me.f,-30);det=0;for(const m of misl)if(m.tgt===me)m.tgt=null;ribs.forEach(r=>r.h=[])}
+ Object.assign(me,{w,th:0,r:0,wy:0,wt:0,v:isH()?0:240,vy:0,hp:me.mx,alive:true,inv:4,calm:dog()?LV[level].calm*.5+2:5,gap:0,am:fullAmmo(),rl:{},fl:3});me.p.set(x,y,z);fwd(me);camF.copy(me.f);cam.position.copy(me.p).addScaledVector(me.f,-30);det=0;for(const m of misl)if(m.tgt===me)m.tgt=null;ribs.forEach(r=>r.h=[])}
 
 /* ================= player, radar, rules ================= */
 /* The helicopter sight. x right and y up, in radians from the nose. It follows the locked target by itself;
@@ -788,7 +789,7 @@ function pickLock(dt){const gw=!isH()&&!isB()&&WP[wsel]?.g,cq=CH.t&&CH.t.alive&&
  const b=gw?scan(false,CN)||cq||scan(true,CN):cq||scan(undefined,!isH()&&AIR()?.5:CN);
  if(b!==lock){lock=b;lockT=0}if(b){const o=lockT,t=WP[wFor(b)].t;lockT+=dt;if(o<t&&lockT>=t)snd.lock()}}
 const rail=()=>!!lock&&lock===CH.t&&me.am[wFor(lock)]>0;
-function player(dt){if(!me.alive){me.fire=false;return}
+function player(dt){me.calm-=dt;me.gap-=dt;if(!me.alive){me.fire=false;return}
  let x=inp.x,y=inp.y;me.boost=CH.t?CH.d>380&&!slowIn():inp.boost;me.fire=inp.fire&&!isB();pickLock(dt);if(me.heli)sight(dt);me.pull=max(0,(me.pull||0)-dt);
  /* gentle pull towards the target when the stick is nearly free */
  if(!me.heli&&lock&&!lock.site&&hypot(x,y)<.25){const v=lead(me,lock,1500,TN).sub(me.p),w=wrap(Math.atan2(v.x,v.z)-me.w),t=Math.atan2(v.y,hypot(v.x,v.z))-me.th;if(hypot(w,t)<.16){x+=clamp(-w*3.500,-.35,.35);y+=clamp(t*3.500,-.35,.35)}}
