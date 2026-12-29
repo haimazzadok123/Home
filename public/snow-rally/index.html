@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>מהיר ועצבני</title>
 <meta name="claude:search" content="A 3D snow rally racing game at sunset. The player picks a blue rally car or a blue monster 4x4 truck and races against five rivals of both kinds through snow banks, a dark forest and a frozen mirror lake, by touch or keyboard. A second track runs through an Italian town and a third through the Dead Sea desert. A panel of twelve switches turns each graphics technique on and off while the game runs. A live map at the side shows the player and the rivals on the route. It has three difficulty levels, a speed boost, a ghost of the player's best run and a list of best times for each track. Hebrew interface, fits phones, foldables and desktop.">
 <meta name="theme-color" content="#1b2740">
@@ -34,11 +34,11 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
 #top{position:fixed;top:var(--t);right:var(--r);display:flex;gap:8px;direction:ltr;z-index:5}
 #top button{width:44px;height:44px;border-radius:12px;background:#1b2740b8;display:grid;place-items:center}
 #top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.count{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(150px,38vmin,300px);pointer-events:none;padding-bottom:22vh}
+.count{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(150px,38cqmin,300px);pointer-events:none;padding-bottom:22cqh}
 
 #touch{position:fixed;inset:0;pointer-events:none;direction:ltr}
 #touch>*{position:absolute;pointer-events:auto;touch-action:none}
-#steer{left:var(--l);bottom:var(--b);width:min(43vw,250px);height:112px;border-radius:30px;background:#1b27407a;border:2px solid #f3f6fb40}
+#steer{left:var(--l);bottom:var(--b);width:min(43cqw,250px);height:112px;border-radius:30px;background:#1b27407a;border:2px solid #f3f6fb40}
 #steer svg{position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;fill:#f3f6fbaa}
 #knob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px;border-radius:50%;background:var(--snow);box-shadow:0 4px 14px #0b142866}
 .pedal{bottom:var(--b);border-radius:22px;font-weight:700;font-size:17px;color:#fff}
@@ -46,23 +46,23 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
 #brk{right:calc(var(--r) + 92px);width:68px;height:88px;background:#1b2740c4;border:2px solid #f3f6fb40}
 .pedal#boost.low{opacity:.6}
 .pedal.on{filter:brightness(1.25);transform:scaleY(.95);transform-origin:bottom}
-@media(max-width:560px){.touching #speed{left:var(--l);transform:none;bottom:calc(var(--b) + 122px)}}
-@media(min-width:600px) and (min-height:560px){#steer{width:270px;height:136px}#gas{width:102px;height:158px}#brk{right:calc(var(--r) + 114px);width:84px;height:110px}
+@container (max-width:560px){.touching #speed{left:var(--l);transform:none;bottom:calc(var(--b) + 122px)}}
+@container (min-width:600px) and (min-height:560px){#steer{width:270px;height:136px}#gas{width:102px;height:158px}#brk{right:calc(var(--r) + 114px);width:84px;height:110px}
   #place .num{font-size:84px}#speed .num{font-size:96px}#clock{font-size:40px}
-  .pedal#boost{width:102px;height:78px;bottom:calc(var(--b) + 170px)}#map{top:calc(var(--t) + 92px)}#route{width:112px;height:min(236px,30vh)}#near{width:112px;height:min(128px,17vh)}}
-@media(min-width:561px) and (max-width:780px) and (min-height:560px){.touching #speed{left:var(--l);transform:none;bottom:calc(var(--b) + 148px)}}
-@media(max-height:460px){#map{flex-direction:row;top:calc(var(--t) + 66px)}#route{width:70px;height:178px}#near{width:92px;height:112px}#steer{height:96px}#gas{height:104px}#brk{height:78px}
+  .pedal#boost{width:102px;height:78px;bottom:calc(var(--b) + 170px)}#map{top:calc(var(--t) + 92px)}#route{width:112px;height:min(236px,30cqh)}#near{width:112px;height:min(128px,17cqh)}}
+@container (min-width:561px) and (max-width:780px) and (min-height:560px){.touching #speed{left:var(--l);transform:none;bottom:calc(var(--b) + 148px)}}
+@container (max-height:460px){#map{flex-direction:row;top:calc(var(--t) + 66px)}#route{width:70px;height:178px}#near{width:92px;height:112px}#steer{height:96px}#gas{height:104px}#brk{height:78px}
   .pedal#boost{height:58px;bottom:calc(var(--b) + 112px)}#opts{margin-bottom:8px}#times{margin-bottom:8px}#speed .num{font-size:58px}}
 
 .sheet{position:fixed;z-index:4;inset:auto 0 0 0;padding:90px var(--r) calc(var(--b) + 8px) var(--l);background:linear-gradient(#1b274000,#1b274030 14%,#1b2740d9 46%,#1b2740)}
 .sheet>div{max-width:720px;margin-inline:0 auto}
-.sheet h1{font-size:clamp(76px,19vmin,150px)}
+.sheet h1{font-size:clamp(76px,19cqmin,150px)}
 .sheet p{margin:8px 0 18px;max-width:46ch;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:52px;padding:0 26px;border-radius:14px;background:#f3f6fb24;font-weight:700;font-size:18px;display:inline-flex;align-items:center;text-decoration:none}
 .btn.go{background:var(--signal);color:#fff;padding:0 40px;font-size:21px}
-@media(max-width:480px){nav#tracks{flex-wrap:nowrap}nav#tracks a{flex:1 1 0;flex-direction:column;justify-content:center;font-size:14px;gap:4px;padding:6px 4px;text-align:center;line-height:1.1}nav#tracks i{width:min(60px,100%);height:32px;flex:none}}
-@media(max-height:460px){#tracks{margin-bottom:8px}#tracks a{min-height:44px}#tracks i{height:28px;width:42px}.sheet{padding-top:40px}.sheet>div{max-width:none}.sheet h1{font-size:64px}.sheet p{margin:4px 0 10px}}
+@container (max-width:480px){nav#tracks{flex-wrap:nowrap}nav#tracks a{flex:1 1 0;flex-direction:column;justify-content:center;font-size:14px;gap:4px;padding:6px 4px;text-align:center;line-height:1.1}nav#tracks i{width:min(60px,100%);height:32px;flex:none}}
+@container (max-height:460px){#tracks{margin-bottom:8px}#tracks a{min-height:44px}#tracks i{height:28px;width:42px}.sheet{padding-top:40px}.sheet>div{max-width:none}.sheet h1{font-size:64px}.sheet p{margin:4px 0 10px}}
 #tracks{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 #tracks a{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 16px 5px 6px;padding-inline:6px 16px;border-radius:14px;background:#f3f6fb1c;border:2px solid transparent;color:inherit;font-weight:700;font-size:17px;text-decoration:none}
 #tracks a[aria-current]{border-color:var(--snow);background:#f3f6fb30}
@@ -79,7 +79,7 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
 #times li.new{background:var(--signal);color:#fff}
 #hud #nos{display:block;width:104px;height:8px;margin:5px auto 0;border-radius:4px;background:#0b142880;overflow:hidden}#nos i{display:block;height:100%;width:calc(var(--f,0)*100%);background:#4fc3ff}.touching #hud #nos{display:none}
 #boost{right:var(--r);bottom:calc(var(--b) + 138px);width:82px;height:66px;background:linear-gradient(0deg,#1597e6 calc(var(--f,0)*100%),#1b2740c4 0);border:2px solid #9fdcff;color:#fff}
-#load{width:min(300px,70vw);height:6px;border-radius:3px;background:#f3f6fb30;overflow:hidden}
+#load{width:min(300px,70cqw);height:6px;border-radius:3px;background:#f3f6fb30;overflow:hidden}
 #load i{display:block;height:100%;width:0;background:var(--signal)}
 
 #garage{flex:1 1 100%;min-width:0}
@@ -89,17 +89,26 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
 #stat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:7px;font-size:14px;line-height:1.2}#stat b{font-size:16px}#stat span{display:inline-flex;align-items:center;gap:6px}#stat i{width:46px;height:6px;border-radius:3px;background:linear-gradient(to left,var(--snow) calc(var(--f)*100%),#f3f6fb38 0)}
 .pedal#gas.keep{box-shadow:0 0 0 3px #4fc3ff}
 .sheet{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
-@media(max-height:460px){.sheet h1{font-size:44px!important}.sheet.pick #mText,.sheet.pick #times{display:none}#mTitle{margin-bottom:8px}#kind button{height:56px;width:88px;font-size:13px}#kind svg{height:32px;width:66px}#stat{margin-top:4px}#opts{gap:6px 12px!important}}
+@container (max-height:460px){.sheet h1{font-size:44px!important}.sheet.pick #mText,.sheet.pick #times{display:none}#mTitle{margin-bottom:8px}#kind button{height:56px;width:88px;font-size:13px}#kind svg{height:32px;width:66px}#stat{margin-top:4px}#opts{gap:6px 12px!important}}
 
-#lab{position:fixed;z-index:6;top:calc(var(--t) + 54px);right:var(--r);width:min(360px,calc(100vw - var(--l) - var(--r)));max-height:calc(100% - var(--t) - var(--b) - 60px);overflow:auto;border-radius:18px;background:#1b2740f0;padding:14px;overscroll-behavior:contain}
+#lab{position:fixed;z-index:6;top:calc(var(--t) + 54px);right:var(--r);width:min(360px,calc(100cqw - var(--l) - var(--r)));max-height:calc(100% - var(--t) - var(--b) - 60px);overflow:auto;border-radius:18px;background:#1b2740f0;padding:14px;overscroll-behavior:contain}
 #lab h2{font-size:19px;margin:0 4px 8px}
 #words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #words button,#all button{min-height:46px;border-radius:11px;background:#f3f6fb14;padding:5px 11px;text-align:start;font-weight:700;font-size:15px;line-height:1.15;color:#aebbd2}
 #words button[aria-pressed=true]{background:var(--snow);color:var(--night)}
 #all{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}#all button{text-align:center;color:var(--snow);background:#f3f6fb2b}
+#vp{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0}
+.turned{--t:max(env(safe-area-inset-right),14px);--b:max(env(safe-area-inset-left),16px);--l:max(env(safe-area-inset-top),16px);--r:max(env(safe-area-inset-bottom),16px)}
+html,body,#stage,#stage *{touch-action:none}
+#stage .sheet,#stage .sheet *,#stage #lab,#stage #lab *{touch-action:pan-x pan-y}
+#turnM{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;border-radius:14px;background:#f3f6fb1c;font-weight:700}#turnM svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#turnM[hidden]{display:none}
+@container (max-height:460px){nav#tracks{flex-wrap:nowrap}nav#tracks a{font-size:15px;padding:4px 9px;gap:7px;white-space:nowrap}#turnM{min-height:44px}}
+@container (max-height:400px){#menu.pick h1{display:none}}
 </style>
 </head>
 <body>
+<div id="vp"></div><div id="stage">
 <canvas id="c" aria-label="משחק מרוץ בשלג"></canvas>
 
 <div id="hud" class="shade" hidden>
@@ -119,6 +128,7 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
   <button id="bSound" aria-label="צליל" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16 9c1.500 1.800 1.500 4.200 0 6M18.500 6.500c3 3.300 3 7.700 0 11"/></svg></button>
   <button id="bMusic" aria-label="מוזיקה" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
   <button id="bLab" aria-label="מתגי הגרפיקה" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <button id="bTurn" aria-label="מסך לרוחב" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="14" rx="2"/><path d="M14 13h5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9M15 4a6 6 0 0 1 5 5M20 9l1.500-2.500M20 9l-2.600-1.200"/></svg></button>
   <button id="bPause" aria-label="השהיה" hidden><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
 </div>
 <div id="lab" hidden><h2>מה בונה את התמונה</h2><div id="words"></div><div id="all"><button id="allOff">הכול כבוי</button><button id="allOn">הכול דלוק</button></div></div>
@@ -127,10 +137,11 @@ h1,.num,.count{font-family:Karantina,"Arial Narrow",Impact,sans-serif;font-weigh
   <h1 id="mTitle">מהיר ועצבני</h1>
   <p id="mText">מכוניות נגד ג׳יפים, ואגם קפוא באמצע. במה נוהגים?</p>
   <ol id="times" aria-label="השיאים שלך"></ol>
-  <div id="opts"><nav id="tracks" aria-label="בחירת מסלול"><a href="index.html" aria-current="page"><i class="sn"></i>יער מושלג</a><a href="italy.html"><i class="it"></i>רחובות איטליה</a><a href="desert.html"><i class="ds"></i>ים המלח</a><a href="japan.html"><i class="jp"></i>לילה ביפן</a></nav><div id="garage"><div id="kind" role="group" aria-label="בחירת רכב"></div><div id="stat" aria-live="polite"></div></div><div id="diff" role="group" aria-label="רמת קושי"></div><button id="ghost" hidden>מול הרוח שלי</button></div>
+  <div id="opts"><nav id="tracks" aria-label="בחירת מסלול"><a href="index.html" aria-current="page"><i class="sn"></i>יער מושלג</a><a href="italy.html"><i class="it"></i>רחובות איטליה</a><a href="desert.html"><i class="ds"></i>ים המלח</a><a href="japan.html"><i class="jp"></i>לילה ביפן</a></nav><div id="garage"><div id="kind" role="group" aria-label="בחירת רכב"></div><div id="stat" aria-live="polite"></div></div><div id="diff" role="group" aria-label="רמת קושי"></div><button id="turnM" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="14" rx="2"/><path d="M14 13h5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9M15 4a6 6 0 0 1 5 5M20 9l1.500-2.500M20 9l-2.600-1.200"/></svg><span id="turnT">לרוחב</span></button><button id="ghost" hidden>מול הרוח שלי</button></div>
   <div id="load" role="progressbar" aria-label="בונה מסלול"><i></i></div>
   <div class="row" id="mRow" hidden><button class="btn go" id="go">יוצאים</button><button class="btn" id="again" hidden>מההתחלה</button><a class="btn" href="../games/">כל המשחקים</a></div>
 </div></section>
+</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
 <script type="module">
@@ -885,13 +896,31 @@ $('allOff').onclick=()=>WORDS.forEach(w=>w.on&&w.flip(false));$('allOn').onclick
 
 /* ---------- size: follows every change, also when a foldable opens in the middle of a race ---------- */
 let W=1,H=1,RS=1,baseFov=50,camBack=0;
-function resize(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,Q.dpr)*RS,w=Math.max(2,Math.round(W*pr)),h=Math.max(2,Math.round(H*pr));
+function resize(){layStage();const nw=stage.clientWidth,nh=stage.clientHeight,sz=nw+"x"+nh+"x"+RS;if(sz===lastSize||!nw||!nh)return;lastSize=sz;W=nw;H=nh;const pr=Math.min(devicePixelRatio||1,Q.dpr)*RS,w=Math.max(2,Math.round(W*pr)),h=Math.max(2,Math.round(H*pr));
   renderer.setPixelRatio(1);renderer.setSize(w,h,false);const A=W/H;camera.aspect=A;
   baseFov=clamp(2*Math.atan(Math.tan(41*Math.PI/360)/A)*180/Math.PI,50,72);camBack=(1-sst(.5,1.05,A))*.9;
   const z=(t,k)=>t.setSize(Math.max(1,w/k|0),Math.max(1,h/k|0));
   for(const t of[S.scene,S.mix,S.mb])t.setSize(w,h);z(S.vel,Q.velDiv);z(S.ao,Q.aoDiv);z(S.aoB,Q.aoDiv);z(S.vol,Q.volDiv);z(S.volB,Q.volDiv);z(S.b1,4);z(S.b2,4);z(S.b3,12);z(S.b4,12);z(MR,TOUCH?2:1.5);
   pAO.uniforms.uPx.value.set(1/w,1/h);pAOB.uniforms.uPx.value.set(Q.aoDiv/w,Q.aoDiv/h);pVolB.uniforms.uPx.value.set(Q.volDiv/w,Q.volDiv/h);pBr.uniforms.uPx.value.set(1/w,1/h);pEnd.uniforms.uAs.value=A}
-addEventListener('resize',resize);visualViewport?.addEventListener('resize',resize);
+/* the stage. "turned" lays the game on its side while the phone itself stays upright, so it works with the rotation lock on.
+   If the browser zooms the page anyway, the zoom limit is set again, and until that helps the stage shrinks back by the same amount. */
+const stage=$('stage'),vp=$('vp'),VV=self.visualViewport;let wantTurn=false,turned=false,zoomed=false,lastSize='';try{wantTurn=localStorage.getItem('rally-turn')==='1'}catch(e){}
+function layStage(){const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;turned=wantTurn&&h>w;const s=VV&&VV.scale>1.02?VV.scale:1;zoomed=s>1;
+  stage.style.width=turned?h+'px':'';stage.style.height=turned?w+'px':'';
+  stage.style.transform=(zoomed?`translate(${VV.offsetLeft}px,${VV.offsetTop}px) scale(${1/s})`:'')+(turned?` translateX(${w}px) rotate(90deg)`:'')||'none';
+  document.documentElement.classList.toggle('turned',turned);for(const b of[$('bTurn'),$('turnM')])b.hidden=w>=h;$('turnT').textContent=turned?'לאורך':'לרוחב';$('bTurn').setAttribute('aria-label',turned?'מסך לאורך':'מסך לרוחב')}
+const VMETA=document.querySelector('meta[name=viewport]'),VBASE=VMETA.content;let zt=0,zn=0;
+function unzoom(){if(!VV||VV.scale<=1.02){zn=0;return}if(zn>6)return;clearTimeout(zt);zt=setTimeout(()=>{zn++;VMETA.content=VBASE.replace('maximum-scale=1','maximum-scale='+(zn%2?'1.001':'1'));layStage();unzoom()},180)}
+function relay(){layStage();resize();unzoom()}
+function turn(){wantTurn=!turned;try{localStorage.setItem('rally-turn',wantTurn?1:0)}catch(e){}drop();relay();if(!$('menu').hidden)options()}
+$('bTurn').onclick=$('turnM').onclick=turn;
+addEventListener('resize',relay);addEventListener('orientationchange',()=>{relay();setTimeout(relay,350)});VV?.addEventListener('resize',relay);VV?.addEventListener('scroll',()=>{if(zoomed)layStage()});
+/* no pinch and no double-tap zoom. Buttons outside the pedals keep their click */
+const NP={passive:false},play=e=>e.target===canvas||e.target.closest?.('#touch');
+for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),NP);
+for(const t of['touchstart','touchend'])document.addEventListener(t,e=>{if(play(e)&&e.cancelable)e.preventDefault()},NP);
+document.addEventListener('touchmove',e=>{if((play(e)||e.touches.length>1)&&e.cancelable)e.preventDefault()},NP);
+
 /* keep the frame rate: draw fewer points when the device cannot keep up */
 let fT=0,fN=0,ups=2,before=0,hold=false;
 function pace(ms){if(ms>250||hold)return;fT+=ms;if(++fN<24&&fT<700)return;const a=fT/fN;fT=fN=0;
@@ -916,7 +945,7 @@ const NSV='http://www.w3.org/2000/svg',svgEl=(n,a)=>{const e=document.createElem
 function pickList(){const box=$('kind');if(!box.childElementCount){let j=false;KINDS.forEach((K,i)=>{if(K.j&&!j){j=true;const s=document.createElement('span');s.className='sep';s.textContent='ג׳יפים';box.append(s)}
       const b=document.createElement('button'),v=svgEl('svg',{viewBox:'0 0 4.9 2.62','aria-hidden':'true'}),c=icon(K);v.append(svgEl('path',{d:c.p}));for(const[x,y,r]of c.w)v.append(svgEl('circle',{cx:x,cy:y,r:r*1.14,class:'wh'}),svgEl('circle',{cx:x,cy:y,r:r*.92}),svgEl('circle',{cx:x,cy:y,r:r*.42,class:'wh'}));b.append(v,K.n);b.dataset.k=i;
       b.onclick=()=>{setKind(i);if(state==='done'){state='menu';sheet('מהיר ועצבני',MENU,'יוצאים',false);showTimes()}options()};box.append(b)})}
-  for(const b of box.querySelectorAll('button')){const on=+b.dataset.k===myKind;b.setAttribute('aria-pressed',on);if(on&&box.clientWidth){const r=b.getBoundingClientRect(),q=box.getBoundingClientRect();if(r.left<q.left||r.right>q.right)box.scrollLeft+=r.left+r.width/2-q.left-q.width/2}}
+  for(const b of box.querySelectorAll('button')){const on=+b.dataset.k===myKind;b.setAttribute('aria-pressed',on);if(on&&box.clientWidth){const r=b.getBoundingClientRect(),q=box.getBoundingClientRect();if(turned?r.top<q.top||r.bottom>q.bottom:r.left<q.left||r.right>q.right)box.scrollLeft+=turned?r.top+r.height/2-q.top-q.height/2:r.left+r.width/2-q.left-q.width/2}}
   const K=KINDS[myKind],t=document.createElement('b');t.textContent=K.n;const s=document.createElement('span');s.textContent=K.t;const bar=(n,v)=>{const a=document.createElement('span'),i=document.createElement('i');i.style.setProperty('--f',clamp(v,.12,1).toFixed(2));a.append(n,i);return a};
   $('stat').replaceChildren(t,s,bar('האצה',(K.pw-.94)/.26),bar('אחיזה',(K.gr-.84)/.30),bar(JEEPS?'שלג וקרח':'בוסט',JEEPS?(K.ic-.7)/1.3:(K.bo-.7)/.75))}
 const cars=[];let me,state='load',T=0,raceT=0,countT=0,paused=false,finishers=0;
@@ -1055,11 +1084,11 @@ $('bSound').onclick=()=>{sndOn=!sndOn;$('bSound').setAttribute('aria-pressed',sn
 const DRIVE=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape')return pause();if(state==='race'||state==='count'){keys[e.code]=1;if(!e.repeat&&/^Shift|^KeyN$/.test(e.code))inp.tap=1;if(DRIVE.includes(e.code))e.preventDefault()}});addEventListener('keyup',e=>{keys[e.code]=0});
 const drop=()=>{for(const k in keys)keys[k]=0;inp.st=inp.gas=inp.brk=inp.tap=0;$('knob').style.transform='';for(const p of document.querySelectorAll('.pedal'))p.classList.remove('on')};addEventListener('blur',drop);
-{const s=$('steer'),k=$('knob');let id=null;const mv=e=>{const r=s.getBoundingClientRect(),m=r.width/2-38,x=clamp((e.clientX-r.left-r.width/2)/m,-1,1);inp.st=Math.sign(x)*Math.pow(Math.abs(x),1.25);k.style.transform=`translateX(${x*m}px)`};
+{const s=$('steer'),k=$('knob');let id=null;const mv=e=>{const r=s.getBoundingClientRect(),wd=s.offsetWidth,m=wd/2-38,p=turned?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,x=clamp((p-.5)*wd/m,-1,1);inp.st=Math.sign(x)*Math.pow(Math.abs(x),1.25);k.style.transform=`translateX(${x*m}px)`};
  s.addEventListener('pointerdown',e=>{id=e.pointerId;s.setPointerCapture(id);mv(e)});s.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});for(const t of['pointerup','pointercancel','lostpointercapture'])s.addEventListener(t,()=>{id=null;inp.st=0;k.style.transform=''});
  for(const[b,n]of[['gas','gas'],['brk','brk'],['boost','tap']]){const x=$(b);x.addEventListener('pointerdown',e=>{x.setPointerCapture(e.pointerId);inp[n]=1;x.classList.add('on')});
   /* the thumb can also slide up from the gas onto the boost, and back */
-  if(b==='gas')x.addEventListener('pointermove',e=>{if(inp.gas){const up=e.clientY<x.getBoundingClientRect().top-4;if(up&&!x.up)inp.tap=1;x.up=up;$('boost').classList.toggle('on',up)}});for(const t of['pointerup','pointercancel','lostpointercapture'])x.addEventListener(t,()=>{if(b!=='boost')inp[n]=0;x.classList.remove('on');if(b==='gas'){x.up=false;$('boost').classList.remove('on')}})}}
+  if(b==='gas')x.addEventListener('pointermove',e=>{if(inp.gas){const q=x.getBoundingClientRect(),up=turned?e.clientX>q.right+4:e.clientY<q.top-4;if(up&&!x.up)inp.tap=1;x.up=up;$('boost').classList.toggle('on',up)}});for(const t of['pointerup','pointercancel','lostpointercapture'])x.addEventListener(t,()=>{if(b!=='boost')inp[n]=0;x.classList.remove('on');if(b==='gas'){x.up=false;$('boost').classList.remove('on')}})}}
 for(const t of['contextmenu','gesturestart','selectstart'])addEventListener(t,e=>e.preventDefault());
 let touchUI=TOUCH;addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchUI){touchUI=true;ui()}});
 function ui(){$('menu').classList.toggle('pick',state==='menu');const play=(state==='race'||state==='count')&&!paused;$('hud').hidden=!play;$('touch').hidden=!(play&&touchUI);document.body.classList.toggle('touching',touchUI);$('menu').hidden=play;$('bPause').hidden=!play}
