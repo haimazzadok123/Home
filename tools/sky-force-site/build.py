@@ -12,5 +12,10 @@ D = 'מטוסי קרב, מסוקי תקיפה ומפציץ חמקן. 19 משימ
 s = s.replace('</head>', f'''<meta property="og:type" content="website"><meta property="og:title" content="שולטים בשמיים"><meta property="og:description" content="{D}">
 <meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 </head>''', 1)
+# visit counter (worker.js). Opening the site once with ?me=1 stops counting that browser, ?me=0 counts it again
+s = s.replace('</body>', '''<script>(()=>{const m=new URLSearchParams(location.search).get('me');try{if(m!==null){m==='0'?localStorage.removeItem('sky-me'):localStorage.setItem('sky-me','1');history.replaceState(null,'',location.pathname);alert(m==='0'?'מעכשיו הכניסות מהמכשיר הזה כן נספרות.':'סומן. הכניסות מהמכשיר הזה לא ייספרו.')}if(localStorage.getItem('sky-me'))return}catch{}
+const hit=e=>fetch('/hit?e='+e,{method:'POST',keepalive:true}).catch(()=>{});hit('open');document.getElementById('go').addEventListener('click',()=>hit('play'),{once:true})})()</script>
+</body>''', 1)
+assert "'/hit?e='" in s
 (out / 'index.html').write_text(s)
 shutil.copy(pathlib.Path(__file__).with_name('og.jpg'), out / 'og.jpg')

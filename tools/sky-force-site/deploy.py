@@ -25,7 +25,7 @@ for k in sorted(files, key=lambda k: k == 'index.html'):  # the page last, once 
     h = hashlib.sha256(files[k]).hexdigest()[:16]
     if have.get(k) == h: continue
     call('PUT', f'{A}/storage/kv/namespaces/{ns}/values/{urllib.parse.quote(k, safe="")}', *form([('value', 'f', 'application/octet-stream', files[k]), ('metadata', None, None, json.dumps({'hash': h}).encode())])); print('sent', k, len(files[k]))
-cfg = {'kv_namespaces': {'FILES': {'namespace_id': ns}}, 'compatibility_date': '2026-11-01'}
+cfg = {'analytics_engine_datasets': {'HITS': {'dataset': 'sky_force_hits'}}, 'kv_namespaces': {'FILES': {'namespace_id': ns}}, 'compatibility_date': '2026-11-01'}
 call('PATCH', f'{A}/pages/projects/{NAME}', {'deployment_configs': {'production': cfg, 'preview': cfg}})
 r = call('POST', f'{A}/pages/projects/{NAME}/deployments', *form([('manifest', None, None, b'{}'), ('branch', None, None, b'main'), ('_worker.js', '_worker.js', 'application/javascript+module', (HERE / 'worker.js').read_bytes())]))
 print('deployed', r['url'], r['latest_stage'])
