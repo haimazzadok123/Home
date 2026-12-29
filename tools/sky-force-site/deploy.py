@@ -1,7 +1,7 @@
 """Uploads the stand-alone site to Cloudflare Pages: files go to a KV store, worker.js serves them.
-Usage: CLOUDFLARE_API_TOKEN=... python3 tools/sky-force-site/deploy.py
+Usage: CLOUDFLARE_API_TOKEN=... python3 tools/sky-force-site/deploy.py [--new-key]   (--new-key replaces the link of the private page)
 (In a Claude cloud session with Cloudflare connected any dummy token works: the proxy adds the real one.)"""
-import hashlib, json, os, pathlib, subprocess, sys, tempfile, uuid, urllib.request, urllib.error, urllib.parse
+import hashlib, json, os, pathlib, secrets, subprocess, sys, tempfile, uuid, urllib.request, urllib.error, urllib.parse
 HERE = pathlib.Path(__file__).parent; NAME = 'sholtim-bashamaim'; API = 'https://api.cloudflare.com/client/v4'; TOK = os.environ.get('CLOUDFLARE_API_TOKEN', 'dummy')
 def call(method, path, body=None, ctype='application/json'):
     if isinstance(body, (dict, list)): body = json.dumps(body).encode()
@@ -25,7 +25,11 @@ for k in sorted(files, key=lambda k: k == 'index.html'):  # the page last, once 
     h = hashlib.sha256(files[k]).hexdigest()[:16]
     if have.get(k) == h: continue
     call('PUT', f'{A}/storage/kv/namespaces/{ns}/values/{urllib.parse.quote(k, safe="")}', *form([('value', 'f', 'application/octet-stream', files[k]), ('metadata', None, None, json.dumps({'hash': h}).encode())])); print('sent', k, len(files[k]))
-cfg = {'analytics_engine_datasets': {'HITS': {'dataset': 'sky_force_hits'}}, 'kv_namespaces': {'FILES': {'namespace_id': ns}}, 'compatibility_date': '2026-11-01'}
-call('PATCH', f'{A}/pages/projects/{NAME}', {'deployment_configs': {'production': cfg, 'preview': cfg}})
+call('GET', f'{A}/workers/scripts/sky-force-counter/settings')  # counter.js; it is uploaded once, see README.md
+cfg = {'analytics_engine_datasets': {'HITS': {'dataset': 'sky_force_hits'}}, 'kv_namespaces': {'FILES': {'namespace_id': ns}}, 'durable_object_namespaces': {'COUNTER': {'namespace_id': next(x['id'] for x in call('GET', A + '/workers/durable_objects/namespaces?per_page=100') if x.get('script') == 'sky-force-counter')}}, 'compatibility_date': '2026-11-01'}
+old = call('GET', f'{A}/pages/projects/{NAME}')['deployment_configs']['production'].get('env_vars') or {}
+if 'STATS_KEY' not in old or '--new-key' in sys.argv:  # the secret link: shown once, never stored here
+    key = secrets.token_urlsafe(24); cfg['env_vars'] = {'STATS_KEY': {'type': 'secret_text', 'value': key}}; print(f'private page: https://{NAME}.pages.dev/stats/{key}')
+call('PATCH', f'{A}/pages/projects/{NAME}', {'deployment_configs': {'production': cfg}})
 r = call('POST', f'{A}/pages/projects/{NAME}/deployments', *form([('manifest', None, None, b'{}'), ('branch', None, None, b'main'), ('_worker.js', '_worker.js', 'application/javascript+module', (HERE / 'worker.js').read_bytes())]))
 print('deployed', r['url'], r['latest_stage'])
