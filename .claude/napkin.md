@@ -29,7 +29,7 @@
    Do instead: run a simple bot over dozens of full games in Playwright, and check game length, idle time, out-of-bounds and max speed; also drop a ball from a grid of points with no input and flag any that stays within 30 units for over 1.5 s (the bot missed a notch at the flipper pivot).
 
 5. **[2026-12-27] 3D flight game (`public/sky-force`): the sandbox cannot reach the CDN, and terrain crashes hide in screenshots**
-   Do instead: `npm pack three@0.185.1` and serve it through a Playwright route; use `window.__sky` (`setManual`, `setAuto`, `go`, `tick`) to run whole missions with the bot at every difficulty, and read crashes as low damage with lost lives. Every new player aid makes it easier: recheck wins in air battles with a slow, imperfect player (target on hard: wins most, 16:11 with 1-2 losses; numbers are in `LV`), and measure the time to the first loss with hands off (never under 13 s).
+   Do instead: `npm pack three@0.185.1` and serve it through a Playwright route; use `window.__sky` (`setManual`, `setAuto`, `go`, `tick`) to run whole missions with the bot at every difficulty, and read crashes as low damage with lost lives. Every new player aid makes it easier: recheck wins in air battles with a slow, imperfect player (target on hard: wins most, 16:11 with 1-2 losses; numbers are in `LV`, helicopters and escape in `HV`; `__sky.BQ` makes the check pilot clumsy), and measure the time to the first loss with hands off (never under 13 s).
 6. **[2026-12-28] Sky Force land files (`public/sky-force/land`) are baked on the game's own grid**
    Do instead: after changing `G` or the grid warp, rebuild them with `tools/land/` (see its README), and publish the `land/` files to the artifact too.
 
