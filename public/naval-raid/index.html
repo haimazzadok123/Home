@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>פשיטה מהים</title>
+<meta name="claude:search" content="A 3D warship action game in Hebrew. The player picks one of six Israeli and American warships, fights enemy ships, strikes targets on the coast and lands a commando team by boat, then walks it to its goal under the ship's covering fire. Missiles are stopped by a naval iron dome, close-in guns and decoys. Day, dawn, sunset or night, in clear weather, rain, storm or fog, with four difficulty levels, nine missions and a full musical score.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B2C44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="שדה הקרב. WASD מזיז, רווח יורה, E טיל, Q נשק מיוחד, R הגנה, G הורדת כוח"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<div id="play" hidden>
+  <div id="left"><canvas id="map" aria-hidden="true"></canvas>
+    <div class="bar"><span>שריון</span><i><b id="hp"></b></i></div>
+    <div class="bar" id="hp2r" hidden><span id="hp2n">סירה</span><i><b id="hp2"></b></i></div>
+    <div class="pips"><span>כיפה</span><i id="dome"></i></div></div>
+  <div id="goal"><b id="gT"></b><span id="gS"></span><div id="boss" hidden><span id="bN"></span><i><b id="bH"></b></i></div></div>
+  <div id="top"><button class="rnd" id="bPause" aria-label="הפסקה"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg></button>
+    <button class="rnd" id="bView" aria-label="החלפת מבט"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <button id="deploy" hidden></button>
+  <div id="acts">
+    <button id="aGun" aria-label="אש"><svg viewBox="0 0 24 24"><path d="M3 14h9l1-3h8M13 14v4H4v-4M6 18v2M11 18v2"/></svg><span id="gunN">אש</span></button>
+    <button id="aMis" class="s" aria-label="טיל"><svg viewBox="0 0 24 24"><path d="M5 19l3-6 8-8q3-2 4-1t-1 4l-8 8zM8 13l-4 0 3-3 4 0M11 16l0 4 3-3 0-4"/></svg><span>טיל</span><em id="misN"></em></button>
+    <button id="aSp" class="s" aria-label="נשק מיוחד"><svg viewBox="0 0 24 24" id="spI"></svg><span id="spN"></span><u></u></button>
+    <button id="aDef" class="s" aria-label="תרמילי הטעיה"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5q0 7-7 10-7-3-7-10V6z"/></svg><span>הטעיה</span><u></u></button>
+  </div>
+</div>
+<div id="say" role="status"></div>
+
+<div id="hero"><h1>פשיטה מהים</h1>
+  <div id="ship"><button class="rnd" id="sPrev" aria-label="הספינה הקודמת"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div><b id="sN"></b><span id="sC"></span></div><button class="rnd" id="sNext" aria-label="הספינה הבאה"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div></div>
+<div class="sheet" id="menu"><div class="in">
+  <p id="sT"></p><div id="stats"></div>
+  <div id="mis" role="listbox" aria-label="משימות"></div>
+  <p id="mT"></p>
+  <div class="row"><span>רמה</span><div class="seg" id="gLv"></div></div>
+  <div class="row"><span>שעה</span><div class="seg" id="gTime"></div></div>
+  <div class="row"><span>ים</span><div class="seg" id="gWx"></div></div>
+  <div class="acts2"><button class="btn" id="bHow">איך משחקים</button><a class="btn" href="../games/">לכל המשחקים</a></div>
+  <div class="go"><button class="btn main" id="go" disabled>טוען את הים</button></div>
+</div></div>
+<div class="sheet mid" id="how" hidden><h2>איך משחקים</h2><ul>
+  <li><b>הפלגה</b>גוררים אצבע בצד שמאל של המסך, והספינה שטה לכיוון הזה. במחשב: WASD.</li>
+  <li><b>מבט וכוונת</b>גוררים בצד ימין. הכוונת ננעלת על האויב שמולכם, והקשה על אויב בוחרת בו.</li>
+  <li><b>אש</b>מחזיקים את הכפתור האדום. טילים מתבייתים לבד ומתמלאים מחדש כל הזמן.</li>
+  <li><b>הגנה</b>כיפת ברזל ימית ותותחי CIWS מיירטים לבד. אם הכיפה מתרוקנת, לחצו על ״הטעיה״ והטילים יאבדו אתכם.</li>
+  <li><b>הורדת כוח</b>מתקרבים לחוף ולוחצים ״הורדת קומנדו״. ככל שמתקרבים יותר, ההפלגה בסירה קצרה יותר והחיפוי מהספינה מהיר יותר.</li>
+  <li><b>על החוף</b>מובילים את הלוחמים אל המטרה. כפתורי האש מפעילים את תותחי הספינה על מי שיורה עליכם.</li></ul>
+  <div class="acts2"><button class="btn main" id="howX">הבנתי</button></div></div>
+<div class="sheet mid" id="pause" hidden><h2>הפסקה</h2><p id="pT"></p>
+  <div class="row"><span>שעה</span><div class="seg" id="pTime"></div></div><div class="row"><span>ים</span><div class="seg" id="pWx"></div></div>
+  <div class="row"><span>צליל</span><div class="seg" id="pSnd"></div></div>
+  <div class="acts2"><button class="btn main" id="resume">חזרה לקרב</button><button class="btn" id="retry">מההתחלה</button><button class="btn" id="quit">לתפריט</button></div></div>
+<div class="sheet mid" id="end" hidden><h2 id="eT"></h2><div id="stars"></div><p id="eP"></p><dl id="eD"></dl>
+  <div class="acts2"><button class="btn main" id="eNext"></button><button class="btn" id="eMenu">לתפריט</button></div></div>
+<noscript>צריך JavaScript כדי לשחק.</noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>

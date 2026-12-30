@@ -43,6 +43,9 @@
 9. **[2026-12-28] Submarine battle (`public/submarines`): two camera views of one 3D world, split exactly at the iPhone Duo fold**
    Do instead: test at 669x951 and 951x669 (Duo open), about 475x669 (Duo closed, estimated) and 390x760; grid, cell marks, sonar and foam are drawn inside the water shader. Drive it with `window.__sea` (`setManual`, `step`, `draw`, `think`, `applyFast`) and check how long the player waits during the enemy's turn. User's rules: missiles unlimited, jets (4 cells in a row) and sonar (6x6) five times per battle, torpedo three times and it hits everything along its line. Speed check: `drawn frame + readPixels` with a seeded Math.random, old against new, plus a pixel comparison. Each half is drawn into the corner of one fixed render target and then through a film pass, so quality steps never re-allocate; `pace` undoes a step that did not help (low power mode is held at 30). Poly Haven is blocked in the sandbox, but the official three.js repo on raw.githubusercontent.com has some of its CC0 skies.
 
+10. **[2026-12-29] Naval raid (`public/naval-raid`, plain modules: world, ships, missions, audio, game)**
+   Do instead: run whole missions with the check pilot (`window.__raid`: `setManual`, `auto`, `skill`, `god`, `begin`, `advance`, `draw`), one mission per process, and check win/loss per level; aim for normal = wins with 40-90% armour, top level = mostly losses. Also end the battle by force while the boat or the squad is out: `step` is null there and that crashed once. Bake order: `layout()` runs before `buildLand()`, so it must not use the current map.
+
 ## User Directives
 1. **[2026-12-27] No glare or flashes in games: the user could not see Galaxy Race through bloom, white screen flashes and pulsing lights**
    Do instead: no bloom, no full-screen flash, no blinking; solid colours, soft transitions, and measure brightness jumps between frames.
