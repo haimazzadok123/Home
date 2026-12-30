@@ -19,3 +19,10 @@ sampled on the same grid the game draws. Needs numpy, scipy and Pillow. Run in t
 
 - Buildings, streets, coast: (c) OpenStreetMap contributors, ODbL. Heights missing there are estimates.
 - Facades: photographs by Daniel Rosehill, "Tel Aviv Urban Photography Dataset", CC BY 4.0 (the common plaster house is drawn).
+
+## The whole country (free flight)
+
+One game metre is four real metres; the grid is even over the country and stretches to the horizon at the edges.
+In a working folder with `il.pbf` (OpenStreetMap extract): `python3 israel_osm.py`, then `mkdir -p t && python3 israel_tiles.py`, then `python3 israel.py 420`
+(420 = smallest building footprint kept, in square metres). Writes `il.json`, `il.webp`, `il.bin`. Building heights missing in OSM are estimates and are drawn
+twice as tall as the scale; the power station chimneys and their heights are from OSM.
