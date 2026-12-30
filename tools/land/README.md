@@ -10,3 +10,12 @@ sampled on the same grid the game draws. Needs numpy, scipy and Pillow. Run in t
 - Pictures: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus
   Sentinel data 2016), CC BY 4.0. Later years are non-commercial, so stay on the 2016 layer.
 - Heights: Terrain Tiles on AWS, see https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+## Real cities (Tel Aviv)
+
+`osm.py` cuts buildings, streets, parks and the coastline out of an OpenStreetMap extract (.osm.pbf, needs `osmium`) into tlv.json.
+`python3 city.py tlv.json` writes `tlv.bin` (building shapes and heights, trees) and `tlv.webp` (streets); needs shapely.
+`python3 facades.py <photos>` writes `tlvf.webp`. Run city.py before pack.py: it also writes the coastline that pack.py uses (`tlv_side.json`).
+
+- Buildings, streets, coast: (c) OpenStreetMap contributors, ODbL. Heights missing there are estimates.
+- Facades: photographs by Daniel Rosehill, "Tel Aviv Urban Photography Dataset", CC BY 4.0 (the common plaster house is drawn).

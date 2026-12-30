@@ -1,7 +1,7 @@
 /* Serves the stand-alone Sky Force site from the KV store bound as FILES, and counts visits in Analytics Engine (HITS, for stats.py)
    and in counter.js (COUNTER, for the private page).
    Only the time, event, country and device are kept. No addresses, no names, no visitor ids. */
-const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg', bin: 'application/octet-stream' };
 const NOT_FOUND = () => new Response('הדף לא נמצא', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 const counter = env => env.COUNTER.get(env.COUNTER.idFromName('site'));

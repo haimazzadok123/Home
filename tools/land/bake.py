@@ -25,7 +25,7 @@ def run(k):
     px,py=pix(k,X,Z,12);e=samp(nd.gaussian_filter(E,1.0),ox,oy,px,py)
     N=2048;v=(np.arange(N)+.5)/N*2-1;q=warp(v);TX,TZ=np.meshgrid(q,q)
     S,sx,sy=mosaic(k,'s',12,EXT);T=samp(S,sx,sy,*pix(k,TX,TZ,12))
-    S2,sx,sy=mosaic(k,'s',13,10400);T2=samp(S2,sx,sy,*pix(k,TX,TZ,13))
+    zi=14 if A[k][2]<1.5 else 13;S2,sx,sy=mosaic(k,'s',zi,10400);T2=samp(S2,sx,sy,*pix(k,TX,TZ,zi))
     m=np.clip((10100-np.maximum(abs(TX),abs(TZ)))/500,0,1)[...,None];T=T*(1-m)+T2*m
     return e,T,g
 if __name__=='__main__':

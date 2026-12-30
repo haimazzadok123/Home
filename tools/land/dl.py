@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 import numpy as np
 # lat, lon of the map centre, real metres per game metre
-A={'leb':(33.66,35.53,2.4),'syr':(35.02,36.47,2.0),'irn':(33.52,51.78,2.0),'egy':(29.70,31.27,2.0),'tur':(37.02,34.55,2.4),'irq':(32.95,44.62,2.0),'eup':(35.58,39.93,2.0),'nkr':(39.92,125.95,2.0),'isr':(32.06,34.86,2.0)}
+A={'leb':(33.66,35.53,2.4),'syr':(35.02,36.47,2.0),'irn':(33.52,51.78,2.0),'egy':(29.70,31.27,2.0),'tur':(37.02,34.55,2.4),'irq':(32.95,44.62,2.0),'eup':(35.58,39.93,2.0),'nkr':(39.92,125.95,2.0),'isr':(32.075,34.8105,1.0)}
 EXT=22500
 def px(lat,lon,z):
     n=256*2**z;return (lon+180)/360*n,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
@@ -20,7 +20,7 @@ def get(u,f):
 if __name__=='__main__':
     J=[]
     for k in sys.argv[1:]:
-        for kind,z,r in(('h',12,EXT),('s',12,EXT),('s',13,10400)):
+        for kind,z,r in(('h',12,EXT),('s',12,EXT),('s',14 if A[k][2]<1.5 else 13,10400)):
             x0,y0,x1,y1=box(k,r,z)
             for x in range(x0,x1+1):
                 for y in range(y0,y1+1):

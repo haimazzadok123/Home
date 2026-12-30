@@ -14,7 +14,11 @@ def run(k):
     L=T@np.array([.3,.59,.11],np.float32);t2=nd.zoom(T,((G+1)/2048,(G+1)/2048,1),order=1);l2=t2@np.array([.3,.59,.11])
     h=(e-base)*vf
     if sea:
-        water=(t2[...,2]>t2[...,0]+12)&(e<12);water=nd.binary_opening(water,iterations=1);h=np.where(water,-18.,np.maximum(h,3.))
+        water=(t2[...,2]>t2[...,0]+12)&(e<12);water=nd.binary_opening(water,iterations=1);
+        if k=='isr' and os.path.exists('tlv_side.json'):   # the true coastline of the city, from OpenStreetMap
+            from PIL import ImageDraw
+            q=json.load(open('tlv_side.json'))['sea'];I=Image.new('L',(2000,2000));ImageDraw.Draw(I).polygon([((x+10000)/10,(z+10000)/10) for x,z in q],fill=255);I=np.asarray(I)>0;X,Z=np.meshgrid(g,g);loc=(abs(X)<9000)&(abs(Z)<6800);v=I[np.clip((Z+10000)/10,0,1999).astype(int),np.clip((X+10000)/10,0,1999).astype(int)];water=np.where(loc,v,water)
+        h=np.where(water,-18.,np.maximum(h,3.))
     if not sea: h=np.maximum(h,3.)
     if k=='egy':   # the Nile: found in the full picture, then cut to the water level
         rv=ss(4,14,T[...,2]-T[...,0])*ss(4,14,T[...,1]-T[...,0])*(1-ss(95,125,L))*ss(-14,-4,T[...,2]-T[...,1]);w=nd.zoom(nd.gaussian_filter(rv,2.2),(G+1)/2048,order=1)[:G+1,:G+1]
