@@ -26,3 +26,8 @@ One game metre is four real metres; the grid is even over the country and stretc
 In a working folder with `il.pbf` (OpenStreetMap extract): `python3 israel_osm.py`, then `mkdir -p t && python3 israel_tiles.py`, then `python3 israel.py 420`
 (420 = smallest building footprint kept, in square metres). Writes `il.json`, `il.webp`, `il.bin`. Building heights missing in OSM are estimates and are drawn
 twice as tall as the scale; the power station chimneys and their heights are from OSM.
+
+## Towns in the other regions
+
+`towns.py <region> <country.osm.pbf> <smallest footprint>` then `towns_pack.py <region> <folder> <most buildings>` write `<region>.bin`: real buildings as boxes,
+1.6 times life size, none near a target, a runway or a road of a mission (`sites.json`, collected from the running game). They are scenery, never targets.
