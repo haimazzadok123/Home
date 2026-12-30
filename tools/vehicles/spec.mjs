@@ -1,0 +1,21 @@
+// which model becomes what. uid: Objaverse id; L: real length in metres; flip: nose points the other way; tri: triangle budget; cell: place in the 4x4 texture sheet
+export const SPEC=[
+ {n:'pick',id:'bc5604e0',L:4.9,tri:8500,cell:0},
+ {n:'uaz',flip:1,id:'09016f12',L:4.1,tri:7500,cell:1},
+ {n:'ural',id:'f953c51a',L:7.4,tri:7000,cell:2},
+ {n:'kamaz',id:'e86a62f4',L:7.4,tri:9000,cell:3},
+ {n:'flat',id:'e86a62f4',L:7.4,tri:8000,cell:3,drop:['Bed_Top']},
+ {n:'scud',id:'7d6901a3',L:13.4,tri:11000,cell:4,drop:['lambert10_MissileBody','lambert11_Missile_Red'],ref:1,plain:{lambert_BlackRubber:[.02,.02,.02],lambert12_CleanBlackRubber:[.03,.03,.03]}},
+ {n:'missile',id:'7d6901a3',L:13.4,tri:1200,cell:4,keep:['lambert10_MissileBody','lambert11_Missile_Red'],ref:1},
+ {n:'buk',flip:1,id:'7663f9fc',L:9.3,tri:13000,cell:5},
+ {n:'btr',flip:1,id:'004c8509',L:7.6,tri:6000,cell:6},
+ {n:'gun',id:'ae14b1a6',L:3.6,tri:6000,cell:7,tint:.55},
+ {n:'sedan',flip:1,id:'eea27638',L:4.4,tri:7000,cell:8,color:{body:[.72,.71,.68]},solid:['glass','interior_void','headlights_glass']},
+ {n:'tanks',id:'bd3ac970',L:34,tri:8000,cell:9,grid:1},
+ {n:'house1',id:'86153c62',L:0,tri:900,cell:10,keep:['House_01'],part:0},
+ {n:'house2',id:'86153c62',L:0,tri:900,cell:10,keep:['House_02'],part:1},
+ {n:'house3',id:'86153c62',L:0,tri:900,cell:10,keep:['House_03'],part:2},
+ {n:'shed',id:'08a4f422',L:40,tri:1100,cell:11,drop:['wire_027177148']},
+ {n:'t62',flip:1,id:'94c11ddf',L:9.3,tri:10000,cell:-1,flat:1,color:{M_96_96_96:[.13,.12,.10],Beige_1:[.40,.33,.21]}},
+ {n:'radar',id:'12d2dea1',L:0,tri:8000,cell:-1,flat:1,H:24,color:{'*':[.27,.29,.20]}},
+ {n:'boat',flip:1,id:'0177025d',L:8.5,tri:9000,cell:-1,flat:1,color:{'*':[.20,.24,.27]}}];
