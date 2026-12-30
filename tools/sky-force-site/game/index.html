@@ -131,6 +131,12 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12p
 <div class="sheet" id="pause" hidden><div class="panel"><h1>הפסקה</h1><div class="row"><button class="btn go" id="resume">ממשיכים</button><button class="btn" id="restart">מההתחלה</button><button class="btn" id="toMenu">תפריט</button></div></div></div>
 <div class="sheet" id="end" hidden><div class="panel"><div id="stars"></div><h1 id="eT"></h1><p id="eP" style="margin:4px 0 0"></p><dl id="eD"></dl><div class="row"><button class="btn go" id="again">עוד פעם</button><button class="btn" id="eMenu">משימה אחרת</button><a class="btn" href="../games/">כל המשחקים</a></div></div></div>
 
+<script>
+/* never leave the player in front of a dead "loading" button: forget the saved choice and try once more, then offer a refresh */
+(()=>{let up=false;const stuck=slow=>{if(up||window.__sky)return;up=true;let again=false;try{again=slow!==1&&!sessionStorage.getItem('sky-retry');sessionStorage.setItem('sky-retry','1');for(const k of['jet','mission','missionH','missionB','missionG','missionU','missionF','level','tier','radio'])localStorage.removeItem('sky-force-'+k)}catch(e){}if(again){location.reload();return}const g=document.getElementById('go');g.disabled=false;g.textContent='לא נטען. לנסות שוב';g.onclick=()=>location.reload()};
+addEventListener('error',e=>{if(!window.__sky&&(e.error||e.target&&e.target.type==='module'))stuck()},true);setTimeout(()=>stuck(1),45000);
+/* Safari before 16.4 */if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))document.write('<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@2.6.2/dist/es-module-shims.js"><\/script>')})()
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1181,6 +1187,7 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-lastT)/1000;lastT=n;co
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 size();toMenu();requestAnimationFrame(loop);
 /* handle for automated checks */
+try{sessionStorage.removeItem('sky-retry')}catch{}
 window.__sky={eoNext,RAD,say,LINES,ORD,orderText,voiceOf,EO,eoMove,eoPick,eoZoom,isN,get shells(){return shells},RAID,get took(){return took},HV,BQ,LV,get s(){return{state,time,me,planes,sites,misl,score,lives,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},present,setTier,CH,setChase(v){chaseBot=v;if(!v)inp.boost=false},weapon,WP,SG,makeJet,FO,sgPoint,proj,get wsel(){return wsel},ready,get esc(){return planes.filter(p=>p.esc&&p.alive).map(p=>({n:p.n,k:p.k,d:p.p.distanceTo(me.p),t:p.tgt?.n,ot:p.tgt?.tgt===me}))},REAL,loadLand,get missions(){return LIST()},get x(){return{leak,wave,aboard,hoverT,drones:drones().length,go:sites.filter(s=>s.goal).map(s=>s.alive?1:s.gone?2:0).join('')}},get pcLock(){return pcLock},get salt(){let n=0,a=landMesh.geometry.attributes.field.array,q=null,p=landMesh.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(a[i]<-.8){n++;if(abs(p[i*3])<5000&&abs(p[i*3+2])<5000)q=[p[i*3],p[i*3+2]]}return[n/a.length,q]},get tier(){return tier},pace,setState(v){state=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
 </script>
 </body>
