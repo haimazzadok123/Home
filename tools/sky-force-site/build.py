@@ -8,7 +8,7 @@ s = (out / 'index.html').read_text()
 link = '<a class="btn" href="../games/">כל המשחקים</a>'
 n = s.count('../games/'); assert s.count(link) == n and n, 'links back to the games page changed'
 s = s.replace(link, '')
-D = 'מטוסי קרב, מסוקי תקיפה ומפציץ חמקן. 19 משימות מעל שטח אמיתי, ישר מהדפדפן.'
+D = 'מטוסי קרב, מסוקים, מפציץ חמקן, AC-130 ורחפנים. 26 משימות מעל שטח אמיתי, ישר מהדפדפן.'
 s = s.replace('</head>', f'''<meta property="og:type" content="website"><meta property="og:title" content="שולטים בשמיים"><meta property="og:description" content="{D}">
 <meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 </head>''', 1)
