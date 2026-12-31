@@ -362,9 +362,9 @@ dl, dd, dt, p, h2 { margin: 0; }
 .net.has-chart .spark { display: none; }
 .spark path { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .n-facts { display: flex; gap: 8px; }
-.n-facts div { flex: 1; }
+.n-facts div { flex: 1 1 auto; }
 .n-link { font-size: 13px; color: var(--accent); align-self: flex-start; padding: 4px 0; }
-.n-facts dt { font-size: 12px; color: var(--muted); }
+.n-facts dt { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .n-facts dd { font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- radio ---------- */

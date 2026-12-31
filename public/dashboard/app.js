@@ -975,6 +975,7 @@ const SPEED_UP = 'https://speed.cloudflare.com/__up';
 const pings = [];
 let lastDown = null;
 let lastDownAt = 0;
+let slowWhenBusy = false;
 let testing = false;
 
 async function pingOnce() {
@@ -990,12 +991,13 @@ function setStatus(online) {
   $('n-status').lastElementChild.textContent = online ? (kind ? `מחובר · ${kind}` : 'מחובר') : 'אין חיבור';
 }
 
-async function samplePing() {
-  if (testing) return;
+async function samplePing(beforeTest = false) {
+  if (testing && !beforeTest) return;
   if (!navigator.onLine) { setStatus(false); return; }
   try {
     await pingOnce(); // opens the connection so the next samples measure only the round trip
     const samples = [await pingOnce(), await pingOnce(), await pingOnce()];
+    if (testing && !beforeTest) return; // a speed test began meanwhile, so these are not idle readings
     const best = Math.min(...samples);
     pings.push(best);
     if (pings.length > 80) pings.shift();
@@ -1063,6 +1065,7 @@ function renderQuality() {
   let text = '';
   if (lastDown != null && ping != null) {
     text = lastDown >= 50 && ping < 80 ? 'חיבור מצוין' : lastDown >= 15 ? 'חיבור טוב' : lastDown >= 5 ? 'חיבור בינוני' : 'חיבור חלש';
+    if (slowWhenBusy) text += ' · מאט בעומס';
     text += ` · נבדק ב־${hhmm.format(new Date(lastDownAt))}`;
   }
   $('n-quality').textContent = text;
@@ -1075,12 +1078,32 @@ function renderQuality() {
 // the automatic one is lighter to keep the data it uses down.
 const FULL_TEST = { streams: 6, seconds: 8, maxDown: 300e6, upStreams: 4, maxUp: 40e6 };
 const LIGHT_TEST = { streams: 4, seconds: 5, maxDown: 60e6, upStreams: 3, maxUp: 10e6 };
+const DOWN_WARM_UP = 1000; // connections ramp up first; count bytes only after that
 const fmtMbps = (mbps) => (mbps >= 100 ? String(Math.round(mbps)) : mbps.toFixed(1));
+
+// The response time while the download fills the line. A large gap from the idle reading is what makes
+// video calls stutter while someone else at home downloads.
+async function busyPing(signal) {
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const samples = [];
+  await wait(DOWN_WARM_UP);
+  while (!signal.aborted) {
+    try {
+      const ms = await pingOnce();
+      if (!signal.aborted) samples.push(ms); // a reply after the download ended is no longer under load
+    } catch { /* skip a lost sample */ }
+    await wait(200);
+  }
+  if (samples.length < 3) return;
+  const busy = samples.sort((a, b) => a - b)[Math.floor(samples.length / 2)];
+  $('n-busy').textContent = `${Math.round(busy)} ms`;
+  const idle = pings.at(-1);
+  slowWhenBusy = idle != null && busy - idle >= 100;
+}
 
 async function downloadTest({ streams, seconds, maxDown }) {
   const ctrl = new AbortController();
   const start = performance.now();
-  const WARM_UP = 1000; // connections ramp up first; count bytes only after that
   let total = 0;
   let counted = 0;
   let measureFrom = 0;
@@ -1094,7 +1117,7 @@ async function downloadTest({ streams, seconds, maxDown }) {
         if (done) break;
         const now = performance.now();
         total += value.length;
-        if (now - start >= WARM_UP) {
+        if (now - start >= DOWN_WARM_UP) {
           if (!measureFrom) measureFrom = now;
           else counted += value.length;
           const secs = (now - measureFrom) / 1000;
@@ -1110,7 +1133,10 @@ async function downloadTest({ streams, seconds, maxDown }) {
       }
     }
   };
+  const busy = busyPing(ctrl.signal);
   await Promise.allSettled(Array.from({ length: streams }, stream));
+  ctrl.abort(); // also stops busyPing when every stream failed
+  await busy;
   return mbps;
 }
 
@@ -1143,6 +1169,7 @@ async function speedTest(full = false) {
   const btn = $('n-run');
   btn.disabled = true;
   btn.textContent = 'בודק…';
+  await samplePing(true); // a fresh idle reading to compare the busy one with
   try {
     const mbps = await downloadTest(plan);
     if (mbps) {
@@ -1403,7 +1430,7 @@ const TASKS = {
   flash: { fn: () => loadNews('flash'), every: 0.5 * MIN }, // as close to live as the free relays allow
   stocks: { fn: loadStocks, every: 2 * MIN },
   fx: { fn: loadFx, every: 180 * MIN },
-  ping: { fn: samplePing, every: 0.25 * MIN },
+  ping: { fn: () => samplePing(), every: 0.25 * MIN },
   speed: { fn: () => (settings.autoSpeed && !nightActive ? speedTest(false) : null), every: 120 * MIN }, // not at night
   sea: { fn: loadSea, every: 60 * MIN },
   version: { fn: checkVersion, every: 5 * MIN },
