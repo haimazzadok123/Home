@@ -1,7 +1,9 @@
 /* Serves the stand-alone Sky Force site from the KV store bound as FILES, and counts visits in Analytics Engine (HITS, for stats.py)
    and in counter.js (COUNTER, for the private page).
    Only the time, event, country and device are kept. No addresses, no names, no visitor ids. */
-const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg', bin: 'application/octet-stream' };
+const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', mp3: 'audio/mpeg', bin: 'application/octet-stream', js: 'text/javascript; charset=utf-8', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8' };
+/* The privacy page promises that nothing goes to other companies: the browser itself blocks any such request. */
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const NOT_FOUND = () => new Response('הדף לא נמצא', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 const counter = env => env.COUNTER.get(env.COUNTER.idFromName('site'));
@@ -25,7 +27,7 @@ async function stats(env) {
   const tile = (v, t, s) => `<div class="tile"><span>${t}</span><strong>${n(v)}</strong><small>${s}</small></div>`;
   const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(v);
   return new Response(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>הכניסות לשולטים בשמיים</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Varela+Round&display=swap" rel="stylesheet"><style>
+<style>@font-face{font-family:Fredoka;src:url(/lib/fredoka-hebrew-500-normal.woff2);unicode-range:U+0590-05FF}@font-face{font-family:Fredoka;src:url(/lib/fredoka-latin-500-normal.woff2)}
 :root{color-scheme:light dark;--bg:#F8FAFC;--card:#fff;--ink:#1E293B;--mute:#64748B;--line:#E2E8F0;--bar:#0284C7;--track:#E0F2FE;--btn:#0284C7}
 @media(prefers-color-scheme:dark){:root{--bg:#0F172A;--card:#1E293B;--ink:#F1F5F9;--mute:#A3B1C4;--line:#334155;--bar:#38A3DB;--track:#243B53;--btn:#0369A1}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Fredoka,"Varela Round",sans-serif}main{max-width:860px;margin:auto;padding:24px 16px 48px}
@@ -58,7 +60,7 @@ export default {
     const page = path === 'index.html';
     const { value, metadata } = type ? await env.FILES.getWithMetadata(path, { type: 'stream', cacheTtl: page ? 60 : 3600 }) : {};
     if (!value) return NOT_FOUND();
-    const etag = `W/"${metadata.hash}"`, headers = { 'content-type': type, etag, 'cache-control': page ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff' };
+    const etag = `W/"${metadata.hash}"`, headers = { 'content-type': type, etag, 'cache-control': page ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', ...(path.endsWith('.html') && { 'content-security-policy': CSP, 'referrer-policy': 'no-referrer', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' }) };
     if (req.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
     return new Response(req.method === 'HEAD' ? null : value, { headers });
   },

@@ -7,10 +7,13 @@
 <meta name="claude:search" content="A 3D fighter jet combat game in Hebrew. The player flies an Israeli Air Force F-35 or F-16 jet, an Apache or Cobra attack helicopter, or a B-2 Spirit stealth bomber with a fighter escort, seen from behind, by touch or keyboard, through six missions: strikes on missile launchers, air defence sites and runways in Lebanon, Syria, Iran, Egypt and Turkey, a team dogfight, and a low canyon escape under enemy radar. Helicopters have their own missions: defending Tel Aviv from a drone swarm, hunting tank columns, precise strikes between protected houses, rescuing a pilot, stopping attack boats and a helicopter duel. The land is real terrain with satellite imagery; the targets are invented. Guns, homing missiles, guided bombs, flares, ranks and three difficulty levels. An air combat game in the style of mobile jet shooters.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B3B66">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Varela+Round&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(lib/fredoka-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(lib/fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2011-206F,U+2190-22FF}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(lib/fredoka-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(lib/fredoka-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2011-206F,U+2190-22FF}
+@font-face{font-family:'Varela Round';font-display:swap;src:url(lib/varela-round-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Varela Round';font-display:swap;src:url(lib/varela-round-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2011-206F,U+2190-22FF}
 :root{color-scheme:light;--ink:#1E293B;--paper:#F8FAFC;--blue:#0284C7;--deep:#0B3B66;--sky:#BAE6FD;--hot:#D6402B;
   --t:max(env(safe-area-inset-top),12px);--b:max(env(safe-area-inset-bottom),14px);--l:max(env(safe-area-inset-left),14px);--r:max(env(safe-area-inset-right),14px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -86,7 +89,7 @@ h1{font-size:clamp(30px,8vw,46px);line-height:1.05;margin:0}
 .btn{min-height:48px;padding:0 18px;border-radius:14px;background:#E0F2FE;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
 .btn.go{background:var(--blue);color:#fff;font-size:20px;padding:0 34px}
 @media(hover:hover){.btn.go:hover{background:#0369A1}.btn:not(.go):hover{background:#BAE6FD}}
-.cred{font-size:13px;line-height:1.35;color:#475569;margin:6px 0 0}.cred a{color:#0369A1}
+.cred{font-size:13px;line-height:1.35;color:#475569;margin:6px 0 0}.cred a,.priv a{color:#0369A1}.priv{font-size:15px;line-height:1.4;margin:10px 0 0;color:#334155}.priv a{font-weight:700;white-space:nowrap}
 .keys{font-size:14px;color:#475569;margin:10px 0 0}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}dl div{background:#E0F2FE;border-radius:14px;padding:8px 10px}dt{font-size:13px;color:#475569}dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 #stars{font-size:40px;line-height:1;color:var(--blue);letter-spacing:6px}
@@ -126,24 +129,26 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12p
   <div class="row"><div class="seg" id="jets"></div></div>
   <div class="row"><button class="btn go" id="go" disabled>טוען…</button><div class="seg" id="diff"></div><button class="btn" id="rad"></button><button class="btn" id="inv"></button><a class="btn" href="../games/">כל המשחקים</a></div>
   <p class="keys" id="keys"></p>
+  <p class="priv">לא שומרים עליך שום מידע מזהה, בלי קוקיז ובלי מעקב. יוצאים מהמשחק, והכול מתאפס. <a href="privacy.html" target="_blank" rel="noopener">פרטיות ותנאי שימוש</a></p>
   <p class="cred">השטח אמיתי, מיקומי המטרות מומצאים. צילומי לוויין: <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> של EOX (מכיל נתוני Copernicus Sentinel מעובדים, 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. גבהים: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>. הבניינים בכל האזורים: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, חזיתות מתוך תמונות של <a href="https://huggingface.co/datasets/danielrosehill/Tel-Aviv-Pics">Daniel Rosehill</a> (CC BY 4.0). <a href="credits.html">יוצרי דגמי הרכבים והמבנים</a>.</p>
 </div></div>
 <div class="sheet" id="pause" hidden><div class="panel"><h1>הפסקה</h1><div class="row"><button class="btn go" id="resume">ממשיכים</button><button class="btn" id="restart">מההתחלה</button><button class="btn" id="toMenu">תפריט</button></div></div></div>
 <div class="sheet" id="end" hidden><div class="panel"><div id="stars"></div><h1 id="eT"></h1><p id="eP" style="margin:4px 0 0"></p><dl id="eD"></dl><div class="row"><button class="btn go" id="again">עוד פעם</button><button class="btn" id="eMenu">משימה אחרת</button><a class="btn" href="../games/">כל המשחקים</a></div></div></div>
 
 <script>
-/* never leave the player in front of a dead "loading" button: forget the saved choice and try once more, then offer a refresh */
-(()=>{let up=false;const stuck=slow=>{if(up||window.__sky)return;up=true;let again=false;try{again=slow!==1&&!sessionStorage.getItem('sky-retry');sessionStorage.setItem('sky-retry','1');for(const k of['jet','mission','missionH','missionB','missionG','missionU','missionF','level','tier','radio'])localStorage.removeItem('sky-force-'+k)}catch(e){}if(again){location.reload();return}const g=document.getElementById('go');g.disabled=false;g.textContent='לא נטען. לנסות שוב';g.onclick=()=>location.reload()};
+/* never leave the player in front of a dead "loading" button: try once more, then offer a refresh */
+(()=>{let up=false;const stuck=slow=>{if(up||window.__sky)return;up=true;let again=false;try{const n=performance.getEntriesByType('navigation')[0];again=slow!==1&&n&&n.type!=='reload'}catch(e){}if(again){location.reload();return}const g=document.getElementById('go');g.disabled=false;g.textContent='לא נטען. לנסות שוב';g.onclick=()=>location.reload()};
 addEventListener('error',e=>{if(!window.__sky&&(e.error||e.target&&e.target.type==='module'))stuck()},true);setTimeout(()=>stuck(1),45000);
-/* Safari before 16.4 */if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))document.write('<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@2.6.2/dist/es-module-shims.js"><\/script>')})()
+/* Safari before 16.4 */if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))document.write('<script async src="lib/es-module-shims.js"><\/script>')})()
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./lib/BufferGeometryUtils.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{PI,sin,cos,abs,min,max,hypot,sqrt,random}=Math;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)},rnd=(a=1,b)=>b===undefined?random()*a:a+random()*(b-a),wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('sky-force-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sky-force-'+k,JSON.stringify(v))}catch{}}};
+/* nothing is kept on the player's device: choices, rank and stars live only while the page is open (see privacy.html). Older versions did save, so their data is removed */
+const mem={...window.__seed},store={get:(k,d)=>mem[k]??d,set:(k,v)=>{mem[k]=v}};try{for(const k of Object.keys(localStorage))if(k.startsWith('sky-force-'))localStorage.removeItem(k)}catch{}
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* World: +y up, a jet's nose is +z, so its right wing is -x. West is +x. One unit is one metre. */
 
@@ -1340,7 +1345,6 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-lastT)/1000;lastT=n;co
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()});canvas.addEventListener('webglcontextrestored',()=>location.reload());
 size();toMenu();requestAnimationFrame(loop);
 /* handle for automated checks */
-try{sessionStorage.removeItem('sky-retry')}catch{}
 window.__sky={fin:FIN,siteMesh,SIL,get shq(){return[shq,shN]},TALK,TR,STOPS,tourGo,eoNext,RAD,say,LINES,ORD,orderText,voiceOf,EO,eoMove,eoPick,eoZoom,isN,get shells(){return shells},RAID,get took(){return took},HV,BQ,LV,get s(){return{state,time,me,planes,sites,misl,score,lives,det,detOn,stats,lock,win}},inp,start,tick,draw,cam,scene,ground,canX,setAuto(v){auto=v},setManual(v){manual=v},present,setTier,CH,setChase(v){chaseBot=v;if(!v)inp.boost=false},weapon,WP,SG,makeJet,FO,sgPoint,proj,get wsel(){return wsel},ready,get esc(){return planes.filter(p=>p.esc&&p.alive).map(p=>({n:p.n,k:p.k,d:p.p.distanceTo(me.p),t:p.tgt?.n,ot:p.tgt?.tgt===me}))},REAL,loadLand,get missions(){return LIST()},get x(){return{leak,wave,aboard,hoverT,drones:drones().length,go:sites.filter(s=>s.goal).map(s=>s.alive?1:s.gone?2:0).join('')}},get pcLock(){return pcLock},get salt(){let n=0,a=landMesh.geometry.attributes.field.array,q=null,p=landMesh.geometry.attributes.position.array;for(let i=0;i<a.length;i++)if(a[i]<-.8){n++;if(abs(p[i*3])<5000&&abs(p[i*3+2])<5000)q=[p[i*3],p[i*3+2]]}return[n/a.length,q]},get tier(){return tier},pace,setState(v){state=v},go(m,j,l){mi=m;jet=j;level=l;toMenu()},renderer};
 </script>
 </body>
