@@ -14,7 +14,7 @@ const COAT = `{vec3 an=abs(vOn);vec2 q=an.x>an.z?vOb.zy:vOb.xy;if(an.y>.8)q=vOb.
    float st=fract(sin(floor(q.x*1.7)*91.7)*4375.5);if(an.y<.5)diffuseColor.rgb*=1.-.1*step(.72,st)*smoothstep(1.,6.,vOb.y);
    if(uAH>0.){vec2 u=(vOb.xz-uAB.xy)*uAB.zw;float oc=0.;if(vOn.y>.6){vec4 m=texture2D(uAO,u);oc=m.g*smoothstep(-1.2,-.3,vOb.y-m.r*uAH);}else if(an.y<.6&&vOb.y>1.){float h=texture2D(uAO,u+normalize(vOn.xz)*.9*uAB.zw).r*uAH,d=vOb.y-h;if(h>1.)oc=.55*smoothstep(2.6,0.,d)*step(-1.5,d);}diffuseColor.rgb*=1.-oc*.62;}
    float up=smoothstep(.75,.95,vOn.y);diffuseColor.rgb*=1.-uWet*(.06+.08*up);}`;
-const SHAPE = { head: 'uniform sampler2D uNz,uAO;uniform float uWet,uAH;uniform vec3 uHor;uniform vec4 uAB;uniform mat3 normalMatrix;\n',
+const SHAPE = { head: 'uniform sampler2D uNz,uAO;uniform float uWet,uAH;uniform vec4 uAB;uniform mat3 normalMatrix;\n',
   rough: `{float up=smoothstep(.75,.95,vOn.y);vec2 q=up>.5?vOb.xz:vOb.zy+vOb.xx;float n=texture2D(uNz,q*.016).a*.65+texture2D(uNz,q*.07).a*.35;
    roughnessFactor=clamp(.66+(n-.5)*.5,.45,.9);float pud=smoothstep(.5,.6,n)*up;roughnessFactor=mix(roughnessFactor,mix(.58,.44,pud),uWet);}`,
   normal: `{vec3 an=abs(vOn);vec3 tx,ty;vec2 q;if(an.y>.8){q=vOb.xz;tx=vec3(1.,0.,0.);ty=vec3(0.,0.,1.);}else if(an.x>an.z){q=vOb.zy;tx=vec3(0.,0.,1.);ty=vec3(0.,1.,0.);}else{q=vOb.xy;tx=vec3(1.,0.,0.);ty=vec3(0.,1.,0.);}
