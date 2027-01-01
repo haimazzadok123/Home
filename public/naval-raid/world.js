@@ -123,7 +123,7 @@ export function stamp(x, z, s0, s1, life, a, vx = 0, vz = 0) { if (foam.length >
 /* ---------- water ---------- */
 const lights = [new THREE.Vector4(), new THREE.Vector4()];
 export const wU = { ...U, uDeep: { value: C('#07476E') }, uShal: { value: C('#1F8FA8') }, uChop: { value: .5 }, uFoamK: { value: .3 }, uRain: { value: 0 }, uFT: { value: foamRT.texture }, uFC: { value: new THREE.Vector2() },
-  uMT: { value: null }, uMM: { value: new THREE.Matrix4() }, uMK: { value: 0 }, uFl: { value: lights }, uSi: { value: 1 } };
+  uMT: { value: null }, uMM: { value: new THREE.Matrix4() }, uMK: { value: 0 }, uHull: { value: new THREE.Vector4() }, uHullS: { value: new THREE.Vector4(1, 1, 0, 0) }, uFl: { value: lights }, uSi: { value: 1 } };
 const waterG = (() => {
   const seg = 144, rings = 120, P = [0, 0, 0], I = [];
   for (let r = 1; r <= rings; r++) { const R = 3 * (Math.pow(1.0715, r) - 1) / .0715 * .55; for (let s = 0; s < seg; s++) { const a = s / seg * 2 * PI; P.push(cos(a) * R, 0, sin(a) * R); } }
@@ -136,8 +136,11 @@ const waterM = new THREE.ShaderMaterial({ uniforms: wU,
   vertexShader: `${WGL}varying vec3 vW;varying float vK;uniform sampler2D uTer;void main(){vec4 w=modelMatrix*vec4(position,1.);float d=length(position.xz);
    vec2 tu=(w.xz-vec2(${g4(X0)},${g4(Z0)}))/${g4(SIZE)};float bed=texture2D(uTer,tu).r*60.-50.;if(tu.x<0.||tu.x>1.||tu.y<0.||tu.y>1.)bed=-50.;
    vK=smoothstep(2600.,900.,d)*mix(.12,1.,smoothstep(-1.,-22.,bed));w.y=wav(w.xz)*vK;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader: `precision highp float;${WGL}${SKY}uniform sampler2D uTer;uniform float uFog,uCs;${AIR}varying vec3 vW;varying float vK;uniform sampler2D uFT,uMT;uniform mat4 uMM;uniform vec3 uDeep,uShal;uniform vec2 uFC;uniform vec4 uFl[2];uniform float uChop,uFoamK,uRain,uLit,uMK,uSi;
-  void main(){vec2 p=vW.xz;vec3 E=cameraPosition-vW;float D=length(E);vec3 V=E/D;float far=1./(1.+D*.0022);
+  fragmentShader: `precision highp float;${WGL}${SKY}uniform sampler2D uTer;uniform float uFog,uCs;${AIR}varying vec3 vW;varying float vK;uniform sampler2D uFT,uMT;uniform mat4 uMM;uniform vec3 uDeep,uShal;uniform vec2 uFC;uniform vec4 uFl[2],uHull,uHullS;uniform float uChop,uFoamK,uRain,uLit,uMK,uSi;
+  void main(){vec2 p=vW.xz;
+   /* no water inside the player's hull: a crest may not wash through the deck */
+   {vec2 r=p-uHull.xy;vec2 q=vec2(dot(r,uHull.zw),r.x*uHull.w-r.y*uHull.z)/uHullS.xy;if(vW.y>uHullS.z&&abs(q.x)<1.&&abs(q.y)<1.-.6*pow(max(q.x,0.),3.))discard;}
+   vec3 E=cameraPosition-vW;float D=length(E);vec3 V=E/D;float far=1./(1.+D*.0022);
    vec4 a=texture2D(uN,p*.0052+uT*vec2(.004,.003)),b=texture2D(uN,p.yx*.017+uT*vec2(-.011,.009)),c=texture2D(uN,p*.052+uT*vec2(.021,-.024));
    vec2 rip=((a.rg-.5)*.5+(b.rg-.5)*.62+(c.rg-.5)*.5)*uChop*far;
    if(uRain>.01&&D<260.){vec2 g=p*.42,i=floor(g);vec3 h=fract(sin(vec3(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3)),dot(i,vec2(419.2,371.9))))*43758.5);float k=fract(uT*1.4+h.z);vec2 q=fract(g)-.3-.4*h.xy;float r=length(q);float w=(1.-smoothstep(.0,.07,abs(r-k*.34)))*(1.-k)*step(h.y,uRain);rip+=normalize(q+1e-4)*w*.45*far;}
@@ -161,6 +164,7 @@ const waterM = new THREE.ShaderMaterial({ uniforms: wU,
    vec2 fu=(p-uFC)/${g4(FS)};if(abs(fu.x)<.5&&abs(fu.y)<.5){float w=texture2D(uFT,vec2(fu.x+.5,.5-fu.y)).r*smoothstep(.5,.44,max(abs(fu.x),abs(fu.y)));fo+=smoothstep(.06,.75,w*(.55+n*.95))*.95;}
    vec3 fc=(uHor*.55+uSunC*.3*uSi+.12)*mix(.75,1.,uLit)*mix(.9,1.1,n);fc*=mix(.72,1.,sd);col=mix(col,fc,clamp(fo,0.,.92));
    fc=air(col,vW);gl_FragColor=vec4(fc,1.);}` });
+export const dry = o => { wU.uHull.value.set(o.x, o.z, sin(o.h), cos(o.h)); wU.uHullS.value.set(o.L * .47, o.B * .4, (o.y || 0) + o.ves.H.D * o.ves.s * .6, 0); };
 export const water = new THREE.Mesh(waterG, waterM); water.frustumCulled = false; scene.add(water);
 
 /* ---------- rain ---------- */

@@ -16,14 +16,14 @@ const COAT = `{vec3 an=abs(vOn);vec2 q=an.x>an.z?vOb.zy:vOb.xy;if(an.y>.8)q=vOb.
    float up=smoothstep(.75,.95,vOn.y);diffuseColor.rgb*=1.-uWet*(.06+.08*up);}`;
 const SHAPE = { head: 'uniform sampler2D uNz,uAO;uniform float uWet,uAH;uniform vec4 uAB;uniform mat3 normalMatrix;\n',
   rough: `{float up=smoothstep(.75,.95,vOn.y);vec2 q=up>.5?vOb.xz:vOb.zy+vOb.xx;float n=texture2D(uNz,q*.016).a*.65+texture2D(uNz,q*.07).a*.35;
-   roughnessFactor=clamp(.66+(n-.5)*.5,.45,.9);float pud=smoothstep(.5,.6,n)*up;roughnessFactor=mix(roughnessFactor,mix(.58,.44,pud),uWet);}`,
+   roughnessFactor=clamp(.66+(n-.5)*.5,.45,.9);float pud=smoothstep(.5,.6,n)*up;roughnessFactor=mix(roughnessFactor,mix(.56,.48,pud),uWet);}`,
   normal: `{vec3 an=abs(vOn);vec3 tx,ty;vec2 q;if(an.y>.8){q=vOb.xz;tx=vec3(1.,0.,0.);ty=vec3(0.,0.,1.);}else if(an.x>an.z){q=vOb.zy;tx=vec3(0.,0.,1.);ty=vec3(0.,1.,0.);}else{q=vOb.xy;tx=vec3(1.,0.,0.);ty=vec3(0.,1.,0.);}
    vec2 w=fwidth(q);float fd=1.-smoothstep(.12,.6,max(w.x,w.y));if(fd>.01){float up=step(.8,an.y);float n=texture2D(uNz,vOb.xz*.016).a*.65+texture2D(uNz,vOb.xz*.07).a*.35;float still=1.-uWet*up*smoothstep(.5,.6,n)*.85;
    vec2 P=vec2(4.6,2.3);vec2 c=(fract(q/P)-.5)*P;vec2 e=P*.5-abs(c);vec2 b=-sign(c)*(1.-smoothstep(0.,.16,e))*.5;
    vec2 rv=(fract(q/.58)-.5)*.58;float near=1.-smoothstep(.02,.09,max(w.x,w.y));float ra=length(rv);if(min(e.x,e.y)>.2&&min(e.x,e.y)<.78)b+=rv/max(ra,.02)*(1.-smoothstep(.05,.12,ra))*.5*near;
    b+=(texture2D(uNz,q*.03).rg-.5)*.34*(1.-up*.6);normal=normalize(normal+normalMatrix*(tx*b.x+ty*b.y)*fd*still*.55);}
    /* wet decks carry a soft image of the sky, never brighter than the sky itself */
-   float u2=smoothstep(.75,.95,vOn.y)*uWet;if(u2>.01){float n=texture2D(uNz,vOb.xz*.016).a*.65+texture2D(uNz,vOb.xz*.07).a*.35;float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);totalEmissiveRadiance+=uHor*u2*(.03+.36*f)*(.3+.7*smoothstep(.47,.58,n));}}` };
+   float u2=smoothstep(.75,.95,vOn.y)*uWet;if(u2>.01){float n=texture2D(uNz,vOb.xz*.016).a*.65+texture2D(uNz,vOb.xz*.07).a*.35;float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);totalEmissiveRadiance+=uHor*u2*(.03+.36*f)*(.7+.3*smoothstep(.4,.65,n));}}` };
 const steelWith = (ao, box, h) => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .18 }), COAT, SHAPE, { uAO: { value: ao }, uAB: { value: box }, uAH: { value: h } });
 export const steel = steelWith(noAO, new THREE.Vector4(), 0);
 /* looks down on the finished model once and works out where the light is blocked */
@@ -166,7 +166,7 @@ function zumwalt() {
 function iowa() {
   const c = '#8D969B', H = hullOf({ L: 196, B: 28, D: 9.6, stern: .66, mid: .5, pw: 1.65, sheer: .55, flare: .6 }), k = new Kit(), d = H.D; putHull(k, H, c, '#8A7A60'); rails(k, H, .02, .16); rails(k, H, .84, .97);
   k.box(0, d, -4, 21, 5, 66, c, .94, .98).box(0, d + 5, 0, 15, 4.6, 48, c, .92, .96); k.box(0, d + 9.6, 15, 10, 7, 12, c, .84, .84).box(0, d + 16.6, 14.6, 7.6, 7, 8, c, .8, .8); windows(k, d + 14, 15, 9.1, 10.9, 1.4); windows(k, d + 21, 14.6, 6.8, 7.2, 1.2); k.cyl(0, d + 23.6, 14, 2.6, 9, c, 2.1, 10).box(0, d + 32.6, 14, 9, 1.8, 2.4, G2); mast(k, d + 34, 12, 11);
-  for (const z of [3, -14]) { k.cyl(0, d + 9.6, z, 4.4, 12, c, 3.7, 16, -.1).cyl(0, d + 21.4, z - 1.2, 3.8, .8, DK, 3.8, 16, -.1); } k.box(0, d + 9.6, -24, 6, 9, 6, c, .7, .7).cyl(0, d + 18.6, -24, 1.8, 6, c, 1.4, 10).ball(0, d + 25.6, -24, 1.9, WH); mast(k, d + 21, -8, 12);
+  for (const z of [3, -14]) { k.cyl(0, d + 9.6, z, 4.4, 12, c, 3.7, 16, -.1).cyl(0, d + 21.4, z - 1.2, 3.8, .8, DK, 3.8, 16, -.1); } k.box(0, d + 9.6, -24, 6, 9, 6, c, .7, .7).cyl(0, d + 18.6, -24, 1.8, 6, c, 1.4, 10).ball(0, d + 25.6, -24, 1.9, WH); k.cyl(0, d + 9.6, -5.5, 1.3, 12, c, .9, 8); mast(k, d + 21.4, -5.5, 12);
   for (const s of [1, -1]) { for (let i = 0; i < 4; i++) { const z = 17 - i * 11.4; k.box(s * 10.4, d + 5, z, 4.4, 2.6, 5, c, .8, .8); for (const e of [.7, -.7]) k.cyl(s * 11.8, d + 6.4, z + e, .26, 6, DK, .2, 6, 0, -s * 1.45); } boatRack(k, s * 9, d + 5, -35); for (let i = 0; i < 3; i++) k.box(s * 5.5, d + 9.6, -30 + i * 3, 3, 2, 2.2, GL); }
   crew(k, H, [[.05, .5], [.07, -.5], [.09, .7], [.88, .4], [.86, -.5]]); pad(k, d, -84, 6.5);
   return make(k, H, [mountGun('iowa', 0, H.deck(.79) + 1.2, 56, 0), mountGun('iowa', 0, d + 7, 37.4, 0), mountGun('iowa', 0, d + 1.2, -57, PI), mountGun('ciws', -7.6, d + 9.6, 7, PI / 2, 1), mountGun('ciws', 7.6, d + 9.6, 7, -PI / 2, 1), mountGun('ciws', -7.6, d + 9.6, -18, PI / 2, 1), mountGun('ciws', 7.6, d + 9.6, -18, -PI / 2, 1)], [0, d + 44, 11], [number(H, '61', .88)]);
