@@ -5,12 +5,39 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patch, tint, C, clamp, lerp, smooth, plain } from './world.js';
 const { PI, sin, cos, abs, min, max, floor, sqrt, pow } = Math;
 
-/* panel seams and streaks are drawn in the shader, in the vessel's own space */
-export const steel = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .18 }),
-  `{vec3 an=abs(vOn);vec2 q=an.x>an.z?vOb.zy:vOb.xy;if(an.y>.8)q=vOb.xz;vec2 w=fwidth(q);float fade=1.-smoothstep(.25,1.1,max(w.x,w.y));
+/* panel seams, streaks, rivets, dents and wet decks are drawn in the shader, in the vessel's own space.
+   Each vessel also has a small map seen from above: r is the height of its top, g is how closed in that spot is. */
+const noAO = (() => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; })();
+const COAT = `{vec3 an=abs(vOn);vec2 q=an.x>an.z?vOb.zy:vOb.xy;if(an.y>.8)q=vOb.xz;vec2 w=fwidth(q);float fade=1.-smoothstep(.25,1.1,max(w.x,w.y));
    vec2 g=abs(fract(q/vec2(4.6,2.3))-.5)*vec2(4.6,2.3);float ln=1.-min(smoothstep(0.,.09+w.x,g.x),smoothstep(0.,.07+w.y,g.y));
    float gr=fract(sin(dot(floor(q/vec2(4.6,2.3)),vec2(12.98,78.23)))*43758.5);diffuseColor.rgb*=1.-fade*(ln*.085-(gr-.5)*.07);
-   float st=fract(sin(floor(q.x*1.7)*91.7)*4375.5);if(an.y<.5)diffuseColor.rgb*=1.-.1*step(.72,st)*smoothstep(1.,6.,vOb.y);}`);
+   float st=fract(sin(floor(q.x*1.7)*91.7)*4375.5);if(an.y<.5)diffuseColor.rgb*=1.-.1*step(.72,st)*smoothstep(1.,6.,vOb.y);
+   if(uAH>0.){vec2 u=(vOb.xz-uAB.xy)*uAB.zw;float oc=0.;if(vOn.y>.6){vec4 m=texture2D(uAO,u);oc=m.g*smoothstep(-1.2,-.3,vOb.y-m.r*uAH);}else if(an.y<.6&&vOb.y>1.){float h=texture2D(uAO,u+normalize(vOn.xz)*.9*uAB.zw).r*uAH,d=vOb.y-h;if(h>1.)oc=.55*smoothstep(2.6,0.,d)*step(-1.5,d);}diffuseColor.rgb*=1.-oc*.62;}
+   float up=smoothstep(.75,.95,vOn.y);diffuseColor.rgb*=1.-uWet*(.06+.08*up);}`;
+const SHAPE = { head: 'uniform sampler2D uNz,uAO;uniform float uWet,uAH;uniform vec3 uHor;uniform vec4 uAB;uniform mat3 normalMatrix;\n',
+  rough: `{float up=smoothstep(.75,.95,vOn.y);vec2 q=up>.5?vOb.xz:vOb.zy+vOb.xx;float n=texture2D(uNz,q*.016).a*.65+texture2D(uNz,q*.07).a*.35;
+   roughnessFactor=clamp(.66+(n-.5)*.5,.45,.9);float pud=smoothstep(.5,.6,n)*up;roughnessFactor=mix(roughnessFactor,mix(.58,.44,pud),uWet);}`,
+  normal: `{vec3 an=abs(vOn);vec3 tx,ty;vec2 q;if(an.y>.8){q=vOb.xz;tx=vec3(1.,0.,0.);ty=vec3(0.,0.,1.);}else if(an.x>an.z){q=vOb.zy;tx=vec3(0.,0.,1.);ty=vec3(0.,1.,0.);}else{q=vOb.xy;tx=vec3(1.,0.,0.);ty=vec3(0.,1.,0.);}
+   vec2 w=fwidth(q);float fd=1.-smoothstep(.12,.6,max(w.x,w.y));if(fd>.01){float up=step(.8,an.y);float n=texture2D(uNz,vOb.xz*.016).a*.65+texture2D(uNz,vOb.xz*.07).a*.35;float still=1.-uWet*up*smoothstep(.5,.6,n)*.85;
+   vec2 P=vec2(4.6,2.3);vec2 c=(fract(q/P)-.5)*P;vec2 e=P*.5-abs(c);vec2 b=-sign(c)*(1.-smoothstep(0.,.16,e))*.5;
+   vec2 rv=(fract(q/.58)-.5)*.58;float near=1.-smoothstep(.02,.09,max(w.x,w.y));float ra=length(rv);if(min(e.x,e.y)>.2&&min(e.x,e.y)<.78)b+=rv/max(ra,.02)*(1.-smoothstep(.05,.12,ra))*.5*near;
+   b+=(texture2D(uNz,q*.03).rg-.5)*.34*(1.-up*.6);normal=normalize(normal+normalMatrix*(tx*b.x+ty*b.y)*fd*still*.55);}
+   /* wet decks carry a soft image of the sky, never brighter than the sky itself */
+   float u2=smoothstep(.75,.95,vOn.y)*uWet;if(u2>.01){float n=texture2D(uNz,vOb.xz*.016).a*.65+texture2D(uNz,vOb.xz*.07).a*.35;float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);totalEmissiveRadiance+=uHor*u2*(.03+.36*f)*(.3+.7*smoothstep(.47,.58,n));}}` };
+const steelWith = (ao, box, h) => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .18 }), COAT, SHAPE, { uAO: { value: ao }, uAB: { value: box }, uAH: { value: h } });
+export const steel = steelWith(noAO, new THREE.Vector4(), 0);
+/* looks down on the finished model once and works out where the light is blocked */
+function shaded(geom, turrets) {
+  geom.computeBoundingBox(); const b = geom.boundingBox, S = .6, M = 3, x0 = b.min.x - M, z0 = b.min.z - M, W = Math.ceil((b.max.x - b.min.x + 2 * M) / S), D = Math.ceil((b.max.z - b.min.z + 2 * M) / S), top = b.max.y, h = new Float32Array(W * D), p = geom.attributes.position.array;
+  for (let i = 0; i < p.length; i += 9) { const ax = (p[i] - x0) / S - .5, ay = p[i + 1], az = (p[i + 2] - z0) / S - .5, bx = (p[i + 3] - x0) / S - .5, by = p[i + 4], bz = (p[i + 5] - z0) / S - .5, cx = (p[i + 6] - x0) / S - .5, cy = p[i + 7], cz = (p[i + 8] - z0) / S - .5, dt = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (abs(dt) < 1e-6) continue;
+    for (let z = max(0, Math.ceil(min(az, bz, cz))); z <= min(D - 1, max(az, bz, cz)); z++) for (let x = max(0, Math.ceil(min(ax, bx, cx))); x <= min(W - 1, max(ax, bx, cx)); x++) { const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / dt, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / dt; if (u < -.001 || v < -.001 || u + v > 1.001) continue; const y = u * ay + v * by + (1 - u - v) * cy, k = x + z * W; if (y > h[k]) h[k] = y; } }
+  const R = []; for (let i = 0; i < 20; i++) { const r = 1 + i % 4 * 1.25, a = i * 2.4; R.push([Math.round(cos(a) * r / S), Math.round(sin(a) * r / S), r]); }
+  const d = new Uint8Array(W * D * 4); for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const k = x + z * W, y = h[k]; let o = 0; for (const [i, j, r] of R) { const X = x + i, Z = z + j; if (X >= 0 && Z >= 0 && X < W && Z < D) o += clamp((h[X + Z * W] - y - .25) / (r * 1.1)); }
+    o = min(1, o / 20 * 1.7); for (const t of turrets) { const r = { iowa: 9, foe3: 8, ags: 5.5 }[t.t] || (t.small ? 1.7 : 3.4), q = t.g.position; if (abs(y - q.y) < 2.5) { const e = Math.hypot(x0 + (x + .5) * S - q.x, z0 + (z + .5) * S - q.z); o = max(o, .85 * (1 - smooth(r * .7, r * 1.5, e))); } }
+    d[k * 4] = clamp(y / top) * 255; d[k * 4 + 1] = o * 255; d[k * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, W, D); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return steelWith(t, new THREE.Vector4(x0, z0, 1 / (W * S), 1 / (D * S)), top);
+}
 export const dark = new THREE.MeshBasicMaterial({ color: '#111820' });
 
 /* ---------- a small kit of parts ---------- */
@@ -172,9 +199,9 @@ const cache = {};
 export function vessel(id) {
   const my = FLEET.find(f => f.id === id), root = new THREE.Group();
   let c = cache[id];
-  if (my) { const o = c || (cache[id] = my.build()); o.geom ||= o.k.geo(); const m = new THREE.Mesh(o.geom, steel); m.castShadow = m.receiveShadow = true; root.add(m); const ts = o.turrets.map(t => mountGun(t.t, t.g.position.x, t.g.position.y, t.g.position.z, t.base, t.g.scale.x)); ts.forEach(t => root.add(t.g)); const fl = flag(my.nat, .8); fl.position.set(...o.flagAt); root.add(fl); o.extra.forEach(e => root.add(e.clone())); root.scale.setScalar(my.hero); return { g: root, turrets: ts, H: o.H, flag: fl, L: o.H.L * my.hero, B: o.H.B * my.hero, s: my.hero, deckY: o.deckY, topY: o.flagAt[1] * my.hero }; }
+  if (my) { const o = c || (cache[id] = my.build()); o.geom ||= o.k.geo(); o.mat ||= shaded(o.geom, o.turrets); const m = new THREE.Mesh(o.geom, o.mat); m.castShadow = m.receiveShadow = true; root.add(m); const ts = o.turrets.map(t => mountGun(t.t, t.g.position.x, t.g.position.y, t.g.position.z, t.base, t.g.scale.x)); ts.forEach(t => root.add(t.g)); const fl = flag(my.nat, .8); fl.position.set(...o.flagAt); root.add(fl); o.extra.forEach(e => root.add(e.clone())); root.scale.setScalar(my.hero); return { g: root, turrets: ts, H: o.H, flag: fl, L: o.H.L * my.hero, B: o.H.B * my.hero, s: my.hero, deckY: o.deckY, topY: o.flagAt[1] * my.hero }; }
   const F = foeB[id]; if (!c) { const H = hullOf({ L: F.L, B: F.B, D: F.D }), k = new Kit(); putHull(k, H, F.hull || E, ED, '#5A2A22'); F.f(k, H); c = cache[id] = { geom: k.geo(), H }; }
-  const m = new THREE.Mesh(c.geom, steel); m.castShadow = true; root.add(m); const ts = F.g.map(([t, x, z, at, b, s, y]) => mountGun(t, x, y ?? c.H.deck(at), z, b, s)); ts.forEach(t => root.add(t.g)); const fl = flag('foe', id === 'boss' ? 1.6 : id === 'boat' ? .5 : .8); fl.position.set(...F.fl); root.add(fl);
+  const ts = F.g.map(([t, x, z, at, b, s, y]) => mountGun(t, x, y ?? c.H.deck(at), z, b, s)); c.mat ||= shaded(c.geom, ts); const m = new THREE.Mesh(c.geom, c.mat); m.castShadow = true; root.add(m); ts.forEach(t => root.add(t.g)); const fl = flag('foe', id === 'boss' ? 1.6 : id === 'boat' ? .5 : .8); fl.position.set(...F.fl); root.add(fl);
   return { g: root, turrets: ts, H: c.H, flag: fl, L: F.L, B: F.B, s: 1, topY: F.fl[1] };
 }
 

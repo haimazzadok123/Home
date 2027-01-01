@@ -34,7 +34,11 @@ export const env = { time: 'day', weather: 'clear', amp: 1, wind: 0, rain: 0, se
 /* dir x, dir z, wave number, height, speed */
 const WV = [[.35, .94, .031, .62, .55], [-.6, .8, .052, .36, .74], [.86, .5, .083, .2, .95], [-.2, -.98, .13, .11, 1.25]];
 export const U = { uT: { value: 0 }, uAmp: { value: 1 }, uTop: { value: C('#2F86C9') }, uHor: { value: C('#C4DEEA') }, uSunC: { value: C('#fff') }, uSun: { value: new THREE.Vector3(0, 1, 0) },
-  uFog: { value: .0002 }, uCloud: { value: .4 }, uStar: { value: 0 }, uLit: { value: 1 }, uN: { value: null }, uMir: { value: 0 } };
+  uFog: { value: .0002 }, uCloud: { value: .4 }, uStar: { value: 0 }, uLit: { value: 1 }, uN: { value: null }, uMir: { value: 0 }, uWet: { value: 0 } };
+/* picture grade: colour of the shadows, colour of the lights, saturation, contrast */
+export const grade = { lo: new THREE.Vector3(1, 1, 1), hi: new THREE.Vector3(1, 1, 1), sat: 1.1, con: 1 };
+const GRADE = { day: [[.95, 1, 1.05], [1.03, 1.01, .97], 1.14, 1.06], dawn: [[.95, .97, 1.08], [1.05, 1, .95], 1.1, 1.03], sunset: [[.97, .98, 1.06], [1.06, .99, .9], .98, 1.06], night: [[.9, .99, 1.12], [1, 1.01, 1.02], 1.02, 1.04],
+  rain: [[.99, 1.02, 1.01], [.98, 1.01, 1.02], .76, 1.02], storm: [[1.02, 1.03, .98], [.97, 1.01, 1.02], .52, 1.05], fog: [[1, 1.01, 1.02], [1, 1, 1], .88, .97] };
 const wave1 = (x, z) => { let h = 0; const t = U.uT.value; for (const w of WV) { const s = sin((x * w[0] + z * w[1]) * w[2] + t * w[4]) + 1; h += w[3] * (s * s * .5 - .75); } return h * U.uAmp.value; };
 const g4 = v => v.toFixed(4);
 const WGL = `uniform float uAmp,uT;
@@ -76,14 +80,16 @@ export const fires = [0, 1].map(() => { const l = new THREE.PointLight('#FF9A4A'
 export function glow(x, y, z, p) { const l = fires[0].userData.p <= fires[1].userData.p ? fires[0] : fires[1]; l.position.set(x, y + 12, z); l.userData.p = max(l.userData.p, p); }
 
 /* solid materials are drawn twice, once for the mirror image in the water: that pass drops what is under the surface */
-export function patch(m, extra) {
+/* extra: colour. shape: bends the normal and changes the shine. more: uniforms of this material alone */
+export function patch(m, extra, shape, more) {
   m.onBeforeCompile = s => {
-    s.uniforms.uMir = U.uMir;
+    s.uniforms.uMir = U.uMir; if (shape) { s.uniforms.uWet = U.uWet; s.uniforms.uHor = U.uHor; s.uniforms.uNz = U.uN; Object.assign(s.uniforms, more); }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;varying vec3 vOb,vOn;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 wpp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwpp=instanceMatrix*wpp;\n#endif\nvWy=(modelMatrix*wpp).y;vOb=position;vOn=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMir;varying float vWy;varying vec3 vOb,vOn;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(uMir>.5&&vWy<-.4)discard;');
+    if (shape) s.fragmentShader = shape.head + s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (shape.rough || '')).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + shape.normal);
     if (extra) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + extra);
   };
-  m.customProgramCacheKey = () => 'raid' + (extra || '');
+  m.customProgramCacheKey = () => 'raid' + (extra || '') + (shape ? shape.normal + shape.rough : '');
   return m;
 }
 
@@ -181,8 +187,9 @@ export let map = null;
 
 let land = null, cityLit = null;
 const landM = patch(new THREE.MeshLambertMaterial({ vertexColors: true }),
-  `float nz=texture2D(uNz,vOb.xz*.004).a*.35+texture2D(uNz,vOb.xz*.021).a*.4+texture2D(uNz,vOb.xz*.11).a*.4;float gr=texture2D(uNz,vOb.xz*.31).b-.5;diffuseColor.rgb*=.5+nz*.88+gr*.3;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.62,.6,.55),diffuseColor.rgb,smoothstep(-.6,2.6,vOb.y));`);
-{ const f = landM.onBeforeCompile; landM.onBeforeCompile = s => { f(s); s.uniforms.uNz = U.uN; s.fragmentShader = 'uniform sampler2D uNz;\n' + s.fragmentShader; }; }
+  `float nz=texture2D(uNz,vOb.xz*.004).a*.35+texture2D(uNz,vOb.xz*.021).a*.4+texture2D(uNz,vOb.xz*.11).a*.4;float gr=texture2D(uNz,vOb.xz*.31).b-.5;diffuseColor.rgb*=.5+nz*.88+gr*.3;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.62,.6,.55),diffuseColor.rgb,smoothstep(-.6,2.6,vOb.y));diffuseColor.rgb*=1.-uWet*.22;`,
+  /* bumps and ripples in the ground, fading with distance */
+  { head: 'uniform sampler2D uNz;uniform float uWet;\n', normal: `{float fd=1.-smoothstep(160.,520.,length(vViewPosition));if(fd>.01){vec2 g=(texture2D(uNz,vOb.xz*.021).rg-.5)*.55+(texture2D(uNz,vOb.zx*.083).rg-.5)*.6+(texture2D(uNz,vOb.xz*.27).rg-.5)*.4;normal=normalize(normal-(viewMatrix*vec4(g.x,0.,g.y,0.)).xyz*fd*1.1);}}` });
 export const plain = patch(new THREE.MeshLambertMaterial({ vertexColors: true }));
 
 /* facade texture for the towns; windows glow at night */
@@ -247,7 +254,8 @@ export function setEnv(time, weather, renderer) {
   Object.assign(env, { time, weather, amp: w.amp, wind: w.wind, rain: w.rain, see: w.see * (time === 'night' ? .86 : 1), lit: t.lit * lerp(1, .72, k), night: time === 'night' ? 1 : time === 'sunset' ? .7 : 0 });
   U.uTop.value.copy(C(t.top)).lerp(gr.clone().multiplyScalar(.62), k); U.uHor.value.copy(C(t.hor)).lerp(gr, k * (time === 'sunset' || time === 'dawn' ? .6 : .85));
   U.uSunC.value.copy(C(t.sunC)).multiplyScalar(t.lit * .9 + .1); U.uSun.value.setFromSphericalCoords(1, PI / 2 - t.el, t.az); U.uAmp.value = w.amp; U.uFog.value = w.fog * (time === 'night' ? 1.15 : 1); U.uCloud.value = w.cloud; U.uStar.value = t.star; U.uLit.value = env.lit;
-  wU.uDeep.value.copy(C(t.deep)).lerp(gr.clone().multiplyScalar(.2), k * .5); wU.uShal.value.copy(C(t.shal)).lerp(gr.clone().multiplyScalar(.45), k * .55); wU.uChop.value = w.chop; wU.uFoamK.value = w.foam; wU.uRain.value = w.rain; wU.uSi.value = w.sun;
+  wU.uDeep.value.copy(C(t.deep)).lerp(gr.clone().multiplyScalar(.2), k * .5); wU.uShal.value.copy(C(t.shal)).lerp(gr.clone().multiplyScalar(.45), k * .55); wU.uChop.value = w.chop; wU.uFoamK.value = w.foam; wU.uRain.value = w.rain; wU.uSi.value = w.sun; U.uWet.value = w.rain;
+  { const a = GRADE[time], b = GRADE[weather]; grade.lo.fromArray(a[0]); grade.hi.fromArray(a[1]); grade.sat = a[2]; grade.con = a[3]; if (b) { const v = new THREE.Vector3(); grade.lo.multiply(v.fromArray(b[0])); grade.hi.multiply(v.fromArray(b[1])); grade.sat *= b[2]; grade.con *= b[3]; } }
   hemi.color.set(t.hemi); hemi.groundColor.set(t.gnd); hemi.intensity = t.hi * lerp(1, .95, k); sun.color.set(t.sunC); sun.intensity = t.si * w.sun;
   scene.fog.color.copy(U.uHor.value); scene.fog.density = U.uFog.value; rainU.uA.value = w.rain * .34; rainU.uW.value = w.wind; rainU.uCol.value.copy(U.uHor.value).lerp(C('#fff'), .35); rain.visible = w.rain > 0; lightCity();
   /* the sky lights the steel */
