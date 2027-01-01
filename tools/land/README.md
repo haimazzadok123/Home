@@ -31,3 +31,8 @@ twice as tall as the scale; the power station chimneys and their heights are fro
 
 `towns.py <region> <country.osm.pbf> <smallest footprint>` then `towns_pack.py <region> <folder> <most buildings>` write `<region>.bin`: real buildings as boxes,
 1.6 times life size, none near a target, a runway or a road of a mission (`sites.json`, collected from the running game). They are scenery, never targets.
+
+## Mount Hermon in the snow (`her`)
+
+Built like the others; the picture is a summer one. Snow is laid on by the game (`snowU`: land shader, `snowy()` for trees and rocks, roofs in `boxM`).
+Its buildings come from three extracts (Israel, Lebanon, Syria): run `towns.py her` on each and join the three `raw_her.npy`.
