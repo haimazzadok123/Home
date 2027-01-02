@@ -407,19 +407,21 @@ function load(i) {
   v.onplaying = () => setState(t, null);
   // currentSrc check: clearing src also fires 'error', long after we moved on
   v.onerror = () => { if (!t.hls && v.getAttribute('src')) nextSource(t); };
+  // start from the way that worked here last time (one server may hang on a home network)
+  const known = store.get('works.' + ch.id, 0);
+  if (known < t.live.tries.length) t.live.n = known;
+  t.live.first = t.live.n;
   startSource(t);
 }
 
 const nativeHls = !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
 
-// Every address is tried with hls.js first, then with the browser's own player: that one
-// also works where a server or a provider's relay does not allow scripts to read the stream.
+// All addresses with hls.js, then all with the browser's own player: that one also works
+// where a server or a provider's relay does not allow scripts to read the stream.
 function triesFor(ch) {
-  const js = window.Hls && Hls.isSupported(), out = [];
-  for (const url of [ch.url, ...(ch.alt || [])]) {
-    if (js && !ch.native) out.push({ url, native: false });
-    if (nativeHls) out.push({ url, native: true });
-  }
+  const urls = [ch.url, ...(ch.alt || [])], out = [];
+  if (window.Hls && Hls.isSupported() && !ch.native) urls.forEach(url => out.push({ url, native: false }));
+  if (nativeHls) urls.forEach(url => out.push({ url, native: true }));
   return out;
 }
 
@@ -430,7 +432,7 @@ function startSource(t) {
   const url = now.url;
   clearTimeout(t.retry);
   if (t.hls) { t.hls.destroy(); t.hls = null; }
-  L.idle = 0; L.pos = 0; L.played = false; L.nudged = false; L.waiting = false;
+  L.idle = 0; L.pos = 0; L.played = false; L.nudged = false; L.waiting = false; L.sure = false;
 
   if (!now.native) {
     v.removeAttribute('src');
@@ -467,7 +469,7 @@ function nextSource(t) {
   } else {
     L.again = false;
     L.n = (L.n + 1) % L.tries.length;
-    if (L.n === 0) {
+    if (L.n === L.first) {
       if (L.ch.fallbackEmbed) {
         t.live = null;
         t.video.removeAttribute('src'); t.video.load();
@@ -483,7 +485,8 @@ function nextSource(t) {
 }
 
 // Watchdog: a stream can freeze without any error. Check every 2 seconds that the picture moves.
-const TICK = 2, NUDGE = 8, GIVE_UP = 16;
+// A server that gives no picture at all is dropped sooner, a little later on every round.
+const TICK = 2, NUDGE = 8, GIVE_UP = 16, NO_START = 8;
 setInterval(() => {
   if (document.hidden) return;
   tiles.forEach(t => {
@@ -495,7 +498,10 @@ setInterval(() => {
       L.idle = 0; L.nudged = false;
       L.ok = (L.ok || 0) + TICK;
       L.played = true;
-      if (L.ok >= 20) { L.again = false; L.round = 0; }
+      if (L.ok >= 20 && !L.sure) {
+        L.sure = true; L.again = false; L.round = 0; L.first = L.n;
+        store.set('works.' + L.ch.id, L.n);
+      }
       if (t.el.classList.contains('loading')) setState(t, null);
       return;
     }
@@ -504,7 +510,7 @@ setInterval(() => {
     if (v.paused && (v.webkitDisplayingFullscreen || document.pictureInPictureElement === v)) { L.idle = 0; return; }
     L.idle += TICK;
     if (v.paused && v.readyState > 2) play(v);
-    if (L.idle >= GIVE_UP) { nextSource(t); return; }
+    if (L.idle >= (L.played ? GIVE_UP : Math.min(NO_START + 4 * L.round, GIVE_UP))) { nextSource(t); return; }
     if (L.idle >= NUDGE && !L.nudged) {
       L.nudged = true;
       if (L.played) setState(t, 'loading');
