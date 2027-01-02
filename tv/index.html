@@ -177,7 +177,7 @@ const CHANNELS = [
   // Keshet 12 via mako's own official embed player (no open stream exists).
   // Its sound is controlled from the player's own controls (cross-origin iframe).
   { id: 'keshet12', name: 'קשת 12',         url: '', embed: 'https://www.mako.co.il/player-embed-mako3/?vid=33ae8c620b8df810VgnVCM200000650a10acRCRD&cid=6c311f1cf23ff210VgnVCM2000002a0c10acRCRD&galleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD&isAutoplay=true&isLive=true&isHomePage=mako3&isMainTeaser=true&persistGalleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD', page: 'https://www.mako.co.il/culture-tv/articles/Article-c75a4149b6ef091027.htm' },
-  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8', page: 'https://www.kan.org.il/' },
+  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8'], page: 'https://www.kan.org.il/' },
   // Channel 13's server lets only its own site read the stream from a script (hls.js),
   // so it plays in the browser's built-in HLS player.
   { id: 'ch13',    name: 'רשת 13',          url: 'https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8', native: true, page: 'https://13tv.co.il/' },
@@ -187,11 +187,9 @@ const CHANNELS = [
     fallbackEmbed: 'https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1', alt: ['https://vod2live.univtec.com/manifest/3a2d8c0f-b192-46fe-bf19-776c38952fc1.m3u8'] },
   { id: 'knesset', name: 'ערוץ הכנסת',      url: 'https://contact.gostreaming.tv/Knesset/index.m3u8',
     note: 'בשבת ובחג ערוץ הכנסת לא משדר.' },
-  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8', page: 'https://www.kan.org.il/' },
+  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8'], page: 'https://www.kan.org.il/' },
   { id: 'ch9',     name: 'ערוץ 9',          url: 'https://contact.gostreaming.tv/Con-11/index.m3u8', page: 'https://www.9tv.co.il/' },
   { id: 'i24en',   name: 'i24NEWS English', url: 'https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8', alt: ['https://hlspackager.akamaized.net/live/DB/i24_ENGLISH/HLS/i24_ENGLISH.m3u8'], page: 'https://www.i24news.tv/en' },
-  // Its open stream was shut down (checked January 2027), so only a link is left.
-  { id: 'redbull', name: 'Red Bull TV',     url: '', page: 'https://www.redbull.com/int-en/live-events' },
 ];
 
 const store = {
@@ -202,6 +200,8 @@ const store = {
 const channels = CHANNELS;
 let count = store.get('count', 4);
 let assign = store.get('assign7', CHANNELS.map(c => c.id));
+// a saved screen whose channel was removed from the list gets one that is not on screen yet
+assign = assign.map(id => !id || CHANNELS.some(c => c.id === id) ? id : (CHANNELS.find(c => !assign.includes(c.id)) || {}).id || '');
 let audioIdx = store.get('audio', 0);
 let volume = store.get('volume', 0.8);
 
@@ -403,7 +403,7 @@ function load(i) {
   const v = t.video;
   v.muted = i !== audioIdx;
   v.volume = volume;
-  t.live = { ch, urls: [ch.url, ...(ch.alt || [])], n: 0, round: 0 };
+  t.live = { ch, tries: triesFor(ch), n: 0, round: 0 };
   v.onplaying = () => setState(t, null);
   // currentSrc check: clearing src also fires 'error', long after we moved on
   v.onerror = () => { if (!t.hls && v.getAttribute('src')) nextSource(t); };
@@ -412,14 +412,28 @@ function load(i) {
 
 const nativeHls = !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
 
+// Every address is tried with hls.js first, then with the browser's own player: that one
+// also works where a server or a provider's relay does not allow scripts to read the stream.
+function triesFor(ch) {
+  const js = window.Hls && Hls.isSupported(), out = [];
+  for (const url of [ch.url, ...(ch.alt || [])]) {
+    if (js && !ch.native) out.push({ url, native: false });
+    if (nativeHls) out.push({ url, native: true });
+  }
+  return out;
+}
+
 // Start the current address of an HLS tile from scratch.
 function startSource(t) {
-  const L = t.live, v = t.video, url = L.urls[L.n];
+  const L = t.live, v = t.video, now = L.tries[L.n];
+  if (!now) { L.waiting = true; setState(t, 'error'); return; }
+  const url = now.url;
   clearTimeout(t.retry);
   if (t.hls) { t.hls.destroy(); t.hls = null; }
   L.idle = 0; L.pos = 0; L.played = false; L.nudged = false; L.waiting = false;
 
-  if (!(L.ch.native && nativeHls) && window.Hls && Hls.isSupported()) {
+  if (!now.native) {
+    v.removeAttribute('src');
     const hls = new Hls({
       liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
       maxBufferLength: 20, backBufferLength: 10, // old video is dropped, or hours of viewing fill the memory
@@ -435,11 +449,9 @@ function startSource(t) {
     hls.on(Hls.Events.MANIFEST_PARSED, () => play(v));
     hls.loadSource(url);
     hls.attachMedia(v);
-  } else if (nativeHls) {
-    v.src = url; // Safari / iOS native HLS
-    play(v);
   } else {
-    setState(t, 'error');
+    v.src = url;
+    play(v);
   }
 }
 
@@ -454,7 +466,7 @@ function nextSource(t) {
     L.again = true;
   } else {
     L.again = false;
-    L.n = (L.n + 1) % L.urls.length;
+    L.n = (L.n + 1) % L.tries.length;
     if (L.n === 0) {
       if (L.ch.fallbackEmbed) {
         t.live = null;
