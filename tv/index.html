@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#171a22">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" integrity="sha384-9v3HcdYrO3D+OPDTjZ40RXocgE4GtXVCd3/mCS62JsM93JXgI1afJVuwjFvsu6ni" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.min.js" integrity="sha384-eIepVstlIv9sSqP0mAsB37yZCJzcs0Y9qhxne7qDj9mO6EneOgR3uvZy28Xn6XqH" crossorigin="anonymous"></script>
 <style>
   :root {
     --bg: #0d0f14;
@@ -116,6 +116,8 @@
     color: var(--muted); font-size: 14px; background: rgba(0,0,0,.6);
   }
   .tile.loading .msg.load, .tile.error .msg.err, .tile.empty .msg.none, .tile.external .msg.ext, .tile.nosrc .msg.nosrc { display: flex; }
+  .err-link { color: var(--text); }
+  .err-link:not([href]) { display: none; }
   .ext-link { color: #fff; background: var(--accent); padding: 7px 14px; border-radius: 6px; text-decoration: none; }
 
 
@@ -169,21 +171,27 @@ h1 .logo { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-inline-
 <script>
 // Fixed channel list: official, free-to-air broadcaster streams only.
 // A url is an HLS (.m3u8) address, a YouTube live link, or a YouTube channel ID (UC...).
+// alt: backup HLS addresses, tried in order when url fails or freezes.
+// page: the broadcaster's own site, offered when nothing plays.
 const CHANNELS = [
   // Keshet 12 via mako's own official embed player (no open stream exists).
   // Its sound is controlled from the player's own controls (cross-origin iframe).
   { id: 'keshet12', name: 'קשת 12',         url: '', embed: 'https://www.mako.co.il/player-embed-mako3/?vid=33ae8c620b8df810VgnVCM200000650a10acRCRD&cid=6c311f1cf23ff210VgnVCM2000002a0c10acRCRD&galleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD&isAutoplay=true&isLive=true&isHomePage=mako3&isMainTeaser=true&persistGalleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD', page: 'https://www.mako.co.il/culture-tv/articles/Article-c75a4149b6ef091027.htm' },
-  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8' },
-  { id: 'ch13',    name: 'רשת 13',          url: 'https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8' },
-  { id: 'i24he',   name: 'i24NEWS עברית',   url: 'https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8' },
+  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8', page: 'https://www.kan.org.il/' },
+  // Channel 13's server lets only its own site read the stream from a script (hls.js),
+  // so it plays in the browser's built-in HLS player.
+  { id: 'ch13',    name: 'רשת 13',          url: 'https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8', native: true, page: 'https://13tv.co.il/' },
+  { id: 'i24he',   name: 'i24NEWS עברית',   url: 'https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8', page: 'https://www.i24news.tv/he' },
   // Channel 16: direct stream first; if it fails, the channel's official web player.
-  { id: 'ch16',    name: 'ערוץ 16',          url: 'https://ch16israel-cdn.encoders.immergo.tv/2/streamPlaylist.m3u8',
-    fallbackEmbed: 'https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1' },
-  { id: 'redbull', name: 'Red Bull TV',     url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
-  { id: 'knesset', name: 'ערוץ הכנסת',      url: 'https://contact.gostreaming.tv/Knesset/myStream/playlist.m3u8' },
-  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8' },
-  { id: 'ch9',     name: 'ערוץ 9',          url: 'https://contact.gostreaming.tv/Con-11/index.m3u8' },
-  { id: 'i24en',   name: 'i24NEWS English', url: 'https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8' },
+  { id: 'ch16',    name: 'ערוץ 16',          url: 'https://ch16israel-cdn.encoders.immergo.tv/master.m3u8',
+    fallbackEmbed: 'https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1', alt: ['https://vod2live.univtec.com/manifest/3a2d8c0f-b192-46fe-bf19-776c38952fc1.m3u8'] },
+  { id: 'knesset', name: 'ערוץ הכנסת',      url: 'https://contact.gostreaming.tv/Knesset/index.m3u8',
+    note: 'בשבת ובחג ערוץ הכנסת לא משדר.' },
+  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8', page: 'https://www.kan.org.il/' },
+  { id: 'ch9',     name: 'ערוץ 9',          url: 'https://contact.gostreaming.tv/Con-11/index.m3u8', page: 'https://www.9tv.co.il/' },
+  { id: 'i24en',   name: 'i24NEWS English', url: 'https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8', alt: ['https://hlspackager.akamaized.net/live/DB/i24_ENGLISH/HLS/i24_ENGLISH.m3u8'], page: 'https://www.i24news.tv/en' },
+  // Its open stream was shut down (checked January 2027), so only a link is left.
+  { id: 'redbull', name: 'Red Bull TV',     url: '', page: 'https://www.redbull.com/int-en/live-events' },
 ];
 
 const store = {
@@ -299,7 +307,7 @@ function buildGrid() {
       <div class="yt-shield"></div>
       <div class="badge"></div>
       <div class="msg load">טוען…</div>
-      <div class="msg err"><span>השידור לא זמין כרגע</span><button class="retry">נסה שוב</button></div>
+      <div class="msg err"><span>השידור לא זמין כרגע. מנסים שוב לבד.</span><span class="note"></span><button class="retry">נסה עכשיו</button><a class="err-link" target="_blank" rel="noopener">פתיחה באתר הערוץ ↗</a></div>
       <div class="msg none">בחרו ערוץ מהרשימה</div>
       <div class="msg nosrc"><span>השידור לא זמין כרגע</span></div>
       <div class="msg ext"><span class="ext-text"></span><a class="ext-link" target="_blank" rel="noopener">▶ פתח שידור חי</a></div>
@@ -320,6 +328,7 @@ function buildGrid() {
     });
     el.querySelector('.fs').addEventListener('click', e => { e.stopPropagation(); fullscreen(i); });
     el.querySelector('.retry').addEventListener('click', e => { e.stopPropagation(); load(i); });
+    el.querySelector('.err-link').addEventListener('click', e => e.stopPropagation());
     el.addEventListener('click', () => setAudio(i));
     el.addEventListener('dblclick', () => fullscreen(i));
     load(i);
@@ -336,6 +345,8 @@ function fillSelect(sel, value) {
 
 function destroyTile(t) {
   t.token = (t.token || 0) + 1;
+  clearTimeout(t.retry);
+  t.live = null;
   if (t.hls) { t.hls.destroy(); t.hls = null; }
   if (t.yt) { try { t.yt.destroy(); } catch {} t.yt = null; }
   t.el.classList.remove('yt', 'embed');
@@ -373,7 +384,7 @@ function load(i) {
   t.badge.textContent = ch ? ch.name : '';
   if (!ch) { setState(t, 'empty'); return; }
   if (ch.embed) { showEmbed(t, ch, ch.embed); return; }
-  if (!ch.url && ch.page) {
+  if ((!ch.url || (ch.native && !nativeHls)) && ch.page) {
     t.el.querySelector('.ext-text').textContent = `${ch.name} משדר בשידור חי רק בנגן הרשמי שלו`;
     const a = t.el.querySelector('.ext-link');
     a.href = ch.page;
@@ -386,41 +397,134 @@ function load(i) {
   setState(t, 'loading');
   if (src.type === 'yt') { loadYouTube(i, src); return; }
 
+  const link = t.el.querySelector('.err-link');
+  if (ch.page) link.href = ch.page; else link.removeAttribute('href');
+  t.el.querySelector('.note').textContent = ch.note || '';
   const v = t.video;
-  const token = t.token;
-  const fail = () => {
-    if (t.token !== token) return; // tile was reloaded meanwhile
-    if (ch.fallbackEmbed) {
-      if (t.hls) { t.hls.destroy(); t.hls = null; }
-      v.removeAttribute('src'); v.load();
-      showEmbed(t, ch, ch.fallbackEmbed);
-    } else setState(t, 'error');
-  };
   v.muted = i !== audioIdx;
   v.volume = volume;
+  t.live = { ch, urls: [ch.url, ...(ch.alt || [])], n: 0, round: 0 };
   v.onplaying = () => setState(t, null);
-  v.onerror = fail;
+  // currentSrc check: clearing src also fires 'error', long after we moved on
+  v.onerror = () => { if (!t.hls && v.getAttribute('src')) nextSource(t); };
+  startSource(t);
+}
 
-  if (window.Hls && Hls.isSupported()) {
-    const hls = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 20, capLevelToPlayerSize: true });
-    t.hls = hls;
-    let recovered = false;
-    hls.on(Hls.Events.ERROR, (_, data) => {
-      if (!data.fatal) return;
-      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); return; }
-      hls.destroy(); t.hls = null;
-      fail();
+const nativeHls = !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+
+// Start the current address of an HLS tile from scratch.
+function startSource(t) {
+  const L = t.live, v = t.video, url = L.urls[L.n];
+  clearTimeout(t.retry);
+  if (t.hls) { t.hls.destroy(); t.hls = null; }
+  L.idle = 0; L.pos = 0; L.played = false; L.nudged = false; L.waiting = false;
+
+  if (!(L.ch.native && nativeHls) && window.Hls && Hls.isSupported()) {
+    const hls = new Hls({
+      liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
+      maxBufferLength: 20, backBufferLength: 10, // old video is dropped, or hours of viewing fill the memory
+      capLevelToPlayerSize: true,
     });
-    hls.loadSource(ch.url);
-    hls.attachMedia(v);
+    t.hls = hls;
+    let fixes = 0;
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      if (!data.fatal || t.hls !== hls) return;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && fixes++ < 2) { hls.recoverMediaError(); play(v); return; }
+      nextSource(t);
+    });
     hls.on(Hls.Events.MANIFEST_PARSED, () => play(v));
-  } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
-    v.src = ch.url; // Safari / iOS native HLS
+    hls.loadSource(url);
+    hls.attachMedia(v);
+  } else if (nativeHls) {
+    v.src = url; // Safari / iOS native HLS
     play(v);
   } else {
     setState(t, 'error');
   }
 }
+
+// The current address failed: reconnect to it if it had been playing, else go to the next one.
+// After a full round without success, wait and go round again by itself.
+function nextSource(t) {
+  const L = t.live;
+  if (!L || L.waiting) return;
+  if (t.hls) { t.hls.destroy(); t.hls = null; }
+  let wait = 0;
+  if (L.played && !L.again) {
+    L.again = true;
+  } else {
+    L.again = false;
+    L.n = (L.n + 1) % L.urls.length;
+    if (L.n === 0) {
+      if (L.ch.fallbackEmbed) {
+        t.live = null;
+        t.video.removeAttribute('src'); t.video.load();
+        showEmbed(t, L.ch, L.ch.fallbackEmbed);
+        return;
+      }
+      wait = [5, 10, 20, 40][Math.min(L.round++, 3)];
+    }
+  }
+  L.waiting = true;
+  setState(t, wait ? 'error' : 'loading');
+  t.retry = setTimeout(() => startSource(t), wait * 1000);
+}
+
+// Watchdog: a stream can freeze without any error. Check every 2 seconds that the picture moves.
+const TICK = 2, NUDGE = 8, GIVE_UP = 16;
+setInterval(() => {
+  if (document.hidden) return;
+  tiles.forEach(t => {
+    const L = t.live, v = t.video;
+    if (!L || L.waiting) return;
+    const moved = v.currentTime !== L.pos;
+    L.pos = v.currentTime;
+    if (moved && !v.paused) {
+      L.idle = 0; L.nudged = false;
+      L.ok = (L.ok || 0) + TICK;
+      L.played = true;
+      if (L.ok >= 20) { L.again = false; L.round = 0; }
+      if (t.el.classList.contains('loading')) setState(t, null);
+      return;
+    }
+    L.ok = 0;
+    // paused by the viewer in the phone's own full-screen player: leave it alone
+    if (v.paused && (v.webkitDisplayingFullscreen || document.pictureInPictureElement === v)) { L.idle = 0; return; }
+    L.idle += TICK;
+    if (v.paused && v.readyState > 2) play(v);
+    if (L.idle >= GIVE_UP) { nextSource(t); return; }
+    if (L.idle >= NUDGE && !L.nudged) {
+      L.nudged = true;
+      if (L.played) setState(t, 'loading');
+      toLive(t);
+    }
+  });
+}, TICK * 1000);
+
+// Jump to the newest moment of the broadcast.
+function toLive(t) {
+  const v = t.video;
+  let pos = t.hls ? t.hls.liveSyncPosition : null;
+  if (!pos && v.seekable.length) pos = v.seekable.end(v.seekable.length - 1) - 6;
+  if (t.hls) t.hls.startLoad();
+  if (pos && pos > v.currentTime) v.currentTime = pos;
+  play(v);
+}
+
+// Back from another app / locked phone, or back online: start the streams fresh.
+let hiddenAt = 0;
+function restartStreams() {
+  tiles.forEach(t => {
+    if (!t.live || document.pictureInPictureElement === t.video) return;
+    setState(t, 'loading');
+    startSource(t);
+  });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 15000) restartStreams();
+});
+window.addEventListener('online', restartStreams);
 
 function play(v) {
   const p = v.play();
