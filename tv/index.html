@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#171a22">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.min.js" integrity="sha384-eIepVstlIv9sSqP0mAsB37yZCJzcs0Y9qhxne7qDj9mO6EneOgR3uvZy28Xn6XqH" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js" integrity="sha384-cciJ0zi8d1uMKC2zJd7jvPY4HQt7W4ByUI/FlMkltvBi31aW61rcpVBhpmW8/NwX" crossorigin="anonymous"></script>
 <style>
   :root {
     --bg: #0d0f14;
@@ -177,19 +177,27 @@ const CHANNELS = [
   // Keshet 12 via mako's own official embed player (no open stream exists).
   // Its sound is controlled from the player's own controls (cross-origin iframe).
   { id: 'keshet12', name: 'קשת 12',         url: '', embed: 'https://www.mako.co.il/player-embed-mako3/?vid=33ae8c620b8df810VgnVCM200000650a10acRCRD&cid=6c311f1cf23ff210VgnVCM2000002a0c10acRCRD&galleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD&isAutoplay=true&isLive=true&isHomePage=mako3&isMainTeaser=true&persistGalleryCid=3d385dd2dd5d4110VgnVCM100000290c10acRCRD', page: 'https://www.mako.co.il/culture-tv/articles/Article-c75a4149b6ef091027.htm' },
-  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8'], page: 'https://www.kan.org.il/' },
-  // Channel 13's server lets only its own site read the stream from a script (hls.js),
-  // so it plays in the browser's built-in HLS player.
-  { id: 'ch13',    name: 'רשת 13',          url: 'https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8', native: true, page: 'https://13tv.co.il/' },
+  // plain: Kan stutters with our tight buffer settings and is smooth with the player's defaults.
+  { id: 'kan11',   name: 'כאן 11',          url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8'], plain: true, page: 'https://www.kan.org.il/' },
+  // The backup address of 13 lets only 13's own site read it from a script; it plays in the built-in player.
+  { id: 'ch13',    name: 'רשת 13',          url: 'https://d18b0e6mopany4.cloudfront.net/out/v1/1a7c55961dec4c72b51d79e5d9216cff/index.m3u8', alt: ['https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8'], page: 'https://13tv.co.il/' },
   { id: 'i24he',   name: 'i24NEWS עברית',   url: 'https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8', page: 'https://www.i24news.tv/he' },
   // Channel 16: direct stream first; if it fails, the channel's official web player.
   { id: 'ch16',    name: 'ערוץ 16',          url: 'https://ch16israel-cdn.encoders.immergo.tv/master.m3u8',
     fallbackEmbed: 'https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1', alt: ['https://vod2live.univtec.com/manifest/3a2d8c0f-b192-46fe-bf19-776c38952fc1.m3u8'] },
   { id: 'knesset', name: 'ערוץ הכנסת',      url: 'https://contact.gostreaming.tv/Knesset/index.m3u8',
     note: 'בשבת ובחג ערוץ הכנסת לא משדר.' },
-  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8'], page: 'https://www.kan.org.il/' },
+  { id: 'makan',   name: 'מכאן 33',         url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8', alt: ['https://r.il.cdn-redge.media/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8'], plain: true, page: 'https://www.kan.org.il/' },
   { id: 'ch9',     name: 'ערוץ 9',          url: 'https://contact.gostreaming.tv/Con-11/index.m3u8', page: 'https://www.9tv.co.il/' },
   { id: 'i24en',   name: 'i24NEWS English', url: 'https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8', alt: ['https://hlspackager.akamaized.net/live/DB/i24_ENGLISH/HLS/i24_ENGLISH.m3u8'], page: 'https://www.i24news.tv/en' },
+  { id: 'now14',   name: 'עכשיו 14',        url: 'https://r.il.cdn-redge.media/livehls/oil/ch14/live/ch14/live.livx/playlist.m3u8', plain: true },
+  { id: 'ynet',    name: 'ynet',            url: 'https://ynet-live-01.ynet-pic1.yit.co.il/ynet/live.m3u8', page: 'https://www.ynet.co.il/' },
+  { id: 'walla',   name: 'וואלה',           url: 'https://live.wcdn.co.il/ulpan/prog_index.m3u8', page: 'https://www.walla.co.il/' },
+  { id: 'economy', name: 'ערוץ הכלכלה',     url: 'https://r.il.cdn-redge.media/livehls/oil/calcala-live/live/channel10/live.livx/playlist.m3u8', plain: true },
+  { id: 'kanedu',  name: 'כאן חינוכית',     url: 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan_edu/live.livx/playlist.m3u8', alt: ['https://kan23.media.kan.org.il/hls/live/2024691/2024691/master.m3u8'], plain: true, page: 'https://www.kan.org.il/' },
+  { id: 'hidab',   name: 'הידברות',         url: 'https://cdn.cybercdn.live/HidabrootIL/Live97/playlist.m3u8' },
+  { id: 'hala',    name: 'הלא TV',          url: 'https://gstream4.panet.co.il/edge/halaTV/playlist.m3u8' },
+  { id: 'kabbala', name: 'קבלה לעם',        url: 'https://edge2.il.kab.tv/live/tv66-heb-high/playlist.m3u8' },
 ];
 
 const store = {
@@ -384,7 +392,7 @@ function load(i) {
   t.badge.textContent = ch ? ch.name : '';
   if (!ch) { setState(t, 'empty'); return; }
   if (ch.embed) { showEmbed(t, ch, ch.embed); return; }
-  if ((!ch.url || (ch.native && !nativeHls)) && ch.page) {
+  if (!ch.url && ch.page) {
     t.el.querySelector('.ext-text').textContent = `${ch.name} משדר בשידור חי רק בנגן הרשמי שלו`;
     const a = t.el.querySelector('.ext-link');
     a.href = ch.page;
@@ -405,10 +413,19 @@ function load(i) {
   v.volume = volume;
   t.live = { ch, tries: triesFor(ch), n: 0, round: 0 };
   v.onplaying = () => setState(t, null);
+  // Keeps stopping for a moment (4 times in a minute): try another server, once.
+  v.onwaiting = () => {
+    const L = t.live, now = Date.now();
+    if (!L || !L.played || L.waiting || L.hopped || L.tries.length < 2) return;
+    L.stops = (L.stops || []).filter(x => now - x < 60000).concat(now);
+    if (L.stops.length < 4) return;
+    L.hopped = L.hopNow = true; L.again = true; L.first = (L.n + 1) % L.tries.length;
+    nextSource(t);
+  };
   // currentSrc check: clearing src also fires 'error', long after we moved on
   v.onerror = () => { if (!t.hls && v.getAttribute('src')) nextSource(t); };
   // start from the way that worked here last time (one server may hang on a home network)
-  const known = store.get('works.' + ch.id, 0);
+  const known = store.get('works4.' + ch.id, 0);
   if (known < t.live.tries.length) t.live.n = known;
   t.live.first = t.live.n;
   startSource(t);
@@ -420,7 +437,7 @@ const nativeHls = !!document.createElement('video').canPlayType('application/vnd
 // where a server or a provider's relay does not allow scripts to read the stream.
 function triesFor(ch) {
   const urls = [ch.url, ...(ch.alt || [])], out = [];
-  if (window.Hls && Hls.isSupported() && !ch.native) urls.forEach(url => out.push({ url, native: false }));
+  if (window.Hls && Hls.isSupported()) urls.forEach(url => out.push({ url, native: false }));
   if (nativeHls) urls.forEach(url => out.push({ url, native: true }));
   return out;
 }
@@ -436,7 +453,7 @@ function startSource(t) {
 
   if (!now.native) {
     v.removeAttribute('src');
-    const hls = new Hls({
+    const hls = new Hls(L.ch.plain ? { lowLatencyMode: false, backBufferLength: 30, capLevelToPlayerSize: true } : {
       liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
       maxBufferLength: 20, backBufferLength: 10, // old video is dropped, or hours of viewing fill the memory
       capLevelToPlayerSize: true,
@@ -469,7 +486,7 @@ function nextSource(t) {
   } else {
     L.again = false;
     L.n = (L.n + 1) % L.tries.length;
-    if (L.n === L.first) {
+    if (L.n === L.first && !L.hopNow) {
       if (L.ch.fallbackEmbed) {
         t.live = null;
         t.video.removeAttribute('src'); t.video.load();
@@ -479,6 +496,7 @@ function nextSource(t) {
       wait = [5, 10, 20, 40][Math.min(L.round++, 3)];
     }
   }
+  L.hopNow = false;
   L.waiting = true;
   setState(t, wait ? 'error' : 'loading');
   t.retry = setTimeout(() => startSource(t), wait * 1000);
@@ -486,7 +504,7 @@ function nextSource(t) {
 
 // Watchdog: a stream can freeze without any error. Check every 2 seconds that the picture moves.
 // A server that gives no picture at all is dropped sooner, a little later on every round.
-const TICK = 2, NUDGE = 8, GIVE_UP = 16, NO_START = 8;
+const TICK = 2, NUDGE = 8, GIVE_UP = 16, NO_START = 14;
 setInterval(() => {
   if (document.hidden) return;
   tiles.forEach(t => {
@@ -500,7 +518,7 @@ setInterval(() => {
       L.played = true;
       if (L.ok >= 20 && !L.sure) {
         L.sure = true; L.again = false; L.round = 0; L.first = L.n;
-        store.set('works.' + L.ch.id, L.n);
+        store.set('works4.' + L.ch.id, L.n);
       }
       if (t.el.classList.contains('loading')) setState(t, null);
       return;
@@ -511,9 +529,10 @@ setInterval(() => {
     L.idle += TICK;
     if (v.paused && v.readyState > 2) play(v);
     if (L.idle >= (L.played ? GIVE_UP : Math.min(NO_START + 4 * L.round, GIVE_UP))) { nextSource(t); return; }
-    if (L.idle >= NUDGE && !L.nudged) {
+    // only a picture that had been moving: a nudge during a slow first load would cut it off
+    if (L.played && L.idle >= NUDGE && !L.nudged) {
       L.nudged = true;
-      if (L.played) setState(t, 'loading');
+      setState(t, 'loading');
       toLive(t);
     }
   });
